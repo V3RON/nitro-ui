@@ -76,7 +76,7 @@ export function frameAlignedShare(samples: number[], frame: number = frameMs, ba
 /** Half or more of the samples within 1 ms of a frame multiple is a warning: the window contains a wait for the display, so the numbers cannot show a difference smaller than a frame. */
 export function frameAlignmentWarning(side: string, share: number): string | undefined {
   if (share < 0.5) return undefined
-  return `${side}: ${Math.round(share * 100)}% of the samples are within 1 ms of a multiple of the ${frameMs.toFixed(2)} ms frame time. The timed window is probably bound to the display refresh and not to the work; do not read differences smaller than a frame from it.`
+  return `${side}: ${Math.round(share * 100)}% of the samples are within 1 ms of a multiple of the ${frameMs.toFixed(2)} ms frame time. The timed window may be bound to the display refresh and not to the work, or the work may just be a whole number of frames long. Run the same workload at 0.5x and 2x its size: if the time does not scale with the size it is the display, and differences smaller than a frame cannot be read from it.`
 }
 
 export type Header = {

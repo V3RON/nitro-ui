@@ -47,13 +47,15 @@ async function nextFrame(): Promise<void> {
 /**
  * A workload that mounts `count` leaves with `renderer`. The call is `rerender()` (commit, native views, layout) plus one frame read.
  *
- * Which part is the sample: `work` (the default) is from the first render of the tree to the end of the call; `end-to-end` is the
- * whole call. On iOS the end-to-end time was frame-bound: 75 to 87% of the Release samples sat within 1 ms of a 60 Hz multiple, and
- * the Debug floor was 49.4 ms, so the call evidently includes waiting for the display (the scheduler hands React its turn on a
- * frame). The details (`waitMedianMs`, `workMedianMs`, `endToEndMedianMs`, `endToEndFrameAligned`) are logged for every round so
- * the claim can be checked on each run. `verify` checks, outside the window, that every leaf has its size. `reset` unmounts.
+ * Which part is the sample: `end-to-end` (the default) is the whole call; `work` is from the first render of the tree to the end of
+ * the call. The review of milestone 02 saw 75 to 87% of the iOS Release samples within 1 ms of a 60 Hz multiple and suspected a
+ * wait for the display inside the window. The scaling run (250, 500, 1,000 and 2,000 leaves) says otherwise: the time is linear in
+ * the count (about 0.03 ms per leaf), React renders within about 0.5 ms of the call, and 1,000 leaves simply take about two frames'
+ * worth, so the samples sit on a multiple by coincidence. The details (`waitMedianMs`, `workMedianMs`, `endToEndMedianMs`,
+ * `endToEndFrameAligned`) are logged for every comparison so the claim can be checked on each run, and the suite warns when half the
+ * samples align. `verify` checks, outside the window, that every leaf has its size. `reset` unmounts.
  */
-export function mountWorkload(renderer: DeviceRenderer, count: number, window: 'work' | 'end-to-end' = 'work'): Workload {
+export function mountWorkload(renderer: DeviceRenderer, count: number, window: 'work' | 'end-to-end' = 'end-to-end'): Workload {
   const waits: number[] = []
   const works: number[] = []
   const totals: number[] = []

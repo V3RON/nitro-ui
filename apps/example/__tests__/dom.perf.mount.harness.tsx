@@ -8,7 +8,8 @@ import { runMountSuite } from 'nitro-strict-dom-harness/perf'
 // `bun run parity perf` (packages/nitro-strict-dom-harness), which also collects the raw samples into a file and records the host load.
 // Baseline is always `View`. The candidate is `html-div` when it is registered (`device/renderers`), otherwise `View` (an A/A pair).
 describe('dom perf mount', () => {
-  it('mount 1,000 leaves, baseline against candidate', async () => {
-    await runMountSuite({ baseline: viewRenderer, candidate: candidateRenderer, count: 1000, rounds: 10, warmup: 2 })
-  })
+  // 250, 500, 1,000 and 2,000 leaves: the time must grow with the count. A time that does not is bound to something else (the display).
+  it('mount 250, 500, 1,000 and 2,000 leaves, baseline against candidate', async () => {
+    for (const count of [250, 500, 1000, 2000]) await runMountSuite({ baseline: viewRenderer, candidate: candidateRenderer, count: count, rounds: 10, warmup: 2, emitDone: false })
+  }, 280000)
 })
