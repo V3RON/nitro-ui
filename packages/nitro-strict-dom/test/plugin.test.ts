@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { ValueKind, checkRule, type CompiledRule } from '../src/shared'
 import { bundleSample, createSample, pluginPath, runBundle, type Sample } from './bundle-helper'
 
@@ -92,5 +92,88 @@ describe('diagnostics through NitroUI\'s bundler (acceptance 2, native side)', (
       (caught: unknown) => caught as Error,
     )
     expect(String(right?.message)).toContain('[NSD1002]')
+  })
+})
+
+describe('the plugin inside the rest of the pipeline', () => {
+  const COMPONENT = `
+import { css, html } from 'nitro-strict-dom'
+import { colors } from './tokens.css'
+
+const styles = css.create({
+  card: { padding: 16, backgroundColor: { default: colors.accent, ':hover': '#f4f4f5' } },
+  title: { fontSize: '1.25rem', fontWeight: 600 },
+})
+
+export function Card({ title }: { title: string }) {
+  return (
+    <html.div style={styles.card}>
+      <html.h2 style={styles.title}>{title}</html.h2>
+    </html.div>
+  )
+}
+`
+  test('React Compiler accepts the output, and no css.create is left', async () => {
+    sample = await createSample({ 'tokens.css.ts': TOKENS, 'Card.tsx': COMPONENT, 'entry.ts': "export { Card } from './Card'\n" })
+    const output = await bundleSample(sample, 'entry.ts', { mode: 'production', reactCompiler: true })
+    expect(/\bcss\.create\(/.test(output.code)).toBe(false)
+    expect(output.code.includes('royalblue')).toBe(false)
+    expect(output.code.includes('flags:')).toBe(true)
+  })
+
+  test('development builds keep debug names, production builds drop them', async () => {
+    sample = await createSample({ 'tokens.css.ts': TOKENS, 'Button.tsx': BUTTON, 'entry.ts': "export { styles } from './Button'\nexport { colors } from './tokens.css'\n" })
+    const development = await bundleSample(sample, 'entry.ts', { mode: 'development' })
+    const production = await bundleSample(sample, 'entry.ts', { mode: 'production' })
+    const rule = (runBundle(development.code).styles as Record<string, CompiledRule>).root as CompiledRule
+    expect(rule.debugName).toBe('Button.tsx:root')
+    expect(((runBundle(development.code).colors as Record<string, { debugName?: string }>).accent as { debugName?: string }).debugName).toBe('tokens.css.ts:colors.accent')
+    expect(production.code).not.toContain('debugName')
+    expect(production.code).not.toContain('Button.tsx:root')
+    expect(((runBundle(production.code).styles as Record<string, CompiledRule>).root as CompiledRule).debugName).toBeUndefined()
+  })
+
+  test('the compiled rule is the same object on every access, so re-rendering costs nothing', async () => {
+    sample = await createSample({ 'tokens.css.ts': TOKENS, 'Button.tsx': BUTTON, 'entry.ts': "export { styles } from './Button'\n" })
+    const exported = runBundle((await bundleSample(sample, 'entry.ts')).code)
+    expect((exported.styles as { root: unknown }).root).toBe((exported.styles as { root: unknown }).root)
+  })
+
+  test('a build without the plugin keeps css.create calls and renders through the fallback', async () => {
+    sample = await createSample({ 'Plain.ts': "import { css } from 'nitro-strict-dom'\nexport const styles = css.create({ root: { padding: 4, color: 'red' } })\n" })
+    const output = await bundleSample(sample, 'Plain.ts', { plugin: false })
+    expect(output.moduleIds.some((id) => id.endsWith('compiler/fallback.ts'))).toBe(true)
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const rule = (runBundle(output.code).styles as Record<string, CompiledRule>).root as CompiledRule
+      expect(checkRule(rule)).toEqual([])
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('with the plugin the fallback and the normalizer are not in the bundle', async () => {
+    sample = await createSample({ 'tokens.css.ts': TOKENS, 'Button.tsx': BUTTON, 'entry.ts': "export { styles } from './Button'\n" })
+    const output = await bundleSample(sample, 'entry.ts', { mode: 'production' })
+    for (const module of ['compiler/fallback.ts', 'compiler/values.ts', 'compiler/media.ts']) {
+      expect(output.moduleIds.some((id) => id.endsWith(module)), module).toBe(false)
+    }
+  })
+
+  test('explain prints the compiled form of the modules that match', async () => {
+    sample = await createSample({ 'tokens.css.ts': TOKENS, 'Button.tsx': BUTTON, 'entry.ts': "export { styles } from './Button'\n" })
+    const lines: string[] = []
+    const log = spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+      lines.push(args.join(' '))
+    })
+    try {
+      await bundleSample(sample, 'entry.ts', { plugins: [[pluginPath, { explain: 'Button' }]] })
+    } finally {
+      log.mockRestore()
+    }
+    expect(lines.length).toBe(1)
+    expect(lines[0]).toContain('[nitro-strict-dom] Button.tsx')
+    expect(lines[0]).toContain('const __nsd_r0=')
   })
 })

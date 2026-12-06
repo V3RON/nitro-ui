@@ -35,14 +35,14 @@ export interface BundleOutput {
 }
 
 /** Bundles `entry` of a sample with NitroUI's bundler and the style plugin as an app plugin. */
-export async function bundleSample(sample: Sample, entry: string, options: { mode?: 'development' | 'production'; plugin?: boolean; plugins?: [string, unknown][] } = {}): Promise<BundleOutput> {
+export async function bundleSample(sample: Sample, entry: string, options: { mode?: 'development' | 'production'; plugin?: boolean; plugins?: [string, unknown][]; reactCompiler?: boolean } = {}): Promise<BundleOutput> {
   const assets = await mkdtemp(join(tmpdir(), 'nsd-assets-'))
   try {
     const entries = options.plugins ?? (options.plugin === false ? [] : [pluginPath])
     const result = await bundle(join(sample.root, entry), undefined, {
       assetCatalog: assets,
       mode: options.mode ?? 'development',
-      reactCompiler: false,
+      reactCompiler: options.reactCompiler ?? false,
       appPlugins: { root: sample.root, entries: entries },
     })
     const chunks = result.output.filter((output) => output.type === 'chunk')
