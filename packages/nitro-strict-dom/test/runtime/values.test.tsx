@@ -1,9 +1,11 @@
-import { beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { Activity, useState } from 'react'
 import { COLOR_CURRENT, UnitTag } from '../../src/shared/format'
-import { Button, Div, Hr, layoutValue, mount, nativeCalls, type FakeViewType, resetLayoutValues, resetNativeCalls, rt, settle } from './harness'
+import { Button, Div, Hr, layoutValue, mount, nativeCalls, type FakeViewType, resetLayoutValues, resetNativeCalls, rt, settle, cleanup } from './harness'
 import * as rules from './rules'
 
+
+afterEach(cleanup)
 
 beforeEach(() => {
   resetNativeCalls()

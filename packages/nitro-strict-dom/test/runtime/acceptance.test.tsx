@@ -1,9 +1,11 @@
-import { beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { useState } from 'react'
 import { STATE_ACTIVE, STATE_HOVER } from '../../src/shared/format'
-import { Div, View, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
+import { Div, View, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls, cleanup } from './harness'
 import * as rules from './rules'
 
+
+afterEach(cleanup)
 
 beforeEach(() => {
   resetNativeCalls()

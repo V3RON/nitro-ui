@@ -1,6 +1,8 @@
-import { beforeEach, expect, test } from 'bun:test'
-import { Div, FakeView, View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { Div, FakeView, View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls, cleanup } from './harness'
 import * as rules from './rules'
+
+afterEach(cleanup)
 
 beforeEach(() => {
   resetNativeCalls()

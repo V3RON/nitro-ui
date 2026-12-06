@@ -1,0 +1,228 @@
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { useState } from 'react'
+import { UnitTag, VarKind } from '../../src/shared/format'
+import { Div, View, mount, nativeCalls, resetNativeCalls, rt, settle, styleWriteCalls, cleanup } from './harness'
+import * as rules from './rules'
+
+// Variables and themes resolved per element scope (spec 01, "Variables and themes"), inherited
+// values, and the environment (media queries, viewport) that flips them without a commit.
+
+afterEach(cleanup)
+
+beforeEach(() => {
+  resetNativeCalls()
+  rt.resetStats()
+  rt.setViewportSize(400, 800)
+  rt.setColorScheme(0)
+})
+
+function viewAt(app: ReturnType<typeof mount>, ...path: number[]) {
+  let current = app.root
+  for (const index of path) {
+    const next = current.children[index]
+    if (next === undefined) throw new Error('no view')
+    current = next
+  }
+  return current
+}
+
+const background = rules.colorVar(1, 0x111111ff)
+const text = rules.colorVar(2, 0x222222ff, [{ media: rules.dark, value: 0xeeeeeeff }])
+const paint = rules.rule([{ slot: 'backgroundColor', value: rules.ref(background) }])
+const paintText = rules.rule([{ slot: 'backgroundColor', value: rules.ref(text) }])
+const red = rules.theme(10, [{ variable: background, value: 0xff0000ff }])
+const green = rules.theme(11, [{ variable: background, value: 0x00ff00ff }])
+const nothing = rules.theme(12, [{ variable: text, value: 0x123456ff }])
+
+test('a variable with no theme above reads its definition, and with a theme the override of the nearest scope', () => {
+  const app = mount()
+  app.render(
+    <Div>
+      <Div style={paint} />
+      <Div style={red}>
+        <Div style={paint} />
+        <Div style={green}>
+          <Div style={paint} />
+        </Div>
+      </Div>
+      <Div style={paint} />
+    </Div>,
+  )
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0x111111ff)
+  expect(viewAt(app, 0, 1, 0).backgroundColor).toBe(0xff0000ff)
+  expect(viewAt(app, 0, 1, 1, 0).backgroundColor).toBe(0x00ff00ff)
+  expect(viewAt(app, 0, 2).backgroundColor).toBe(0x111111ff)
+})
+
+test('a theme in an array with rules gives the element its own style the theme too', () => {
+  const app = mount()
+  app.render(<Div style={[red, paint]} />)
+  expect(viewAt(app, 0).backgroundColor).toBe(0xff0000ff)
+})
+
+test('elements that apply the same theme under the same scope share one scope object', () => {
+  const app = mount()
+  const a = rt.liveElements?.size ?? 0
+  void a
+  const refs: unknown[] = []
+  app.render(
+    <Div>
+      <Div ref={(value: unknown) => void refs.push(value)} style={red} />
+      <Div ref={(value: unknown) => void refs.push(value)} style={red} />
+      <Div ref={(value: unknown) => void refs.push(value)} style={green} />
+    </Div>,
+  )
+  const [first, second, third] = refs as InstanceType<typeof rt.DomElement>[]
+  expect(first?.scope).not.toBeNull()
+  expect(first?.scope).toBe(second?.scope)
+  expect(first?.scope).not.toBe(third?.scope)
+})
+
+test('switching a theme on an ancestor updates descendants that are not rendered again', () => {
+  const app = mount()
+  let renders = 0
+  function Leaf() {
+    renders++
+    return <Div style={paint} />
+  }
+  const leaf = <Leaf />
+  const middle = (
+    <View>
+      <Div>{leaf}</Div>
+    </View>
+  )
+  let set: (value: 'red' | 'green' | 'none') => void = () => {}
+  function Themed() {
+    const [which, setWhich] = useState<'red' | 'green' | 'none'>('red')
+    set = setWhich
+    return <Div style={which === 'red' ? red : which === 'green' ? green : null}>{middle}</Div>
+  }
+  app.render(<Themed />)
+  // Through a foreign view, to the element two levels down.
+  const leafView = viewAt(app, 0, 0, 0, 0)
+  expect(leafView.backgroundColor).toBe(0xff0000ff)
+  renders = 0
+  resetNativeCalls()
+  app.renderer.flushSync(() => set('green'))
+  expect(renders).toBe(0)
+  expect(leafView.backgroundColor).toBe(0x00ff00ff)
+  expect(nativeCalls.get('view.setBackgroundColor')).toBe(1)
+  app.renderer.flushSync(() => set('none'))
+  expect(leafView.backgroundColor).toBe(0x111111ff)
+})
+
+test('a media query on a variable flips every element that reads it, with no render and one write each', async () => {
+  const app = mount()
+  let renders = 0
+  function Leaf() {
+    renders++
+    return <Div style={paintText} />
+  }
+  app.render(
+    <Div>
+      {Array.from({ length: 50 }, (_, index) => (
+        <Leaf key={index} />
+      ))}
+    </Div>,
+  )
+  expect(viewAt(app, 0, 7).backgroundColor).toBe(0x222222ff)
+  renders = 0
+  resetNativeCalls()
+  rt.setColorScheme(1)
+  await settle(5)
+  expect(renders).toBe(0)
+  expect(nativeCalls.get('view.setBackgroundColor')).toBe(50)
+  expect(viewAt(app, 0, 7).backgroundColor).toBe(0xeeeeeeff)
+  rt.setColorScheme(0)
+  await settle(5)
+  expect(viewAt(app, 0, 7).backgroundColor).toBe(0x222222ff)
+  // No layout slot changed, so no layout pass was asked for.
+  expect(nativeCalls.get('layout.NLSolve') ?? 0).toBe(0)
+})
+
+test('an override replaces the whole value list of the variable: its own media conditions no longer apply', async () => {
+  const app = mount()
+  app.render(
+    <Div style={nothing}>
+      <Div style={paintText} />
+    </Div>,
+  )
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0x123456ff)
+  rt.setColorScheme(1)
+  await settle(5)
+  // The override has no dark value; the variable's own would have been 0xeeeeeeff.
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0x123456ff)
+})
+
+test('an override with its own conditions applies them', async () => {
+  const themed = rules.theme(13, [{ variable: text, value: 0x010101ff, conditions: [{ media: rules.dark, value: 0xfefefeff }] }])
+  const app = mount()
+  app.render(
+    <Div style={themed}>
+      <Div style={paintText} />
+    </Div>,
+  )
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0x010101ff)
+  rt.setColorScheme(1)
+  await settle(5)
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0xfefefeff)
+})
+
+test('a media variant of a rule follows the size of the root, and only writes what changed', async () => {
+  const wide = rules.rule([{ slot: 'width', value: 100 }, { slot: 'height', value: 10 }], [{ slot: 'width', value: 300, condition: 0, media: rules.minWidth(500) }])
+  const app = mount()
+  app.render(<Div style={wide} />)
+  expect(nativeCalls.get('layout.NLSetWidth')).toBe(1)
+  resetNativeCalls()
+  rt.setViewportSize(600, 800)
+  await settle(5)
+  expect(nativeCalls.get('layout.NLSetWidth')).toBe(1)
+  expect(nativeCalls.get('layout.NLSetHeight') ?? 0).toBe(0)
+  // A layout slot changed: a layout pass was asked for.
+  expect(nativeCalls.get('layout.NLSolve')).toBeGreaterThan(0)
+  rt.setViewportSize(400, 800)
+  await settle(5)
+  expect(nativeCalls.get('layout.NLSetWidth')).toBe(2)
+})
+
+test('a variable that holds a keyword is encoded for the property it is used in', () => {
+  const direction = rules.defineVar(20, VarKind.String, 'row')
+  const justify = rules.rule([
+    { slot: 'flexDirection', value: rules.ref(direction) },
+    { slot: 'justifyContent', value: rules.ref(direction) },
+  ])
+  const app = mount()
+  app.render(<Div style={justify} />)
+  // `row` is a flex direction (1) and not a justification: that slot gets no value.
+  expect(nativeCalls.get('layout.NLSetFlexDirection')).toBe(1)
+  expect(nativeCalls.get('layout.NLSetJustifyContent') ?? 0).toBe(0)
+})
+
+test('a length variable carries its unit', () => {
+  const size = rules.defineVar(21, VarKind.Length, 50, UnitTag.Percent)
+  const app = mount()
+  app.render(<Div style={rules.rule([{ slot: 'width', value: rules.ref(size) }])} />)
+  expect(nativeCalls.get('layout.NLSetWidth')).toBe(1)
+})
+
+test('a theme switch across 1,000 elements is one flush with one write per element', async () => {
+  const app = mount()
+  const count = 1000
+  app.render(
+    <Div style={rules.row}>
+      {Array.from({ length: count }, (_, index) => (
+        <Div key={index} style={paintText} />
+      ))}
+    </Div>,
+  )
+  resetNativeCalls()
+  const started = performance.now()
+  rt.setColorScheme(1)
+  rt.flushNow()
+  const elapsed = performance.now() - started
+  expect(nativeCalls.get('view.setBackgroundColor')).toBe(count)
+  expect(styleWriteCalls()).toBe(count)
+  // Indicative: host JavaScript, not Hermes, and the fake native layer.
+  console.log(`RUNTIME_THEME_SWITCH ${count} elements flushed in ${elapsed.toFixed(2)} ms`)
+  expect(elapsed).toBeLessThan(100)
+})

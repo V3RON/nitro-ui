@@ -28,8 +28,20 @@ export const style = await import('../../src/native/runtime/style')
 export const apply = await import('../../src/native/runtime/apply')
 export const flush = await import('../../src/native/runtime/flush')
 export const tags = await import('../../src/native/runtime/tags')
-export const { FakeView, mount, nativeCalls, resetNativeCalls, totalNativeCalls, styleWriteCalls, layoutValue, layoutValues, resetLayoutValues, settle, layoutChildren } = native
+export const { FakeView, nativeCalls, resetNativeCalls, totalNativeCalls, styleWriteCalls, layoutValue, layoutValues, resetLayoutValues, settle, layoutChildren } = native
 export const View = viewModule.View
+
+const mounted: ReturnType<typeof native.mount>[] = []
+/** `mount` of the renderer's harness, remembering the app so that `cleanup` can unmount it. */
+export function mount(): ReturnType<typeof native.mount> {
+  const app = native.mount()
+  mounted.push(app)
+  return app
+}
+/** Unmounts every app of the test, so that the registries of the runtime are empty for the next one. Call from `afterEach`. */
+export function cleanup(): void {
+  for (const app of mounted.splice(0)) app.unmount()
+}
 export const registryModule = registry
 
 /** `html.*` as the runtime registers it: host type strings. */
