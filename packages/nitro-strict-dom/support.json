@@ -1,0 +1,2682 @@
+{
+  "version": 1,
+  "entries": {
+    "property:display": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:flexDirection": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:flexWrap": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:justifyContent": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 3: with negative free space, space-between, space-around and space-evenly do not fall back as CSS does. Fork patch not written."
+    },
+    "property:alignItems": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 12: baseline alignment of text needs the baseline callback, not ready (spec 09, open question 7)."
+    },
+    "property:alignContent": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07",
+      "notes": "Spec 07 finding 5: space-evenly is not offered until the engine gains it. The layout prop did not expose align-content, so only the default was measured in spike 01."
+    },
+    "property:alignSelf": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 12: baseline alignment of text needs the baseline callback, not ready (spec 09, open question 7)."
+    },
+    "property:flexGrow": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:flexShrink": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 4: shrink is weighted by the border-box base size, not the inner base size. Fork patch decided 2026-12-06, not written."
+    },
+    "property:flexBasis": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:order": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:rowGap": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 06: a percent row-gap in an auto-height wrapping container is browser-dependent (Chromium and WebKit disagree)."
+    },
+    "property:columnGap": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:width": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 20: an auto size on a main axis is capped at the parent size (fix adopted 2026-12-06, not shipped). Finding 11: a percent size under a shrink-to-fit parent resolves to 0."
+    },
+    "property:height": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 20: an auto size on a main axis is capped at the parent size (fix adopted 2026-12-06, not shipped). Finding 11: a percent size under a shrink-to-fit parent resolves to 0."
+    },
+    "property:minWidth": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 17: when min is greater than max the engine applies max (patch tested in spike 01). Finding 11: percent min resolves late or not at all."
+    },
+    "property:minHeight": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 17: when min is greater than max the engine applies max (patch tested in spike 01). Finding 11: percent min resolves late or not at all."
+    },
+    "property:maxWidth": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 17 (min greater than max) and finding 11 (a percent max is ignored on a child with its own width)."
+    },
+    "property:maxHeight": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 17 (min greater than max) and finding 11 (a percent max is ignored on a child with its own width)."
+    },
+    "property:aspectRatio": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 14: aspect-ratio takes precedence over stretch when it yields a definite cross size."
+    },
+    "property:marginTop": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginRight": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginBottom": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginLeft": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginInlineStart": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginInlineEnd": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:paddingTop": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingRight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingBottom": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingLeft": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingInlineStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingInlineEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:top": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:right": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:bottom": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:left": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:insetInlineStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:insetInlineEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:position": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 19: the static position of an absolute child ignores the parent padding. Findings 7 and 8: fixed is implemented by re-parenting, sticky by the scroll view (stretch goal)."
+    },
+    "property:zIndex": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07, \"z-index\": ordering among siblings of one parent only, as if every element with a z-index were a stacking context. translateZ is not z order."
+    },
+    "property:direction": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:overflowX": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 16: percent children of a scroll container, borders, bottom and right on absolute children and centred overflowing content differ from browsers."
+    },
+    "property:overflowY": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 16: percent children of a scroll container, borders, bottom and right on absolute children and centred overflowing content differ from browsers."
+    },
+    "property:borderTopWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderRightWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderBottomWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderLeftWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderInlineStartWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderInlineEndWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderTopColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderRightColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBottomColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderLeftColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderInlineStartColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderInlineEndColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderTopStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderRightStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBottomStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderLeftStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderInlineStartStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderInlineEndStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderTopLeftRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderTopRightRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBottomRightRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBottomLeftRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderStartStartRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderStartEndRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderEndStartRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderEndEndRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:backgroundColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:backgroundImage": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:boxShadow": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "partial",
+      "spec": "08",
+      "notes": "Spec 08: Android below API 31 has no blurred shadows; the DOM layer degrades to no shadow there."
+    },
+    "property:opacity": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:visibility": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:transform": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "partial",
+      "spec": "08",
+      "notes": "Spec 08, open question 2: skew and matrices that cannot be decomposed need a strategy on Android."
+    },
+    "property:transformOrigin": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:pointerEvents": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:cursor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:outlineColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:outlineStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:outlineWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:outlineOffset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:objectFit": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "property:color": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:fontFamily": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:fontSize": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:fontWeight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:fontStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:lineHeight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:letterSpacing": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:textAlign": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:lineClamp": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "09",
+      "notes": "Spec 09, open question 6: the ellipsis position differs from browsers in some paragraphs."
+    },
+    "property:textOverflow": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:whiteSpace": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:textDecorationLine": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:textDecorationColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:textDecorationStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:textTransform": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:textShadow": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:userSelect": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "09",
+      "notes": "Spec 09: a static label cannot be partially selected on iOS; a selectable paragraph uses a non-editable text view."
+    },
+    "property:verticalAlign": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "09"
+    },
+    "property:caretColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "property:scrollbarWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "property:overscrollBehavior": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "property:transitionProperty": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:transitionDuration": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:transitionTimingFunction": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:transitionDelay": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationName": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationDuration": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationDelay": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationIterationCount": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationTimingFunction": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationDirection": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationFillMode": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:animationPlayState": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "property:margin": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginInline": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginBlock": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:padding": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingInline": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingBlock": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:inset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:insetInline": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:insetBlock": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:gap": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 06: a percent row-gap in an auto-height wrapping container is browser-dependent (Chromium and WebKit disagree)."
+    },
+    "property:placeContent": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 3: with negative free space, space-between, space-around and space-evenly do not fall back as CSS does. Fork patch not written."
+    },
+    "property:flex": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 4: shrink is weighted by the border-box base size, not the inner base size. Fork patch decided 2026-12-06, not written."
+    },
+    "property:overflow": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 16: percent children of a scroll container, borders, bottom and right on absolute children and centred overflowing content differ from browsers."
+    },
+    "property:borderRadius": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderInlineWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderBlockWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderInlineColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBlockColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderInlineStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBlockStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:inlineSize": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 20: an auto size on a main axis is capped at the parent size (fix adopted 2026-12-06, not shipped). Finding 11: a percent size under a shrink-to-fit parent resolves to 0."
+    },
+    "property:blockSize": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 20: an auto size on a main axis is capped at the parent size (fix adopted 2026-12-06, not shipped). Finding 11: a percent size under a shrink-to-fit parent resolves to 0."
+    },
+    "property:marginBlockStart": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:marginBlockEnd": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "07",
+      "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
+    },
+    "property:paddingBlockStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingBlockEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:insetBlockStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:insetBlockEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderBlockStartWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderBlockEndWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:borderBlockStartColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBlockEndColor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBlockStartStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "property:borderBlockEndStyle": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "value:unit/px": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/%": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/rem": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/em": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/vw": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/vh": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/vmin": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:unit/vmax": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:keyword/auto": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:keyword/max-content": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:keyword/fit-content": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:calc": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:color/hex": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:color/rgb": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:color/hsl": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:color/named": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:color/transparent": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:color/currentcolor": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "01"
+    },
+    "value:gradient/linear": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "value:shadow/inset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "value:transform/2d": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "08"
+    },
+    "value:position/fixed": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:position/sticky": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16",
+      "notes": "Spec 16: sticky is a stretch goal of the scrolling milestone."
+    },
+    "value:variables": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:themes": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:consts": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "03"
+    },
+    "value:dynamic-rules": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "03"
+    },
+    "value:first-that-works": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "03"
+    },
+    "value:keyframes": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "value:condition/:hover": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/:active": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/:focus": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/:focus-visible": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/:focus-within": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/:disabled": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/::placeholder": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:condition/nesting": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/width": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/height": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/orientation": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/aspect-ratio": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/prefers-color-scheme": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/prefers-reduced-motion": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/hover": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "value:media/pointer": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "11"
+    },
+    "element:div": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:section": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:article": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:main": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:nav": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:header": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:footer": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:aside": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:ul": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:ol": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:li": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:form": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:fieldset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:button": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:hr": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:p": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:blockquote": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:pre": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:h1": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:h2": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:h3": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:h4": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:h5": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:h6": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:span": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:strong": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:b": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:em": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:i": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:u": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:s": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:code": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:kbd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:mark": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:sub": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:sup": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:del": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:ins": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:bdi": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:bdo": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:a": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:label": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:br": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:img": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:input": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "element:textarea": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:id": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:hidden": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:dir": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:lang": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:tabIndex": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:inert": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:role": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:data-testid": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:data-*": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:nativeProps": {
+      "web": "partial",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05",
+      "notes": "Spec 05: native only; ignored and stripped on the web."
+    },
+    "attribute:suppressHydrationWarning": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "05",
+      "notes": "Spec 05: props that exist only for React on the web are accepted and ignored on native."
+    },
+    "attribute:elementTiming": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "05",
+      "notes": "Spec 05: props that exist only for React on the web are accepted and ignored on native."
+    },
+    "attribute:href": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:target": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:rel": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:download": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "05"
+    },
+    "attribute:referrerPolicy": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:for": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:type": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:disabled": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:name": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:value": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:defaultValue": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:placeholder": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:readOnly": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:required": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:maxLength": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:minLength": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:autoFocus": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:autoComplete": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:autoCapitalize": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:autoCorrect": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:spellCheck": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:inputMode": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:enterKeyHint": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:rows": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "attribute:src": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:srcSet": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:alt": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:width": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:height": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:loading": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:decoding": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:fetchPriority": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:crossOrigin": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "attribute:aria-label": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-labelledby": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-describedby": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-description": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-disabled": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-checked": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-selected": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-expanded": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-pressed": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-busy": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-current": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-invalid": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-required": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-readonly": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-valuemin": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-valuemax": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-valuenow": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-valuetext": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-level": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-posinset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-setsize": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-modal": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-hidden": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-live": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-atomic": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "13"
+    },
+    "attribute:aria-controls": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "13",
+      "notes": "Spec 13: accepted and ignored on native, because the platforms have no equivalent."
+    },
+    "attribute:aria-owns": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "13",
+      "notes": "Spec 13: accepted and ignored on native, because the platforms have no equivalent."
+    },
+    "attribute:aria-flowto": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "13",
+      "notes": "Spec 13: accepted and ignored on native, because the platforms have no equivalent."
+    },
+    "attribute:aria-activedescendant": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "13",
+      "notes": "Spec 13: accepted and ignored on native, because the platforms have no equivalent."
+    },
+    "event:onPointerDown": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onPointerDownCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onPointerMove": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onPointerMoveCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onPointerUp": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onPointerUpCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onPointerCancel": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10, open questions 5 and 6: which native takeovers cancel a pointer is not settled."
+    },
+    "event:onPointerCancelCapture": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10, open questions 5 and 6: which native takeovers cancel a pointer is not settled."
+    },
+    "event:onPointerEnter": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10: hover events need a hover-capable pointer (mouse, pen); touch pointers enter on down and leave on up."
+    },
+    "event:onPointerLeave": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10: hover events need a hover-capable pointer (mouse, pen); touch pointers enter on down and leave on up."
+    },
+    "event:onPointerOver": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10: hover events need a hover-capable pointer (mouse, pen); touch pointers enter on down and leave on up."
+    },
+    "event:onPointerOverCapture": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10: hover events need a hover-capable pointer (mouse, pen); touch pointers enter on down and leave on up."
+    },
+    "event:onPointerOut": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10: hover events need a hover-capable pointer (mouse, pen); touch pointers enter on down and leave on up."
+    },
+    "event:onPointerOutCapture": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10: hover events need a hover-capable pointer (mouse, pen); touch pointers enter on down and leave on up."
+    },
+    "event:onGotPointerCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onGotPointerCaptureCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onLostPointerCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onLostPointerCaptureCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onClick": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onClickCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "10"
+    },
+    "event:onContextMenu": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10, open question 5: Android has no native signal for a long press, so the dispatcher needs its own timer."
+    },
+    "event:onContextMenuCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "partial",
+      "spec": "10",
+      "notes": "Spec 10, open question 5: Android has no native signal for a long press, so the dispatcher needs its own timer."
+    },
+    "event:onFocus": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onBlur": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onFocusIn": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onFocusInCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onFocusOut": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onFocusOutCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onKeyDown": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "14",
+      "notes": "Spec 14: software keyboards report few keys; only Enter, Backspace and hardware keys are reliable."
+    },
+    "event:onKeyDownCapture": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "14",
+      "notes": "Spec 14: software keyboards report few keys; only Enter, Backspace and hardware keys are reliable."
+    },
+    "event:onKeyUp": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "14",
+      "notes": "Spec 14: software keyboards report few keys; only Enter, Backspace and hardware keys are reliable."
+    },
+    "event:onKeyUpCapture": {
+      "web": "planned",
+      "ios": "partial",
+      "android": "partial",
+      "spec": "14",
+      "notes": "Spec 14: software keyboards report few keys; only Enter, Backspace and hardware keys are reliable."
+    },
+    "event:onInput": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onInputCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onChange": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onChangeCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onBeforeInput": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onBeforeInputCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onSelect": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onSelectCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onCompositionStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onCompositionStartCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onCompositionEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onCompositionEndCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onSubmit": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onSubmitCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onReset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onResetCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "event:onScroll": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "event:onScrollEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "event:onLoad": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "event:onError": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "event:onTransitionEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onTransitionEndCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onTransitionCancel": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onTransitionCancelCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onAnimationStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onAnimationStartCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onAnimationEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onAnimationEndCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onAnimationIteration": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "event:onAnimationIterationCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "12"
+    },
+    "member:id": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:tagName": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:nodeName": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:nodeType": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:dataset": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:parentElement": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:parentNode": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:children": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:childElementCount": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:firstElementChild": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:lastElementChild": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:nextElementSibling": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:previousElementSibling": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:contains": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:isConnected": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:getRootNode": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:compareDocumentPosition": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:textContent": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:getBoundingClientRect": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:getClientRects": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:offsetWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:offsetHeight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:offsetTop": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:offsetLeft": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:offsetParent": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:clientWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:clientHeight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:clientTop": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:clientLeft": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:scrollTop": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:scrollLeft": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:scrollWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:scrollHeight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:scrollTo": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:scrollBy": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:scrollIntoView": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "16"
+    },
+    "member:focus": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:blur": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:addEventListener": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:removeEventListener": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:dispatchEvent": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:setPointerCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:releasePointerCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:hasPointerCapture": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17"
+    },
+    "member:value": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:select": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:selectionStart": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:selectionEnd": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:setSelectionRange": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:disabled": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "14"
+    },
+    "member:complete": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "member:naturalWidth": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "member:naturalHeight": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "member:currentSrc": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "member:decode": {
+      "web": "planned",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "15"
+    },
+    "member:nativeView": {
+      "web": "unsupported",
+      "ios": "planned",
+      "android": "planned",
+      "spec": "17",
+      "notes": "Spec 17: native only, absent from the web type."
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/V3RON/nitro-ui/blob/dom/main/packages/nitro-strict-dom/support.schema.json",
+  "title": "nitro-strict-dom support table",
+  "description": "Every property, value group, element, attribute, event and instance member of the v1 surface, with a status per platform. Written by milestone 01 (all planned except the known differences) and then by the parity harness of milestone 02.",
+  "type": "object",
+  "required": ["version", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "entries": {
+      "type": "object",
+      "propertyNames": { "pattern": "^(property|value|element|attribute|event|member):.+$" },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "status": {
+      "description": "supported: all fixtures pass. partial: some pass, or a known difference. unsupported: the compiler rejects it. planned: not built or not measured yet.",
+      "enum": ["supported", "partial", "unsupported", "planned"]
+    },
+    "entry": {
+      "type": "object",
+      "required": ["web", "ios", "android", "spec"],
+      "additionalProperties": false,
+      "properties": {
+        "web": { "$ref": "#/$defs/status" },
+        "ios": { "$ref": "#/$defs/status" },
+        "android": { "$ref": "#/$defs/status" },
+        "spec": { "description": "The number of the spec that defines the feature.", "type": "string", "pattern": "^[0-9]{2}$" },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
