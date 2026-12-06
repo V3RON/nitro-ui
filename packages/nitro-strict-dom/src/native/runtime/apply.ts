@@ -313,11 +313,14 @@ export function writeResolved(element: DomElement, operations: Resolved, now: Re
     if (value !== NOT_UNIFORM) view.cornerRadius = value
   }
   if (overflow) {
-    // visible 0, hidden 1, scroll 2, clip 3, auto 4: hidden and clip clip. Scrolling is 16.
+    // visible 0, hidden 1, scroll 2, clip 3, auto 4. As NitroUI's `layout.overflow` does, until the scroll container of 16
+    // exists: scroll and auto are the engine's scroll mode (which gives the children of the node their content size on the
+    // scrolled axis), hidden and clip clip, and anything but visible clips the view.
     const x = valueOf(now, Slot.OverflowX)
     const y = valueOf(now, Slot.OverflowY)
-    const clip = x === 1 || x === 3 || y === 1 || y === 3
-    layoutWriter().NLSetOverflow(node, clip ? 1 : 0)
-    view.clipsToBounds = clip
+    const scrolls = x === 2 || x === 4 || y === 2 || y === 4
+    const clips = x !== 0 || y !== 0
+    layoutWriter().NLSetOverflow(node, scrolls ? 2 : clips ? 1 : 0)
+    view.clipsToBounds = clips
   }
 }

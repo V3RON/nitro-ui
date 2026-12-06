@@ -229,6 +229,23 @@ test('overflow hidden clips the view and the layout node', () => {
   expect(layoutValue(view, 'NLSetOverflow')).toEqual([1])
 })
 
+test('overflow scroll and auto are the engine scroll mode, as NitroUI maps them, and clip; visible does neither', () => {
+  const app = mount()
+  app.render(
+    <Div>
+      <Div style={rules.rule([{ slot: 'overflowX', value: 2, shorthand: 'overflow' }, { slot: 'overflowY', value: 2, shorthand: 'overflow' }])} />
+      <Div style={rules.rule([{ slot: 'overflowY', value: 4 }])} />
+      <Div style={rules.rule([{ slot: 'overflowX', value: 0, shorthand: 'overflow' }, { slot: 'overflowY', value: 0, shorthand: 'overflow' }])} />
+    </Div>,
+  )
+  const outer = first(app)
+  expect(layoutValue(nth(outer, 0), 'NLSetOverflow')).toEqual([2])
+  expect(nth(outer, 0).clipsToBounds).toBe(true)
+  expect(layoutValue(nth(outer, 1), 'NLSetOverflow')).toEqual([2])
+  expect(layoutValue(nth(outer, 2), 'NLSetOverflow')).toEqual([0])
+  expect(nth(outer, 2).clipsToBounds).toBe(false)
+})
+
 test('rem, em and viewport units are resolved to points, and again when what they depend on changes', async () => {
   const em = rules.rule([{ slot: 'width', value: 2, unit: UnitTag.Em }])
   const rem = rules.rule([{ slot: 'height', value: 2, unit: UnitTag.Rem }])
