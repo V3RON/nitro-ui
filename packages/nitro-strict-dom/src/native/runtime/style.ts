@@ -329,6 +329,7 @@ export class Merged {
 
 export const EMPTY_MERGED = new Merged([], [], null, 0, null, 0)
 
+const scratchPriorities: number[] = []
 // Scratch for merging: an entry key is taken in the current merge when its stamp equals `mergeStamp`.
 const KEY_SPACE = 0x7100
 const keyStamp = new Int32Array(KEY_SPACE)
@@ -405,7 +406,8 @@ export function buildMerged(rules: readonly CompiledRule[], themes: CompiledThem
   values.reverse()
   variants?.reverse()
   // Priorities once per entry, then an insertion sort on them: the entries of one rule are sorted already, so most are in place.
-  const priorities: number[] = new Array<number>(count)
+  const priorities = scratchPriorities
+  priorities.length = count
   let sorted = true
   for (let index = 0; index < count; index++) {
     const priority = slotPriority(words[index] ?? 0)
@@ -433,7 +435,7 @@ export function buildMerged(rules: readonly CompiledRule[], themes: CompiledThem
     }
   }
   if (themes.length > 0) flags |= FLAG_HAS_THEME
-  return new Merged(words, values, variants, flags, themes.length === 0 ? null : themes, stateMask)
+  return new Merged(words, values, variants, flags, themes.length === 0 ? null : themes.slice(), stateMask)
 }
 
 function singleRuleMerged(rule: CompiledRule): Merged {
@@ -531,25 +533,32 @@ export function mergedFor(declared: StyleInput, tagRule: CompiledRule | null): M
   return nodeMerged(node, declared, tagRule)
 }
 
+// Scratch for flattening a style: the arrays are emptied after use, so a merge allocates only what it keeps.
+const scratchRules: CompiledRule[] = []
+const scratchThemes: CompiledTheme[] = []
+
+function mergeFlattened(declared: StyleInput, tagRule: CompiledRule | null): Merged {
+  scratchRules.length = 0
+  scratchThemes.length = 0
+  if (tagRule !== null) scratchRules.push(tagRule)
+  flatten(declared, scratchRules, scratchThemes)
+  const merged = buildMerged(scratchRules, scratchThemes)
+  scratchRules.length = 0
+  scratchThemes.length = 0
+  return merged
+}
+
 function nodeMerged(node: TrieNode, declared: StyleInput, tagRule: CompiledRule | null): Merged {
   let merged = node.merged
   if (merged === null) {
-    const rules: CompiledRule[] = []
-    const themes: CompiledTheme[] = []
-    if (tagRule !== null) rules.push(tagRule)
-    flatten(declared, rules, themes)
-    merged = buildMerged(rules, themes)
+    merged = mergeFlattened(declared, tagRule)
     node.merged = merged
   }
   return merged
 }
 
 function mergeUncached(declared: StyleInput, tagRule: CompiledRule | null): Merged {
-  const rules: CompiledRule[] = []
-  const themes: CompiledTheme[] = []
-  if (tagRule !== null) rules.push(tagRule)
-  flatten(declared, rules, themes)
-  return buildMerged(rules, themes)
+  return mergeFlattened(declared, tagRule)
 }
 
 //#endregion
