@@ -14,7 +14,16 @@
       "nitro-ui": "./src/native/index.ts",
       "default": "./src/web/index.ts"
     },
-    "./bundler-plugin": "./src/compiler/plugin.ts",
+    "./bundler-plugin": {
+      "types": "./src/compiler/plugin.ts",
+      "bun": "./src/compiler/plugin.ts",
+      "default": "./dist/bundler-plugin.js"
+    },
+    "./validator": {
+      "types": "./src/compiler/validator.ts",
+      "bun": "./src/compiler/validator.ts",
+      "default": "./dist/validator.js"
+    },
     "./native": {
       "nitro-ui": "./src/native/interop.ts"
     },
@@ -27,7 +36,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.dom.json",
     "test": "bun test",
-    "generate": "bun scripts/generate.ts"
+    "generate": "bun scripts/generate.ts",
+    "build": "bun scripts/build.ts",
+    "prepack": "bun scripts/build.ts"
   },
   "peerDependencies": {
     "react": ">=19"

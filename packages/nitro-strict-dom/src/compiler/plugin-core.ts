@@ -20,7 +20,8 @@ export interface PluginContext {
 }
 
 export interface StylePluginOptions {
-  readonly root: string
+  /** The project root. Optional for a Vite plugin, which learns it in `configResolved`. */
+  readonly root?: string
   readonly mode: 'development' | 'production'
   readonly target: 'native' | 'validate'
   /** Prints the compiled form of each module whose path contains this text (`true`: every module). */
@@ -32,6 +33,8 @@ export interface StylePlugin {
   readonly name: string
   readonly enforce: 'pre'
   buildStart(this: PluginContext, options?: { plugins?: unknown }): void
+  /** Vite only: learns the root and checks the order of the resolved plugins. */
+  configResolved(config: { root: string; plugins?: readonly { name: string }[] }): void
   readonly transform: {
     readonly filter: { readonly id: { readonly include: RegExp; readonly exclude: RegExp[] }; readonly code: { readonly include: string } }
     handler(this: PluginContext, code: string, id: string): Promise<{ code: string; map: null } | null>
@@ -80,24 +83,33 @@ export function reportDiagnostic(context: PluginContext, error: StyleDiagnostic,
 /** The plugin object. `state` is exposed for tests. */
 export function createStylePlugin(options: StylePluginOptions): StylePlugin & { readonly state: CompilerState } {
   const state = new CompilerState()
-  const transformOptions: TransformOptions = { root: options.root, mode: options.mode, target: options.target }
+  let root = options.root ?? process.cwd()
+  const transformOptions = (): TransformOptions => ({ root: root, mode: options.mode, target: options.target })
+  const checkOrder = (names: readonly string[], fail: (message: string) => never): void => {
+    const own = names.findIndex((name) => name.startsWith('nitro-strict-dom:'))
+    const rewriter = names.findIndex((name) => REWRITERS.test(name))
+    if (own !== -1 && rewriter !== -1 && rewriter < own) {
+      fail(
+        `[${DiagnosticCode.PluginOrder}] The plugin "${names[rewriter]}" runs before nitro-strict-dom's. It rewrites css.* calls first, so nothing is validated and an unsupported property builds without an error. List nitro-strict-dom's plugin before it.`,
+      )
+    }
+  }
   return {
     name: options.target === 'native' ? 'nitro-strict-dom:style' : 'nitro-strict-dom:validate',
     enforce: 'pre',
     state: state,
+    configResolved(config) {
+      if (options.root === undefined) root = config.root
+      checkOrder((config.plugins ?? []).map((plugin) => plugin.name), (message) => {
+        throw new Error(message)
+      })
+    },
     buildStart(buildOptions) {
       state.clear()
       const plugins = buildOptions?.plugins
       if (Array.isArray(plugins)) {
         const names = plugins.flat(Infinity).map((plugin: unknown) => (typeof plugin === 'object' && plugin !== null && 'name' in plugin ? String((plugin as { name: unknown }).name) : ''))
-        const own = names.findIndex((name) => name.startsWith('nitro-strict-dom:'))
-        const rewriter = names.findIndex((name) => REWRITERS.test(name))
-        if (own !== -1 && rewriter !== -1 && rewriter < own) {
-          this.error({
-            message: `[${DiagnosticCode.PluginOrder}] The plugin "${names[rewriter]}" runs before nitro-strict-dom's. It rewrites css.* calls first, so nothing is validated and an unsupported property builds without an error. List nitro-strict-dom's plugin before it.`,
-            code: DiagnosticCode.PluginOrder,
-          })
-        }
+        checkOrder(names, (message) => this.error({ message: message, code: DiagnosticCode.PluginOrder }))
       }
     },
     transform: {
@@ -107,13 +119,13 @@ export function createStylePlugin(options: StylePluginOptions): StylePlugin & { 
       },
       async handler(code, id) {
         try {
-          const result = await transformModule(hostOf(this), state, code, id, transformOptions)
+          const result = await transformModule(hostOf(this), state, code, id, transformOptions())
           if (result !== null && options.explain !== undefined && options.explain !== false && (options.explain === true || id.includes(options.explain))) {
-            console.log(`[nitro-strict-dom] ${relative(options.root, id.split('?')[0] ?? id)}\n${result.code}\n`)
+            console.log(`[nitro-strict-dom] ${relative(root, id.split('?')[0] ?? id)}\n${result.code}\n`)
           }
           return result
         } catch (error) {
-          if (error instanceof StyleDiagnostic) reportDiagnostic(this, error, id, code, options.root)
+          if (error instanceof StyleDiagnostic) reportDiagnostic(this, error, id, code, root)
           throw error
         }
       },
