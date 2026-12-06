@@ -37,7 +37,10 @@
     "./reset.css": "./src/web/reset.css",
     "./support.json": "./support.json",
     "./support.schema.json": "./support.schema.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./runtime": {
+      "nitro-ui": "./src/native/runtime/index.ts"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.dom.json",
@@ -48,7 +51,9 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "vite": ">=8"
+    "vite": ">=8",
+    "nitro-ui-renderer": "*",
+    "nitro-ui-layout": "*"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",
@@ -60,7 +65,9 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "vite": "8.4.0",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "nitro-ui-renderer": "workspace:*",
+    "nitro-ui-layout": "workspace:*"
   },
   "license": "MIT",
   "repository": {
@@ -76,6 +83,13 @@
   "peerDependenciesMeta": {
     "vite": {
       "optional": true
+    },
+    "nitro-ui-renderer": {
+      "optional": true
+    },
+    "nitro-ui-layout": {
+      "optional": true
     }
-  }
+  },
+  "//2": "The ./runtime export is internal: the native runtime's counters, element records and state bit API, for tests and the harness. It is not public API."
 }
