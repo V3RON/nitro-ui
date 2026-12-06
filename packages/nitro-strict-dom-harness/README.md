@@ -14,7 +14,7 @@ Run from this directory after `source <root>/tools/env.sh` (Bun 1.4.4, Playwrigh
 | `browser` | Renders every fixture in Chromium and WebKit at 3x and 2.625x and writes `expected/dpr-<dpr>.json`. Commit the result when a browser, the reset or the renderer changes on purpose. |
 | `device --platform ios\|android` | Runs the three parity test files on a device through `nitro-ui test` and writes the log to `runs/latest/<platform>.log`. |
 | `report` | Judges the logs against the browser frames and `expectations.json`, prints the report, writes the generated support table and merges it into `packages/nitro-strict-dom/support.json` when that file exists. `--values` also lists value keys. `--update-expectations` accepts new differences and drops fixed ones. |
-| `support` | Only the merge step. |
+| `support` | Only the merge step. By default the worse of the recorded and the measured status wins per platform, so a caveat recorded by hand is not erased by fixtures that do not cover it; `--raise` lets a measured `supported` replace a recorded `partial` after a deliberate fix. |
 | `expectations` | Seeds `expectations.json` from the logs. Use once, or after a deliberate reset. |
 | `acceptance` | Spec 02 acceptance 2: runs the fixtures with a deliberately wrong default (`flexDirection` flipped) and requires the report to fail. |
 | `perf` | The paired mount comparison on a device. Debug by default, `--release` builds and runs a Release app. |
@@ -61,7 +61,7 @@ export default [
 
 Add the file to the set's `index.ts`, run `bun run parity browser` for the browser frames, run the device legs, and `bun run parity report`. Every node id is measured; ids must be unique inside a fixture. A new fixture that differs from the browser fails the report as a regression until its difference is recorded in `expectations.json` (`report --update-expectations`, and give it a finding number in `src/host/findings.ts` if it has one).
 
-`features` defaults to the properties and keyword values the styles use (`property:flexWrap`, `value:justifyContent:space-between`, `value:width:percent`, `value:margin:auto`). Name them explicitly when the default would blame the wrong thing.
+`features` defaults to the keys the styles use, in the naming of `support.json`: `property:flexWrap` for every property, `value:unit/px`, `value:unit/%` and `value:keyword/auto` for numeric lengths, percent lengths and auto margins. A known difference is blamed on the features its finding names (`blamedFeatures` in `src/features.ts`), not on every property the fixture sets. Name `features` explicitly when the default would blame the wrong thing.
 
 ## What a result means
 

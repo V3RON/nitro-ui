@@ -236,7 +236,8 @@ switch (command) {
     const platform = (option('platform', 'ios') as Platform)
     const device = platform === 'ios' ? option('ios-device', process.env.NSD_IOS_DEVICE) : option('android-device', 'emulator-5554')
     if (device === undefined) throw new Error('Pass --ios-device or set NSD_IOS_DEVICE')
-    const { logPath } = await runDevice({ platform: platform, device: device, sets: [], patterns: ['dom.parity.sabotage'], skipBuild: flag('skip-build'), outDir: outDir, logName: `${platform}-sabotage`, testTimeout: 20000, verbose: flag('verbose') })
+    const run = () => runDevice({ platform: platform, device: device, sets: [], patterns: ['dom.parity.sabotage'], skipBuild: flag('skip-build'), outDir: outDir, logName: `${platform}-sabotage`, testTimeout: 20000, verbose: flag('verbose') })
+    const { logPath } = await (platform === 'android' ? withAndroidLock(run) : run())
     const log = loadDeviceLog(platform, logPath)
     const rows = judgeLog(log, loadExpectations(), allFixtures.filter((fixture) => log.lines.has(fixture.name)))
     const regressions = rows.filter((row) => row.verdict === 'regression')
@@ -257,6 +258,6 @@ switch (command) {
   expectations [--platforms ios,android]   Seed expectations.json from the logs in --out (first-time or after a deliberate reset)
   all [--platforms web,ios,android] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--android-lock dir]
   perf [--platform ios|android] [--release [--release-lock dir] [--android-lock dir]]   Paired mount comparison (View against the chosen renderer), raw samples to perf-[release-]<platform>.jsonl. Debug by default; --release builds and runs a Release app
-  acceptance [--platform ios|android]      Run a sabotaged renderer and require the report to fail
+  acceptance [--platform ios|android] [--android-lock dir]   Run a sabotaged renderer and require the report to fail
 Logs and report go to --out (default runs/latest).`)
 }
