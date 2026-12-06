@@ -10,6 +10,7 @@ import { allFixtures } from '../fixtures'
 import { browserDprs, platformDpr, type Platform } from '../fixture'
 import { emptyWritten, mergeSupport, type SupportFile, type WrittenFile } from '../support'
 import { runBrowsers } from './browser-run'
+import { devicePixelRatio } from './device-info'
 import { parseSets, runDevice } from './device-run'
 import { packageRoot, repoRoot } from './paths'
 import { runPerf } from './perf-run'
@@ -18,6 +19,7 @@ import { buildReport } from './report'
 import { dprKey, expectationsPath, judgeLog, loadDeviceLog, loadExpectations, loadExpected, logProblems } from './results'
 import { loadRuns as loadRunsOf } from './runs'
 import { pinExclusions, seedExpectations } from './seed'
+import { runSabotage } from './sabotage-logs'
 import { writeStyleModules } from './styles'
 
 const argv = process.argv.slice(2)
@@ -213,6 +215,18 @@ switch (command) {
     if (stale.length > 0) console.log(`Exclusions to review in expectations.json (\`expectations pin\`):\n- ${stale.join('\n- ')}`)
     break
   }
+  case 'density': {
+    // Checks that the device has the pixel ratio the browser frames of its platform were rendered at (Android 420 dpi = 2.625x, iOS 3x).
+    const platform = option('platform') as Platform | undefined
+    if (platform !== 'ios' && platform !== 'android') throw new Error('Pass --platform ios|android')
+    const device = platform === 'ios' ? option('ios-device', process.env.NSD_IOS_DEVICE) : option('android-device', process.env.NSD_ANDROID_DEVICE ?? 'emulator-5554')
+    if (device === undefined) throw new Error('Pass --ios-device or --android-device')
+    const found = devicePixelRatio(platform, device)
+    const ok = Math.abs(found.ratio - platformDpr[platform]) <= 0.001
+    console.log(`${platform} ${device}: pixel ratio ${found.ratio} (${found.source}); the browser frames are for ${platformDpr[platform]}x: ${ok ? 'ok' : 'MISMATCH'}`)
+    if (!ok) process.exitCode = 1
+    break
+  }
   case 'device': {
     const platform = option('platform') as Platform | undefined
     if (platform !== 'ios' && platform !== 'android') throw new Error('Pass --platform ios|android')
@@ -280,6 +294,21 @@ switch (command) {
     process.exitCode = failed ? 1 : 0
     break
   }
+  case 'sabotage': {
+    // Mutates the real logs in --out (empty frames, NaN, lost nodes, a shift, a garbage renderer, a missing log, ...) and requires the report to fail on each.
+    const renderer = renderersArg()[0]!
+    const results = runSabotage(outDir, renderer, loadExpectations())
+    let bad = 0
+    for (const [index, result] of results.entries()) {
+      const mustFail = index > 0
+      const wrong = result.failed !== mustFail
+      if (wrong) bad++
+      console.log(`${wrong ? 'WRONG' : 'ok   '} ${result.name}: run ${result.failed ? 'FAILED' : 'passed'} (${mustFail ? 'must fail' : 'must pass'}) [${result.counts}]${result.reasons.length > 0 ? ` ${result.reasons[0]!.slice(0, 120)}` : ''}`)
+    }
+    console.log(bad === 0 ? `All ${results.length} sabotage checks behave: the control passes and ${results.length - 1} sabotaged runs fail.` : `${bad} sabotage checks behave wrongly.`)
+    process.exitCode = bad === 0 ? 0 : 1
+    break
+  }
   case 'styles': {
     // Prepared for milestone 04: one `css.create` module per fixture, so `html.*` can be tested through static rules.
     const target = resolve(option('to', resolve(packageRoot, 'generated', 'styles'))!)
@@ -324,6 +353,7 @@ switch (command) {
     console.log(`Usage: bun src/host/cli.ts <command> [options]
   browser [--check]            Render all fixtures in Chromium and WebKit at ${browserDprs.map((dpr) => `${dpr}x`).join(' and ')} and write expected/dpr-<dpr>.json. --check renders into memory instead and compares
                                with the committed frames at 0.01 px (what CI runs), and checks that every exclusion is pinned
+  density --platform ios|android [--ios-device UDID] [--android-device serial]   Fails when the device's pixel ratio is not the one of the browser frames (Android 420 dpi)
   device --platform ios|android [--renderers nitro-view,html-div] [--ios-device UDID] [--android-device serial] [--sets core,followup,finding20] [--skip-build] [--out dir]
                                One log per renderer: <out>/<platform>.<renderer>.log. Every PARITY line gets the device's pixel ratio
   report [--platforms ios,android] [--expect-renderer nitro-view[,html-div]] [--strict] [--values] [--out dir]
@@ -334,6 +364,7 @@ switch (command) {
                                After a passing report: merges the generated statuses into support.json and records which ones the harness wrote
   expectations seed|update|pin [--renderers a,b] [--platforms ios,android]   Rewrites expectations.json (tracked) from the logs in --out
   all [--platforms web,ios,android] [--renderers a,b] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--strict] [--android-lock dir]
+  sabotage [--renderers r] [--out dir]   Mutates the real logs of a run and requires the report to fail on each mutation
   styles [--check] [--to dir]  Writes one css.create module per fixture (prepared for milestone 04)
   perf [--platform ios|android] [--counts 250,500,1000,2000] [--release [--release-lock dir] [--android-lock dir]]   Paired mount comparison (View against the candidate renderer), raw samples to perf-[release-]<platform>.jsonl
   acceptance [--platform ios|android] [--android-lock dir]   Run a sabotaged renderer and require the report to fail

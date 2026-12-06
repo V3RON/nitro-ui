@@ -6,10 +6,13 @@
 #
 # What it does: renders every fixture in Chromium and WebKit and compares with the committed frames (web), lays the fixtures out on
 # an iOS simulator and an Android device, then judges the frames of both against the browsers and the recorded expectations
-# (`packages/nitro-strict-dom-harness/expectations.json`). A fixture that is expected to match and does not fails the job.
-# A fixture that was expected to differ and now matches is reported as FIXED and does not fail. The report, the device logs and
-# the generated `support.generated.json` are uploaded as artifacts. A pull request that changes a feature's status says so in its
-# description (the status diff is in the report).
+# (`packages/nitro-strict-dom-harness/expectations.json`). The job fails on a fixture that is expected to match and does not, on a
+# known difference that changed (another node differs, or a recorded node moved by more than max(1 px, 10%)), on a fixture that was
+# expected to differ and now matches (`--strict`: update expectations.json in the same pull request), on an exclusion that is not
+# pinned, on a log of the wrong renderer, with a wrong pixel ratio or missing, and on browser frames that drifted from the committed
+# ones. The report, the device logs and the generated `support.generated.json` are uploaded as artifacts, and the diff the `support`
+# step would make to support.json is in the step summary (nothing tracked is written). A pull request that changes a feature's
+# status says so in its description.
 name: DOM parity
 
 on:
@@ -58,7 +61,8 @@ jobs:
   web:
     name: Browser frames (Chromium and WebKit)
     needs: unit
-    # macOS, because the committed frames come from WebKit on macOS; WebKit on Linux rounds some fractional layouts differently.
+    # macOS, because the committed frames come from WebKit on macOS. WebKit on Linux was never tried, so whether it gives the same
+    # frames is unknown, not known to differ.
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -74,11 +78,10 @@ jobs:
         run: bunx playwright install chromium webkit
       - name: Compare fresh browser frames with the committed ones
         working-directory: ${{ env.HARNESS }}
-        run: |
-          # Regenerates expected/ in place; any drift shows in the diff. A new browser version moves frames: commit them with the bump.
-          bun run parity:browser
-          git diff --stat -- expected
-          git diff --quiet -- expected
+        # Renders into memory and compares with expected/ at 0.01 px (`meta.generatedAt` changes every run, so a text diff of the
+        # files always fails), and checks that every exclusion is pinned and within the 2% cap. A new browser version moves frames:
+        # regenerate them with `bun run parity browser` and commit them with the bump.
+        run: bun run parity browser --check
 
   ios:
     name: Device frames, iOS simulator
@@ -102,11 +105,11 @@ jobs:
         run: |
           device=$(xcrun simctl create "Nitro UI Parity" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-27-0)
           trap 'xcrun simctl delete "$device"' EXIT
-          bun run parity device --platform ios --ios-device "$device" --skip-build --out "$RUNNER_TEMP/parity"
+          bun run parity device --platform ios --renderers nitro-view --ios-device "$device" --skip-build --out "$RUNNER_TEMP/parity"
       - uses: actions/upload-artifact@v7
         with:
           name: parity-ios-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/parity/ios.log
+          path: ${{ runner.temp }}/parity/ios.*.log
           retention-days: 7
 
   android-build:
@@ -193,19 +196,22 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" platform-tools
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-      # The browser frames the Android frames are judged against are for 2.625x (420 dpi). Ask ADC for a Pixel 8 class device,
-      # or set the density with `adb shell wm density 420` first; the report names the ratio it used.
+      # The browser frames the Android frames are judged against are for 2.625x (420 dpi). The command below checks the device's
+      # density first and stops if it is not 420; the device test then stamps the pixel ratio on every PARITY line and the report
+      # fails on a log whose ratio is not the browser frames'. Ask ADC for a Pixel 8 class device, or set it with `adb shell wm density 420`.
       - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
         with:
           api-key: ${{ secrets.ADC_API_KEY }}
           name: NitroUI parity ${{ github.run_id }}-${{ github.run_attempt }}
           command: |
+            set -euo pipefail
             cd 'packages/nitro-strict-dom-harness'
-            bun run parity device --platform android --android-device "$ANDROID_SERIAL" --skip-build --out "$RUNNER_TEMP/parity"
+            bun run parity density --platform android --android-device "$ANDROID_SERIAL"
+            bun run parity device --platform android --renderers nitro-view --android-device "$ANDROID_SERIAL" --skip-build --out "$RUNNER_TEMP/parity"
       - uses: actions/upload-artifact@v7
         with:
           name: parity-android-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/parity/android.log
+          path: ${{ runner.temp }}/parity/android.*.log
           retention-days: 7
 
   report:
@@ -229,10 +235,27 @@ jobs:
           merge-multiple: true
       - name: Judge the frames against the browsers
         working-directory: ${{ env.HARNESS }}
+        shell: bash
         run: |
-          # Fails the job on a regression or a missing fixture. Writes report.md and support.generated.json.
-          bun run parity report --out "$RUNNER_TEMP/parity" | tee "$RUNNER_TEMP/parity/stdout.txt"
-          cat "$RUNNER_TEMP/parity/report.md" >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          # Fails the job on a regression, a changed known difference, a fixture without usable frames, a missing or wrong log,
+          # an unpinned exclusion and (--strict) a fixed difference. `report | tee` would hide that failure without pipefail.
+          # Writes report.md, results.json, run.json and support.generated.json to --out, nothing tracked.
+          bun run parity report --strict --platforms ios,android --expect-renderer nitro-view --out "$RUNNER_TEMP/parity" | tee "$RUNNER_TEMP/parity/stdout.txt"
+      - name: Show the report and what the support step would change
+        if: always()
+        working-directory: ${{ env.HARNESS }}
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -f "$RUNNER_TEMP/parity/report.md" ]; then cat "$RUNNER_TEMP/parity/report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$RUNNER_TEMP/parity/run.json" ] && grep -q '"failed": false' "$RUNNER_TEMP/parity/run.json"; then
+            # The `support` step on copies, so the pull request shows the status diff without the job writing anything tracked.
+            cp ../nitro-strict-dom/support.json "$RUNNER_TEMP/support.before.json"
+            cp "$RUNNER_TEMP/support.before.json" "$RUNNER_TEMP/support.after.json"
+            bun run parity support --out "$RUNNER_TEMP/parity" --merge "$RUNNER_TEMP/support.after.json" --written "$RUNNER_TEMP/support.written.json"
+            { echo '## support.json changes'; echo '```diff'; diff -u "$RUNNER_TEMP/support.before.json" "$RUNNER_TEMP/support.after.json" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: always()
         uses: actions/upload-artifact@v7
         with:

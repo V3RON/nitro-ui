@@ -10,16 +10,18 @@ Run from this directory after `source <root>/tools/env.sh` (Bun 1.4.4, Playwrigh
 
 | Command | Does |
 |---|---|
-| `all` | The one command. Verifies the browser frames, lays the fixtures out on the iOS simulator and the Android emulator, judges the frames, prints the per-feature table, writes `runs/latest/report.md` and `generated/support.generated.json`. Exit code 1 on a regression, a missing fixture or browser drift. |
-| `browser` | Renders every fixture in Chromium and WebKit at 3x and 2.625x and writes `expected/dpr-<dpr>.json`. Commit the result when a browser, the reset or the renderer changes on purpose. |
-| `device --platform ios\|android` | Runs the three parity test files on a device through `nitro-ui test` and writes the log to `runs/latest/<platform>.log`. |
-| `report` | Judges the logs against the browser frames and `expectations.json`, prints the report, writes the generated support table and merges it into `packages/nitro-strict-dom/support.json` when that file exists. `--values` also lists value keys. `--update-expectations` accepts new differences and drops fixed ones. |
-| `support` | Only the merge step. By default the worse of the recorded and the measured status wins per platform, so a caveat recorded by hand is not erased by fixtures that do not cover it; `--raise` lets a measured `supported` replace a recorded `partial` after a deliberate fix. |
-| `expectations` | Seeds `expectations.json` from the logs. Use once, or after a deliberate reset. |
+| `all` | The one command. Checks the browser frames, lays the fixtures out on the iOS simulator and the Android emulator (one log per renderer), judges them, prints the per-feature table and writes the report into `runs/latest/`. Exit code 1 on anything `report` fails on, or on browser drift. Writes nothing tracked. |
+| `browser [--check]` | Renders every fixture in Chromium and WebKit at 3x and 2.625x and writes `expected/dpr-<dpr>.json` (commit it when a browser, the reset or the renderer changes on purpose). `--check` renders into memory and compares with the committed frames at 0.01 px, and checks the exclusions: this is what CI runs (the files carry `meta.generatedAt`, so a text diff always fails). |
+| `device --platform ios\|android [--renderers a,b]` | Runs the three parity test files on a device through `nitro-ui test`, once per renderer (`-t '\[<renderer>\]'`), into `runs/latest/<platform>.<renderer>.log`. Every `PARITY` line gets the device's pixel ratio, read from the OS. |
+| `density --platform ...` | Fails when the device's pixel ratio is not the one of the browser frames (Android 420 dpi, iOS 3x). |
+| `report [--expect-renderer nitro-view[,html-div]] [--platforms ios,android] [--strict]` | Judges the logs against the browser frames and `expectations.json`. Fails on a regression, a changed known difference, a fixture without usable frames, a missing log for a requested platform, a log of another renderer or of mixed renderers, a pixel ratio that is not the browser frames', an exclusion that is not pinned, and under `--strict` a difference that was fixed. Writes `report.md`, `results.json`, `run.json` and `support.generated.json` into `--out`. **Writes nothing tracked.** |
+| `support [--raise key]` | After a passing `report` (it reads `run.json` and refuses otherwise): merges the generated statuses into `packages/nitro-strict-dom/support.json`, and records in `support.written.json` which statuses the harness wrote. A status written by hand is only ever lowered; `--raise <key>` (per key) lets the measured status replace it. A status the harness wrote is rewritten freely, up or down, so a `partial` from a bad run does not stick. The harness note on an entry is replaced on a rerun. The `web` column stays `planned`. |
+| `expectations seed\|update\|pin` | Rewrites `expectations.json` from the logs (`seed`: every difference; `update`: re-record the ones that changed, drop the fixed ones; `pin`: the browsers' exclusions). Reviewed like code. |
 | `acceptance` | Spec 02 acceptance 2: runs the fixtures with a deliberately wrong default (`flexDirection` flipped) and requires the report to fail. |
-| `perf` | The paired mount comparison on a device. Debug by default, `--release` builds and runs a Release app. |
+| `perf` | The paired mount comparison on a device. Debug by default; `--release` builds and runs a Release app; `--counts 250,500,1000,2000` runs the scaling check. |
+| `styles` | Writes one `css.create` module per fixture into `generated/styles/` (prepared for milestone 04, not used yet). |
 
-Typical device options: `--ios-device <simulator UDID>` (or `NSD_IOS_DEVICE`), `--android-device emulator-5554`, `--skip-build` to reuse the installed app, `--platforms web,ios,android`, `--out <dir>`. `--android-lock <dir>` and `--release-lock <dir>` take a `mkdir` lock before the Android leg or a Release build and release it afterwards, also on failure.
+Typical device options: `--ios-device <simulator UDID>` (or `NSD_IOS_DEVICE`), `--android-device emulator-5554`, `--skip-build` to reuse the installed app, `--platforms web,ios,android`, `--renderers nitro-view,html-div`, `--out <dir>`. `--android-lock <dir>` and `--release-lock <dir>` take a `mkdir` lock before the Android leg or a Release build and release it afterwards, also on failure.
 
 Unit tests: `bun run test`. Typecheck: `bun run typecheck`.
 
@@ -30,16 +32,17 @@ src/fixture.ts          fixture types, WebStyle, tolerances, device pixel ratios
 src/builders.ts         n(), box(), fixture(): the builder rejects a duplicate node id
 src/fixtures/           481 fixtures in three sets (core, followup, finding20)
 src/features.ts         support.json keys of a fixture; which features a finding blames
-src/compare.ts          comparator, boundary rule, browser disagreement
-src/expectations.ts     known differences, verdicts
-src/support.ts          support.json generation and merge
+src/compare.ts          comparator: finite-number check, browser envelope, boundary rule, browser disagreement
+src/expectations.ts     known differences (per node and amount), verdicts, pinned exclusions
+src/support.ts          support.json generation and merge (harness-written statuses tracked apart from hand-recorded ones)
 src/browser/            the Vite page: plain DOM elements and the reset of spec 06
-src/device/             DeviceRenderer interface, the View renderer, the runner
+src/device/             DeviceRenderer interface, renderer names, the View renderer, the runner
 src/host/               CLI, browser runner, device runner, report
 src/timing/, src/perf/  paired timing kit and the mount scenario
 expected/               committed browser frames per device pixel ratio
-expectations.json       committed known differences (finding number per fixture)
-generated/              support.generated.json
+expectations.json       committed: known differences per renderer (finding, nodes, amounts) and pinned exclusions
+support.written.json    committed by `support`: which statuses of support.json the harness wrote
+generated/              git-ignored, `styles` output
 ```
 
 The device tests are `apps/example/__tests__/dom.parity.*.harness.tsx` (one file per fixture set, because the runtime is reloaded between files) and `dom.perf.mount.harness.tsx`.
@@ -59,32 +62,34 @@ export default [
 ]
 ```
 
-Add the file to the set's `index.ts`, run `bun run parity browser` for the browser frames, run the device legs, and `bun run parity report`. Every node id is measured; ids must be unique inside a fixture. A new fixture that differs from the browser fails the report as a regression until its difference is recorded in `expectations.json` (`report --update-expectations`, and give it a finding number in `src/host/findings.ts` if it has one).
+Add the file to the set's `index.ts`, run `bun run parity browser` for the browser frames, run the device legs, and `bun run parity report`. Every node id is measured; ids must be unique inside a fixture. A new fixture that differs from the browser fails the report as a regression until its difference is recorded with `bun run parity expectations update` (give it a finding number in `src/host/findings.ts` if it has one; the record lists the nodes that differ and by how much).
 
 `features` defaults to the keys the styles use, in the naming of `support.json`: `property:flexWrap` for every property, `value:unit/px`, `value:unit/%` and `value:keyword/auto` for numeric lengths, percent lengths and auto margins. A known difference is blamed on the features its finding names (`blamedFeatures` in `src/features.ts`), not on every property the fixture sets. Name `features` explicitly when the default would blame the wrong thing.
 
 ## What a result means
 
-Per fixture and platform, against Chromium and WebKit at the platform's device pixel ratio (iOS simulator 3x, Pixel 8 emulator 2.625x):
+Per fixture, platform and renderer, against Chromium and WebKit at the platform's device pixel ratio (iOS simulator 3x, Pixel 8 emulator 2.625x). **Each number of a frame must lie within the tolerance of the interval between the Chromium and the WebKit number** (the browser envelope: where the browsers differ by 0.3 px, a device that sits on either side within the tolerance matches; it is not "within tolerance of both").
 
 | Verdict | Meaning | Fails the run |
 |---|---|---|
 | pass | Expected to match, matches | no |
-| known | Expected to differ (a finding of spec 07), differs | no |
-| REGRESSION | Expected to match, differs | yes |
-| fixed | Expected to differ, now matches. Update the expectations | no |
-| excluded | Chromium and WebKit disagree by more than 0.5 px, so it is not a valid parity test. Left out of every count and listed | no |
-| missing | No frames came back | yes |
+| known | Expected to differ: it differs in the recorded nodes by the recorded amounts (each number within max(1 px, 10%) of what `expectations.json` has) | no |
+| REGRESSION | Expected to match and differs; or expected to differ and another node differs, or a recorded node moved or grew by more than the allowance | yes |
+| fixed | Expected to differ, now matches or is closer by more than the allowance. Update the expectations | with `--strict` (CI) |
+| excluded | Chromium and WebKit disagree by more than 0.5 px, so it is not a valid parity test. Must be pinned in `expectations.json`, at most 2% of the fixtures | no, unless unpinned or over the cap |
+| missing | No usable frames: missing, or a number that is missing or not finite (`NaN`, `{}`, `null`, an infinity) | yes |
 
-Tolerance is 0.5 px on Android and 1.0 px on iOS (frames snap to whole points until finding 21 of spec 07 is fixed). The limit is inclusive; a result within 0.001 px of it is flagged as a boundary result in the report.
+Tolerance is 0.5 px on Android and 1.0 px on iOS (frames snap to whole points until finding 21 of spec 07 is fixed). The limit is inclusive; a result within 0.001 px of it is flagged as a boundary result in the report. A fixture can set its own `tolerance` and `viewport`: one whose tolerance is below the pixel grid needs numbers on the grid (multiples of 8 px are whole device pixels at 2.625x too).
 
-## The device renderer
+## The device renderers
 
-The renderer is behind `DeviceRenderer` (`src/device/renderer.ts`): one method, `box({ id, style, color, nodeRef, children })`. `src/device/current.ts` is the single line that chooses it. Today it is `viewRenderer`, NitroUI `View` with `layout` and `style`. Milestone 04 adds a renderer that returns `html.div` and changes that line.
+A renderer implements `DeviceRenderer` (`src/device/renderer.ts`): one method, `box({ id, style, color, nodeRef, rule, children })`. Every renderer is registered by name in `src/device/renderers/index.tsx`; the parity test files register one `describe` block per renderer, tagged `[<name>]`, and the host picks which run (`device --renderers`) without a rebuild. `View` (`nitro-view`) is the baseline; milestone 04 adds `html-div` next to it and both are judged side by side, each against its own table in `expectations.json`. `src/device/names.ts` holds the names and the default (`src/device/current.ts` exports the default as `deviceRenderer`); `report --expect-renderer` defaults to it and fails on a log from any other.
+
+`nodeRef` must receive something whose `getFrameInWindow()` returns a plain `{ x, y, width, height }` object of numbers (`frameSourceOf(read)` adapts a `getBoundingClientRect()`).
 
 ## Performance
 
-`src/timing` is the paired timing kit: alternating pair, A/A control before and after, a header that names the build, raw samples in the log (and in `perf-<platform>.jsonl` next to the host load). `src/perf/mount.tsx` is the mount scenario: 1,000 styled leaves with a renderer on each side. Today both sides are `View` (an A/A pair). Add a pair by adding a `Pair` in `src/perf/suite.tsx`.
+`src/timing` is the paired timing kit: alternating pair, A/A control before and after, a header that names the build, raw samples in the log (and in `perf-<platform>.jsonl` next to the host load). `src/perf/mount.tsx` is the mount scenario: styled leaves with a renderer on each side. Today both sides are `View` (an A/A pair). Every result carries a warning when half or more of the samples sit within 1 ms of a 60 Hz frame multiple: that is a window bound to the display, not to the work. Add a pair by adding a `Pair` in `src/perf/suite.tsx`.
 
 - JavaScript-only cost belongs in a JS case (`scripts/performance/js/cases/`), as in the repository's `AGENTS.md`. The kit does not replace those.
 - A native runtime feature needs a paired Android Release scenario in `scripts/performance/scenarios/`. The suite stages one scenario file into the baseline and the candidate checkout, so it cannot import this package or `html.*`. `scenarios/domMount.tsx` shows the self-contained shape.
