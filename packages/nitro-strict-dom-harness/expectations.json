@@ -8023,6 +8023,3302 @@
           }
         }
       }
+    },
+    "html-div": {
+      "known": {
+        "f20-column/align-items-flex-start": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -100
+              }
+            }
+          }
+        },
+        "f20-column/children-overflow-only-one": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              }
+            }
+          }
+        },
+        "f20-column/column-reverse-parent": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 100,
+                "width": 0,
+                "height": -100
+              },
+              "a": {
+                "x": 0,
+                "y": 100,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": 0,
+                "y": 100,
+                "width": 0,
+                "height": 0
+              },
+              "s": {
+                "x": 0,
+                "y": 100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 100,
+                "width": 0,
+                "height": -100
+              },
+              "a": {
+                "x": 0,
+                "y": 100,
+                "width": -0.095,
+                "height": 0.095
+              },
+              "b": {
+                "x": 0,
+                "y": 100.095,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "s": {
+                "x": 0,
+                "y": 99.81,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-column/grow-1": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            }
+          }
+        },
+        "f20-column/justify-center": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 50,
+                "width": 0,
+                "height": -100
+              },
+              "a": {
+                "x": 0,
+                "y": 50,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": 0,
+                "y": 50,
+                "width": 0,
+                "height": 0
+              },
+              "s": {
+                "x": 0,
+                "y": -50,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 50.095,
+                "width": 0,
+                "height": -100
+              },
+              "a": {
+                "x": 0,
+                "y": 50.095,
+                "width": -0.095,
+                "height": 0.095
+              },
+              "b": {
+                "x": 0,
+                "y": 50.19,
+                "width": 0.19,
+                "height": -0.286
+              },
+              "s": {
+                "x": 0,
+                "y": -49.905,
+                "width": 0,
+                "height": -0.19
+              }
+            }
+          }
+        },
+        "f20-column/margins": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -125
+              },
+              "s": {
+                "x": 0,
+                "y": -125,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": -0.095,
+                "width": 0,
+                "height": -124.762
+              },
+              "s": {
+                "x": 0,
+                "y": -125,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-column/max-height-250": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              }
+            }
+          }
+        },
+        "f20-column/min-height-250": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50.095
+              }
+            }
+          }
+        },
+        "f20-column/nested-auto-parent": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "p": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -120
+              },
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "p": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -120
+              },
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-column/nested-two-levels": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "c2": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "c2": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-column/nested-two-levels-inner-shrink-1": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "c2": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "c2": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            }
+          }
+        },
+        "f20-column/padding-on-child": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -120
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -120
+              }
+            }
+          }
+        },
+        "f20-column/parent-border": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -110
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -109.905
+              }
+            }
+          }
+        },
+        "f20-column/parent-padding": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -140
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0.19,
+                "y": 0.19,
+                "width": 0,
+                "height": -140
+              }
+            }
+          }
+        },
+        "f20-column/shrink-0": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            }
+          }
+        },
+        "f20-column/shrink-0-sibling-after": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-column/shrink-0-sibling-before": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0.19,
+                "width": 0,
+                "height": -100
+              }
+            }
+          }
+        },
+        "f20-column/two-auto-children": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "d": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": -100
+              },
+              "e": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              },
+              "f": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "d": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": -100
+              },
+              "e": {
+                "x": 0,
+                "y": -100,
+                "width": -0.095,
+                "height": 0.095
+              },
+              "f": {
+                "x": 0,
+                "y": -99.905,
+                "width": 0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "f20-cross/column-in-row-align-start": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -200
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -199.81
+              }
+            }
+          }
+        },
+        "f20-cross/row-in-column-align-self-center": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 50,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "a": {
+                "x": 50,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": 50,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 50,
+                "y": 0,
+                "width": -100,
+                "height": 0.095
+              },
+              "a": {
+                "x": 50,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "b": {
+                "x": 50.095,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "f20-cross/row-in-column-align-start": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "f20-overflow/column-hidden-child": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-overflow/column-hidden-parent": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -100
+              },
+              "s": {
+                "x": 0,
+                "y": -100,
+                "width": 0,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-overflow/row-hidden-parent": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0.19,
+                "height": 0
+              }
+            }
+          }
+        },
+        "f20-overflow/row-scroll-parent": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": -70
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": -69.905
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0.19,
+                "height": 0
+              }
+            }
+          }
+        },
+        "f20-root/auto-root-1000-content": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "root": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -156
+              }
+            },
+            "android": {
+              "root": {
+                "x": 0,
+                "y": 0,
+                "width": 0.095,
+                "height": -155.81
+              }
+            }
+          }
+        },
+        "f20-root/auto-root-1000-content-fixed-height-root": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -700
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.095,
+                "height": -699.81
+              }
+            }
+          }
+        },
+        "f20-row/grow-1": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-row/margins": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -125,
+                "height": 0
+              },
+              "s": {
+                "x": -125,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": -0.095,
+                "y": 0,
+                "width": -124.762,
+                "height": 0.19
+              },
+              "s": {
+                "x": -125,
+                "y": 0,
+                "width": 0.19,
+                "height": 0
+              }
+            }
+          }
+        },
+        "f20-row/min-width-250": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50.095,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-row/nested-two-levels": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "c2": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              },
+              "c2": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0.19,
+                "height": 0
+              }
+            }
+          }
+        },
+        "f20-row/parent-padding": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -140,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0.19,
+                "y": 0.19,
+                "width": -140,
+                "height": -0.19
+              }
+            }
+          }
+        },
+        "f20-row/shrink-0": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-row/shrink-0-sibling-after": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              },
+              "s": {
+                "x": -100,
+                "y": 0,
+                "width": 0.19,
+                "height": 0
+              }
+            }
+          }
+        },
+        "f20-row/shrink-0-sibling-before": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0.19,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "f20-row/two-auto-children": {
+          "finding": 20,
+          "cause": "auto main size capped at the parent",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "d": {
+                "x": -100,
+                "y": 0,
+                "width": -100,
+                "height": 0
+              },
+              "e": {
+                "x": -100,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "f": {
+                "x": -100,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              },
+              "d": {
+                "x": -100,
+                "y": 0,
+                "width": -100,
+                "height": 0.19
+              },
+              "e": {
+                "x": -100,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "f": {
+                "x": -99.905,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-11/percent-max-width-in-shrink-to-fit": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 100,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 100,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "finding-11/shrink-to-fit-by-align-center": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0.19,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "finding-11/shrink-to-fit-by-align-start": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "finding-14/column-stretch-height-and-ratio": {
+          "finding": 14,
+          "cause": "aspect-ratio wins over stretch, or collapses to zero",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -200,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -199.81,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "finding-14/column-stretch-ratio-only": {
+          "finding": 14,
+          "cause": "aspect-ratio wins over stretch, or collapses to zero",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -150
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -150
+              }
+            }
+          }
+        },
+        "finding-14/row-alignself-stretch-width-and-ratio": {
+          "finding": 14,
+          "cause": "aspect-ratio wins over stretch, or collapses to zero",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -75
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -0.095,
+                "height": -74.857
+              }
+            }
+          }
+        },
+        "finding-14/row-stretch-ratio-only": {
+          "finding": 14,
+          "cause": "aspect-ratio wins over stretch, or collapses to zero",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -200,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -200,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "finding-14/row-stretch-ratio-percent-width": {
+          "finding": 14,
+          "cause": "aspect-ratio wins over stretch, or collapses to zero",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0.095,
+                "height": -50.095
+              }
+            }
+          }
+        },
+        "finding-14/row-stretch-width-and-ratio": {
+          "finding": 14,
+          "cause": "aspect-ratio wins over stretch, or collapses to zero",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -75
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -0.095,
+                "height": -74.857
+              }
+            }
+          }
+        },
+        "finding-3/space-around-column-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -5,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": 0,
+                "y": -15,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": 0,
+                "y": -25,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": -4.952,
+                "width": 0.095,
+                "height": -0.19
+              },
+              "b": {
+                "x": 0,
+                "y": -15.048,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "c": {
+                "x": 0,
+                "y": -25.143,
+                "width": 0.095,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "finding-3/space-around-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -5,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -15,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": -25,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -4.952,
+                "y": 0,
+                "width": -0.19,
+                "height": 0.095
+              },
+              "b": {
+                "x": -15.048,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "c": {
+                "x": -25.143,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-around-single-item-overflow": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -25,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -25.143,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-around-with-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -16,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -16,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": -16,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -16,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "b": {
+                "x": -16.048,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "c": {
+                "x": -16.095,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-between-column-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "b": {
+                "x": 0,
+                "y": -15,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": 0,
+                "y": -30,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "b": {
+                "x": 0,
+                "y": -15.048,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "c": {
+                "x": 0,
+                "y": -30.095,
+                "width": 0.095,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "finding-3/space-between-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "b": {
+                "x": -15,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": -30,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "b": {
+                "x": -15.048,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "c": {
+                "x": -30.095,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-between-reverse-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "b": {
+                "x": 15,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": 30,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "b": {
+                "x": 14.952,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "c": {
+                "x": 30,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-evenly-column-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -8,
+                "width": 0,
+                "height": 1
+              },
+              "b": {
+                "x": 0,
+                "y": -15,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": 0,
+                "y": -22,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": -7.619,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "b": {
+                "x": 0,
+                "y": -15.048,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "c": {
+                "x": 0,
+                "y": -22.476,
+                "width": 0.095,
+                "height": -0.19
+              }
+            }
+          }
+        },
+        "finding-3/space-evenly-no-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -8,
+                "y": 0,
+                "width": 1,
+                "height": 0
+              },
+              "b": {
+                "x": -15,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": -22,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -7.619,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "b": {
+                "x": -15.048,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "c": {
+                "x": -22.476,
+                "y": 0,
+                "width": -0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-evenly-single-item-overflow": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -25,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -25.143,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-3/space-evenly-with-gap": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -8,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -16,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": -24,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -8,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "b": {
+                "x": -16.048,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              },
+              "c": {
+                "x": -24.095,
+                "y": 0,
+                "width": 0.19,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-4/border-one-item": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.687,
+                "height": 0
+              },
+              "b": {
+                "x": -7.687,
+                "y": 0,
+                "width": 7.688,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.419,
+                "height": 0
+              },
+              "b": {
+                "x": -7.419,
+                "y": 0,
+                "width": 7.419,
+                "height": 0
+              }
+            }
+          }
+        },
+        "finding-4/padding-both-unequal": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -15.094,
+                "height": 0
+              },
+              "b": {
+                "x": -15.094,
+                "y": 0,
+                "width": 7.641,
+                "height": 0
+              },
+              "c": {
+                "x": -7.453,
+                "y": 0,
+                "width": 7.453,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -15.379,
+                "height": 0.19
+              },
+              "b": {
+                "x": -15.379,
+                "y": 0,
+                "width": 7.355,
+                "height": 0.095
+              },
+              "c": {
+                "x": -8.025,
+                "y": 0,
+                "width": 7.929,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-4/padding-column": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -7.687
+              },
+              "b": {
+                "x": 0,
+                "y": -7.687,
+                "width": 0,
+                "height": 7.688
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -0.095,
+                "height": -7.497
+              },
+              "b": {
+                "x": 0,
+                "y": -7.497,
+                "width": -0.095,
+                "height": 7.497
+              }
+            }
+          }
+        },
+        "finding-4/padding-different-shrink-factors": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.547,
+                "height": 0
+              },
+              "b": {
+                "x": -7.547,
+                "y": 0,
+                "width": 7.547,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.118,
+                "height": 0
+              },
+              "b": {
+                "x": -7.118,
+                "y": 0,
+                "width": 7.118,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-4/padding-hits-floor": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -15,
+                "height": 0
+              },
+              "b": {
+                "x": -15,
+                "y": 0,
+                "width": 15,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -14.81,
+                "height": 0.19
+              },
+              "b": {
+                "x": -14.81,
+                "y": 0,
+                "width": 15,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-4/padding-horizontal-one-item": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.687,
+                "height": 0
+              },
+              "b": {
+                "x": -7.687,
+                "y": 0,
+                "width": 7.688,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.497,
+                "height": 0.095
+              },
+              "b": {
+                "x": -7.497,
+                "y": 0,
+                "width": 7.497,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "finding-4/padding-one-item": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.687,
+                "height": 0
+              },
+              "b": {
+                "x": -7.687,
+                "y": 0,
+                "width": 7.688,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -7.497,
+                "height": 0
+              },
+              "b": {
+                "x": -7.497,
+                "y": 0,
+                "width": 7.497,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "reset/auto-width-item-in-row-with-content-browser-auto-min": {
+          "finding": null,
+          "cause": "web-only control: the browser without the reset differs by design",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -80,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -80,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "reset/column-items-with-tall-content-browser-auto-min": {
+          "finding": null,
+          "cause": "web-only control: the browser without the reset differs by design",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              },
+              "b": {
+                "x": 0,
+                "y": -50,
+                "width": 0,
+                "height": -50
+              },
+              "b1": {
+                "x": 0,
+                "y": -50,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -0.095,
+                "height": -49.81
+              },
+              "b": {
+                "x": 0,
+                "y": -49.81,
+                "width": -0.095,
+                "height": -50.19
+              },
+              "b1": {
+                "x": 0,
+                "y": -49.81,
+                "width": -0.095,
+                "height": -0.286
+              }
+            }
+          }
+        },
+        "reset/item-with-content-and-min-width-browser-auto-min": {
+          "finding": null,
+          "cause": "web-only control: the browser without the reset differs by design",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 50,
+                "height": 0
+              },
+              "b": {
+                "x": 50,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              },
+              "b1": {
+                "x": 50,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 50.19,
+                "height": 0.095
+              },
+              "b": {
+                "x": 50.19,
+                "y": 0,
+                "width": -50.19,
+                "height": 0.095
+              },
+              "b1": {
+                "x": 50.19,
+                "y": 0,
+                "width": -0.286,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "reset/row-flex-grow-item-with-content-browser-auto-min": {
+          "finding": null,
+          "cause": "web-only control: the browser without the reset differs by design",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -90,
+                "height": 0
+              },
+              "b": {
+                "x": -90,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -89.81,
+                "height": 0.095
+              },
+              "b": {
+                "x": -89.81,
+                "y": 0,
+                "width": 0,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "reset/row-items-with-wide-content-browser-auto-min": {
+          "finding": null,
+          "cause": "web-only control: the browser without the reset differs by design",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              },
+              "b": {
+                "x": -50,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              },
+              "b1": {
+                "x": -50,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -49.81,
+                "height": 0.095
+              },
+              "b": {
+                "x": -49.81,
+                "y": 0,
+                "width": -50.19,
+                "height": 0.095
+              },
+              "b1": {
+                "x": -49.81,
+                "y": 0,
+                "width": -0.286,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margin-left-pushes-right": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -216,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -216,
+                "y": -0.095,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margin-top-pushes-bottom": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -190,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -0.095,
+                "y": -190,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margins-centre-between-insets": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -108,
+                "y": -95,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -108,
+                "y": -95,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margins-horizontal-only": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -108,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -108,
+                "y": -0.095,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margins-padded-border-parent": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -103,
+                "y": -90,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -103.048,
+                "y": -90.048,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margins-vertical-only": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -95,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -0.095,
+                "y": -95,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v2-absolute/auto-margins-with-fixed-margins": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -108,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -108,
+                "y": -0.143,
+                "width": -0.048,
+                "height": 0.333
+              }
+            }
+          }
+        },
+        "v2-absolute/static-position-padded-border-flex-end": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 13,
+                "y": 13,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": 12.89,
+                "y": 12.795,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v2-absolute/static-position-padded-border-flex-start": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -13,
+                "y": -13,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -12.985,
+                "y": -12.985,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v2-absolute/static-position-reverse-wrap-padded": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 0,
+                "y": 13,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -0.048,
+                "y": 12.795,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v2-autosize/wrap-row-auto-width": {
+          "finding": 20,
+          "cause": "auto-width wrapping container capped at the parent",
+          "diffs": {
+            "ios": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -47,
+                "height": 0
+              }
+            },
+            "android": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -46.905,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v2-autosize/wrap-row-auto-width-gap-7": {
+          "finding": 20,
+          "cause": "auto-width wrapping container capped at the parent",
+          "diffs": {
+            "ios": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -14,
+                "height": 0
+              }
+            },
+            "android": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -13.952,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "v2-autosize/wrap-row-auto-width-grow-children": {
+          "finding": 20,
+          "cause": "auto-width wrapping container capped at the parent",
+          "diffs": {
+            "ios": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -71,
+                "height": 0
+              },
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -35.5,
+                "height": 0
+              },
+              "b": {
+                "x": -35.5,
+                "y": 0,
+                "width": -35.5,
+                "height": 0
+              },
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -71,
+                "height": 0
+              }
+            },
+            "android": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -70.81,
+                "height": -0.143
+              },
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -35.595,
+                "height": 0.19
+              },
+              "b": {
+                "x": -35.595,
+                "y": 0,
+                "width": -35.214,
+                "height": 0.095
+              },
+              "c": {
+                "x": 0,
+                "y": 0.095,
+                "width": -70.81,
+                "height": -0.238
+              }
+            }
+          }
+        },
+        "v2-autosize/wrap-row-auto-width-max-width": {
+          "finding": 20,
+          "cause": "auto-width wrapping container capped at the parent",
+          "diffs": {
+            "ios": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -21,
+                "height": 0
+              }
+            },
+            "android": {
+              "cont": {
+                "x": 0,
+                "y": 0,
+                "width": -20.81,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-max-width-align-start-without-sibling": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 100,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 100,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-align-end": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-align-self-center-317": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -33.656,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0.19,
+                "y": 0,
+                "width": -33.656,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-align-self-flex-start": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-in-absolute-auto-width": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-two-levels-shrink-to-fit": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 25,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 24.905,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-two-percent-children": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0
+              },
+              "e": {
+                "x": 0,
+                "y": 0,
+                "width": -25,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -50,
+                "height": 0.19
+              },
+              "e": {
+                "x": 0,
+                "y": 0.19,
+                "width": -25,
+                "height": -0.19
+              }
+            }
+          }
+        },
+        "v2-finding-11/percent-width-with-sized-sibling-wider": {
+          "finding": 11,
+          "cause": "percent size or min/max resolved late or not at all",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -120,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -120,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-3/column-three-items-overflow-gap-7-space-around": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -32,
+                "width": 0,
+                "height": 1
+              },
+              "b": {
+                "x": 0,
+                "y": -31,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": 0,
+                "y": -31,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": -31.619,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "b": {
+                "x": 0,
+                "y": -31.571,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "c": {
+                "x": 0,
+                "y": -31.524,
+                "width": 0.095,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-finding-3/column-three-items-overflow-gap-7-space-evenly": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -16,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": 0,
+                "y": -31,
+                "width": 0,
+                "height": 0
+              },
+              "c": {
+                "x": 0,
+                "y": -47,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": -15.619,
+                "width": 0.095,
+                "height": -0.19
+              },
+              "b": {
+                "x": 0,
+                "y": -31.571,
+                "width": 0.095,
+                "height": 0.19
+              },
+              "c": {
+                "x": 0,
+                "y": -47.143,
+                "width": 0.095,
+                "height": -0.19
+              }
+            }
+          }
+        },
+        "v2-finding-3/two-items-overflow-gap-7-space-around": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -28,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -28,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -28.19,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              },
+              "b": {
+                "x": -27.857,
+                "y": 0,
+                "width": -0.286,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "v2-finding-3/two-items-overflow-gap-7-space-evenly": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -19,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -37,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -18.667,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              },
+              "b": {
+                "x": -37.381,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "v2-finding-3/two-items-overflow-space-around": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -12,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -37,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -12.19,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              },
+              "b": {
+                "x": -36.857,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "v2-finding-3/two-items-overflow-space-between": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "b": {
+                "x": -49,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "b": {
+                "x": -49.048,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "v2-finding-3/two-items-overflow-space-evenly": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -16,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -33,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -16.381,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              },
+              "b": {
+                "x": -32.667,
+                "y": 0,
+                "width": 0.095,
+                "height": 0.095
+              }
+            }
+          }
+        },
+        "v2-minmax/min-greater-than-max-fixed-size": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -90,
+                "height": -50
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -89.81,
+                "height": -49.81
+              }
+            }
+          }
+        },
+        "v2-minmax/min-greater-than-max-grow": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -40,
+                "height": 0
+              },
+              "b": {
+                "x": -40,
+                "y": 0,
+                "width": 40,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -40,
+                "height": 0.19
+              },
+              "b": {
+                "x": -40,
+                "y": 0,
+                "width": 40.19,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-minmax/min-greater-than-max-height-column": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -50
+              },
+              "b": {
+                "x": 0,
+                "y": -50,
+                "width": 0,
+                "height": 50
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -50.095
+              },
+              "b": {
+                "x": 0,
+                "y": -50.095,
+                "width": 0.19,
+                "height": 50.143
+              }
+            }
+          }
+        },
+        "v2-minmax/min-greater-than-max-percent": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -95.187,
+                "height": 0
+              },
+              "b": {
+                "x": -95.187,
+                "y": 0,
+                "width": 95.188,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -94.949,
+                "height": 0.19
+              },
+              "b": {
+                "x": -94.949,
+                "y": 0,
+                "width": 94.902,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-minmax/min-greater-than-max-shrink": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -60,
+                "height": 0
+              },
+              "b": {
+                "x": -60,
+                "y": 0,
+                "width": 60,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -60.095,
+                "height": 0.19
+              },
+              "b": {
+                "x": -60.095,
+                "y": 0,
+                "width": 60.143,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-nested/auto-item-shrinks-with-wrapping-children": {
+          "finding": 20,
+          "cause": "auto-size item capped at the parent",
+          "diffs": {
+            "ios": {
+              "m": {
+                "x": 0,
+                "y": 0,
+                "width": -38,
+                "height": 0
+              },
+              "s": {
+                "x": -38,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "m": {
+                "x": 0,
+                "y": 0,
+                "width": -37.81,
+                "height": 0
+              },
+              "s": {
+                "x": -37.81,
+                "y": 0,
+                "width": -0.238,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-nested/auto-item-with-shrink-children-shrink-0": {
+          "finding": 20,
+          "cause": "auto-size item capped at the parent",
+          "diffs": {
+            "ios": {
+              "m": {
+                "x": 0,
+                "y": 0,
+                "width": -49,
+                "height": 0
+              },
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -24,
+                "height": 0
+              },
+              "b": {
+                "x": -24,
+                "y": 0,
+                "width": -25,
+                "height": 0
+              }
+            },
+            "android": {
+              "m": {
+                "x": 0,
+                "y": 0,
+                "width": -48.952,
+                "height": 0.19
+              },
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -24.667,
+                "height": 0.19
+              },
+              "b": {
+                "x": -24.667,
+                "y": 0,
+                "width": -24.286,
+                "height": 0.19
+              }
+            }
+          }
+        },
+        "v2-wrap/wrap-space-around-overflowing-line": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space on a wrapped line",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -25,
+                "y": 0,
+                "width": 1,
+                "height": 0
+              },
+              "d": {
+                "x": -15,
+                "y": 0,
+                "width": 1,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -24.381,
+                "y": 0,
+                "width": -0.19,
+                "height": 0.19
+              },
+              "d": {
+                "x": -14.476,
+                "y": -0.095,
+                "width": 0,
+                "height": 0.143
+              }
+            }
+          }
+        },
+        "v2-wrap/wrap-space-evenly-overflowing-line": {
+          "finding": 3,
+          "cause": "justify-content space-* with negative free space on a wrapped line",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -25,
+                "y": 0,
+                "width": 1,
+                "height": 0
+              },
+              "d": {
+                "x": -15,
+                "y": 0,
+                "width": 1,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -24.381,
+                "y": 0,
+                "width": -0.19,
+                "height": 0.19
+              },
+              "d": {
+                "x": -14.476,
+                "y": -0.095,
+                "width": 0,
+                "height": 0.143
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
