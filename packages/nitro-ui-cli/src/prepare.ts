@@ -2,6 +2,7 @@ import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { writeAppPackage } from './appPackage'
+import { applyEnginePatches } from './enginePatches'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
@@ -15,6 +16,8 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
   const providerName = config.layoutEngine ?? 'nitro-ui-layout-starlight'
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
   const provider = packageDirectory(providerName, providerRoot)
+  // The engine fixes the fork carries are patch files; they have to be in the sources before any native build reads them.
+  await applyEnginePatches(provider)
   const modules = await discoverModules(root, config.modules)
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)
