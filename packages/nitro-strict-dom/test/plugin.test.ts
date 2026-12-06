@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { ValueKind, checkRule, type CompiledRule } from '../src/shared'
-import { bundleSample, createSample, runBundle, type Sample } from './bundle-helper'
+import { bundleSample, createSample, pluginPath, runBundle, type Sample } from './bundle-helper'
 
 let sample: Sample | undefined
 afterEach(async () => {
@@ -56,5 +56,41 @@ describe('the example of spec 03', () => {
         expect(output.code.includes(literal), `${mode} bundle contains ${literal}`).toBe(false)
       }
     }
+  })
+})
+
+describe('diagnostics through NitroUI\'s bundler (acceptance 2, native side)', () => {
+  test('an unsupported property fails the bundle with code, message, file, line and column', async () => {
+    sample = await createSample({
+      'Bad.tsx': "import { css } from 'nitro-strict-dom'\n\nexport const styles = css.create({\n  root: {\n    padding: 4,\n    display: 'grid',\n  },\n})\n",
+    })
+    const error = await bundleSample(sample, 'Bad.tsx').then(
+      () => undefined,
+      (caught: unknown) => caught as Error,
+    )
+    expect(error).toBeDefined()
+    const message = String(error?.message)
+    expect(message).toContain("[NSD1002] `display: 'grid'` is not supported. Supported values: flex, none.")
+    expect(message).toContain('at Bad.tsx:6:14')
+    expect(message).toContain("6 |     display: 'grid',")
+  })
+
+  test('a plugin that rewrites css calls before ours is an error with a clear message (plugin order)', async () => {
+    sample = await createSample({
+      'plugins/stylex-like.ts': "export default () => ({ name: 'stylex-fake', transform() { return null } })\n",
+      'Ok.tsx': "import { css } from 'nitro-strict-dom'\nexport const styles = css.create({ root: { display: 'grid' } })\n",
+    })
+    const stylex = `${sample.root}/plugins/stylex-like.ts`
+    const error = await bundleSample(sample, 'Ok.tsx', { plugins: [[stylex, undefined], [pluginPath, undefined]] }).then(
+      () => undefined,
+      (caught: unknown) => caught as Error,
+    )
+    expect(String(error?.message)).toContain('[NSD3001] The plugin "stylex-fake" runs before nitro-strict-dom\'s.')
+    // the right order reaches the property error
+    const right = await bundleSample(sample, 'Ok.tsx', { plugins: [[pluginPath, undefined], [stylex, undefined]] }).then(
+      () => undefined,
+      (caught: unknown) => caught as Error,
+    )
+    expect(String(right?.message)).toContain('[NSD1002]')
   })
 })
