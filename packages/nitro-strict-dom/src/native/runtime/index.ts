@@ -5,6 +5,7 @@
 export { boxHostTypes, liveElements, type DomBoxProps } from './host'
 export { DomElement, type DomView } from './element'
 export {
+  describePending,
   environmentUserCount,
   flushDirty,
   flushNow,

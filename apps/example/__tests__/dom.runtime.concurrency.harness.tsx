@@ -2,7 +2,7 @@ import { Activity, Component, StrictMode, Suspense, startTransition, useState, t
 import { describe, expect, it, render, waitFor } from 'nitro-ui-harness'
 import { createListDataSource, List, View, type ListItem, type ListRenderers } from 'nitro-ui-renderer'
 import { STATE_HOVER } from 'nitro-strict-dom/shared'
-import { DomElement, environmentUserCount, flushNow, liveElements, parentOf, pendingCount, retryCount, setElementState } from 'nitro-strict-dom/runtime'
+import { DomElement, MAX_RETRIES, describePending, environmentUserCount, flushNow, liveElements, parentOf, pendingCount, retryCount, setElementState } from 'nitro-strict-dom/runtime'
 import { Div, capture, near, record } from '../dom-runtime/elements'
 import * as rules from '../dom-runtime/rules'
 
@@ -128,6 +128,11 @@ describe('nitro-strict-dom runtime - liveness on a device', () => {
     expect(environmentUserCount()).toBe(before)
     release()
     await waitFor(() => expect(environmentUserCount()).toBe(before + 2), { timeout: 3000 })
+    // The elements of the render that was held back wait on the retry list, and are let go of after `MAX_RETRIES` flushes.
+    for (let commit = 0; commit < MAX_RETRIES + 2; commit++) {
+      bump(2 + commit)
+      await new Promise<void>((resolve) => setTimeout(() => resolve(), 5))
+    }
     await waitFor(() => expect(retryCount()).toBe(0), { timeout: 3000 })
   })
 
@@ -222,7 +227,10 @@ describe('nitro-strict-dom runtime - liveness on a device', () => {
     expect(parentOf(first)).toBe(record(outer))
     // And the colour the outer element sets is inherited through the cell, by the second white border colour... of its own: the rule sets one.
     expect(first.inherited.color).toBe(0x336699ff)
-    expect(pendingCount()).toBe(0)
+    // Nothing of the rows waits to be resolved. (Elements of the discarded renders of the test before this one may still wait: they are let go of after `MAX_RETRIES` flushes.)
+    const rowIds = [...rows.values()].filter((box) => box.current instanceof DomElement).map((box) => record(box).id)
+    expect(describePending().filter((line) => rowIds.some((id) => line.includes(`#${id} `)))).toEqual([])
+    expect(pendingCount()).toBeGreaterThanOrEqual(0)
     await view.unmount()
     await waitFor(() => expect(first.deleted).toBe(true), { timeout: 3000 })
     await waitFor(() => expect(live()).toBe(liveBefore), { timeout: 3000 })

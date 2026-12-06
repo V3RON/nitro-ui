@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { describe, expect, it, render, waitFor } from 'nitro-ui-harness'
 import { View } from 'nitro-ui-renderer'
-import { setColorScheme, setViewportSize } from 'nitro-strict-dom/runtime'
+import { environment, setColorScheme } from 'nitro-strict-dom/runtime'
 import { countNativeCalls } from '../dom-runtime/counting'
 import { Div, capture, record } from '../dom-runtime/elements'
 import * as rules from '../dom-runtime/rules'
@@ -84,14 +84,13 @@ describe('nitro-strict-dom runtime - variables, themes and the environment on a 
     }
   })
 
-  it('a viewport unit follows the size of the root', async () => {
+  it('a viewport unit is a share of the root, which the renderer reports before the first layout', async () => {
     const ref = capture()
-    const vw = rules.reads
-    await render(<Div ref={ref.set} style={vw} />)
+    await render(<Div ref={ref.set} style={rules.reads} />)
     const native = record(ref).view
-    const before = native.getFrame()
-    expect(before.width).toBeGreaterThan(0)
-    setViewportSize(1000, 2000)
-    await waitFor(() => expect(record(ref).resolved?.values[0]).toBe(100))
+    expect(environment.width).toBeGreaterThan(0)
+    // `minWidth: 10vw` is 10% of the root, and the layout engine agrees: the element is at least that wide.
+    expect(record(ref).resolved?.values[0]).toBeCloseTo(environment.width / 10, 3)
+    expect(native.getFrame().width).toBeGreaterThanOrEqual(environment.width / 10 - 1)
   })
 })

@@ -49,6 +49,12 @@ export function retryCount(): number {
   return retryList.length
 }
 
+/** What the elements waiting on either list look like, for a test that finds some left behind. Development use. */
+export function describePending(): string[] {
+  const describe = (element: DomElement, list: string) => `${list} #${element.id} tag ${element.tag} final=${String(element.final)} parent=${element.parent === null ? 'none' : `#${element.parent.id}`} pending=${String(element.parentPending)} parked=${String(element.parked)} retries=${element.retries} deleted=${String(element.deleted)}`
+  return [...dirtyList.map((element) => describe(element, 'dirty')), ...retryList.map((element) => describe(element, 'retry'))]
+}
+
 /**
  * Marks an element for the next flush. O(1). Elements that React creates are marked at creation,
  * in the render phase, so the list can hold elements of renders that are never committed. They are
