@@ -30,7 +30,7 @@ Unit tests: `bun run test`. Typecheck: `bun run typecheck`.
 ```
 src/fixture.ts          fixture types, WebStyle, tolerances, device pixel ratios
 src/builders.ts         n(), box(), fixture(): the builder rejects a duplicate node id
-src/fixtures/           481 fixtures in three sets (core, followup, finding20)
+src/fixtures/           fixtures in four sets (core, followup, finding20: 481 from spike 01; engine: milestone 07a)
 src/features.ts         support.json keys of a fixture; which features a finding blames
 src/compare.ts          comparator: finite-number check, browser envelope, boundary rule, browser disagreement
 src/expectations.ts     known differences (per node and amount), verdicts, pinned exclusions

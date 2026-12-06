@@ -3307,6 +3307,824 @@
               }
             }
           }
+        },
+        "v3-absolute/auto-margins-in-nested-absolute": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -74.5,
+                "y": -59.5,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -74.31,
+                "y": -59.31,
+                "width": -0.333,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v3-absolute/auto-margins-max-width-stretch": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -108,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -108,
+                "y": -0.095,
+                "width": -0.048,
+                "height": 0
+              }
+            }
+          }
+        },
+        "v3-absolute/auto-margins-percent-size-and-insets": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -47.25,
+                "y": -50.297,
+                "width": -0.5,
+                "height": 0.609
+              }
+            },
+            "android": {
+              "a": {
+                "x": -47.631,
+                "y": -50.154,
+                "width": -0.024,
+                "height": -0.2
+              }
+            }
+          }
+        },
+        "v3-absolute/auto-margins-two-children": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": -108,
+                "y": -95,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": -133,
+                "y": -110,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -108,
+                "y": -95,
+                "width": -0.048,
+                "height": -0.048
+              },
+              "b": {
+                "x": -133,
+                "y": -110,
+                "width": 0.048,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v3-absolute/auto-margins-with-fixed-margin-and-padded-parent": {
+          "finding": 18,
+          "cause": "auto margins on an absolute child are ignored",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": -175,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0.19,
+                "y": -175.048,
+                "width": -0.048,
+                "height": -0.048
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-asymmetric-padding-center": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -10,
+                "y": 15,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -10.048,
+                "y": 15.095,
+                "width": 0.048,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-asymmetric-padding-flex-end": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 10,
+                "y": 50,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": 9.89,
+                "y": 49.795,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-asymmetric-padding-flex-start": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -30,
+                "y": -20,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -29.985,
+                "y": -19.985,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-bottom-right-only-end": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 10,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "b": {
+                "x": 0,
+                "y": 50,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 9.89,
+                "y": -0.048,
+                "width": 0.048,
+                "height": 0.238
+              },
+              "b": {
+                "x": 0,
+                "y": 49.795,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-column-asymmetric-center": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -10,
+                "y": 15,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -10.048,
+                "y": 15.095,
+                "width": 0.048,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-left-only-center": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 0,
+                "y": 15,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -0.08,
+                "y": 15.095,
+                "width": 0.048,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-left-only-flex-end": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 0,
+                "y": 50,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -0.08,
+                "y": 49.795,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-left-only-flex-start": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 0,
+                "y": -20,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -0.08,
+                "y": -19.985,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-margins-asymmetric-padding": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -10,
+                "y": 15,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -10,
+                "y": 14.905,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-nested-absolute-parent-padding": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -12,
+                "y": 8,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -12.524,
+                "y": 7.619,
+                "width": 0.048,
+                "height": -0.143
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-percent-size-asymmetric-center": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -9.75,
+                "y": 14.625,
+                "width": -0.5,
+                "height": 0.75
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -9.814,
+                "y": 14.863,
+                "width": 0,
+                "height": 0.29
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-row-reverse-asymmetric": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 10,
+                "y": 50,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": 9.89,
+                "y": 49.795,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-top-only-center": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -10,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -10.048,
+                "y": -0.08,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-top-only-flex-end": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": 10,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": 9.89,
+                "y": -0.08,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-absolute/static-position-top-only-flex-start": {
+          "finding": 19,
+          "cause": "static position of an absolute child ignores parent padding",
+          "diffs": {
+            "ios": {
+              "abs": {
+                "x": -30,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              }
+            },
+            "android": {
+              "abs": {
+                "x": -29.985,
+                "y": -0.08,
+                "width": 0.048,
+                "height": 0.238
+              }
+            }
+          }
+        },
+        "v3-minmax/column-item-min-over-max-grow": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -40
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -40
+              }
+            }
+          }
+        },
+        "v3-minmax/percent-min-over-max-fixed-parent": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -90
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -89.81
+              }
+            }
+          }
+        },
+        "v3-minmax/row-item-min-over-max-grow": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -40,
+                "height": 0
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": -40,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v3-minmax/scroll-child-min-over-max-grow": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -40
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -40
+              }
+            }
+          }
+        },
+        "v3-minmax/scroll-child-min-over-max-row-grow": {
+          "finding": 17,
+          "cause": "min greater than max applies max",
+          "diffs": {
+            "ios": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": -40
+              }
+            },
+            "android": {
+              "c": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": -40
+              }
+            }
+          }
+        },
+        "v3-shrink/column-reverse-padding": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 7.688,
+                "width": 0,
+                "height": -7.687
+              },
+              "b": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 7.688
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 7.878,
+                "width": 0.19,
+                "height": -7.878
+              },
+              "b": {
+                "x": 0,
+                "y": 0,
+                "width": 0.19,
+                "height": 7.878
+              }
+            }
+          }
+        },
+        "v3-shrink/grow-and-shrink-mix-with-padding": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -11.531,
+                "height": 0
+              },
+              "b": {
+                "x": -11.531,
+                "y": 0,
+                "width": 11.531,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -11.484,
+                "height": -0.095
+              },
+              "b": {
+                "x": -11.484,
+                "y": 0,
+                "width": 11.579,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v3-shrink/margins-do-not-weigh": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -1.672,
+                "height": 0
+              },
+              "b": {
+                "x": -1.672,
+                "y": 0,
+                "width": 1.672,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": -0.095,
+                "y": 0,
+                "width": -1.434,
+                "height": -0.095
+              },
+              "b": {
+                "x": -1.529,
+                "y": 0,
+                "width": 1.529,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v3-shrink/percent-padding": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -8.828,
+                "height": 0
+              },
+              "b": {
+                "x": -8.828,
+                "y": 0,
+                "width": 8.828,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -8.733,
+                "height": 0.19
+              },
+              "b": {
+                "x": -8.733,
+                "y": 0,
+                "width": 8.923,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v3-shrink/row-reverse": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 7.688,
+                "y": 0,
+                "width": -7.687,
+                "height": 0
+              },
+              "b": {
+                "x": 0,
+                "y": 0,
+                "width": 7.688,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 7.878,
+                "y": 0,
+                "width": -7.878,
+                "height": -0.095
+              },
+              "b": {
+                "x": 0,
+                "y": 0,
+                "width": 7.878,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v3-shrink/shrink-factor-two-with-padding": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -2.437,
+                "height": 0
+              },
+              "b": {
+                "x": -2.437,
+                "y": 0,
+                "width": 2.438,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -2.866,
+                "height": -0.095
+              },
+              "b": {
+                "x": -2.866,
+                "y": 0,
+                "width": 2.771,
+                "height": -0.095
+              }
+            }
+          }
+        },
+        "v3-shrink/three-items-different-paddings": {
+          "finding": 4,
+          "cause": "shrink weighted by the border-box base size",
+          "diffs": {
+            "ios": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -2.687,
+                "height": 0
+              },
+              "b": {
+                "x": -2.687,
+                "y": 0,
+                "width": 3.516,
+                "height": 0
+              }
+            },
+            "android": {
+              "a": {
+                "x": 0,
+                "y": 0,
+                "width": -2.592,
+                "height": -0.095
+              },
+              "b": {
+                "x": -2.592,
+                "y": 0,
+                "width": 3.58,
+                "height": -0.095
+              },
+              "c": {
+                "x": 0.94,
+                "y": 0,
+                "width": -1.036,
+                "height": -0.095
+              }
+            }
+          }
         }
       }
     }

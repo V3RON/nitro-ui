@@ -5,11 +5,11 @@ import { allFixtures, fixtureSets } from '../src/fixtures'
 import { nodeIds } from '../src/fixture'
 
 describe('fixtures', () => {
-  test('481 fixtures from spike 01 in three sets', () => {
+  test('481 fixtures from spike 01 in three sets, and the fixtures of milestone 07a in a fourth', () => {
     expect(fixtureSets.core.length).toBe(208)
     expect(fixtureSets.followup.length).toBe(226)
     expect(fixtureSets.finding20.length).toBe(47)
-    expect(allFixtures.length).toBe(481)
+    expect(allFixtures.length).toBe(481 + fixtureSets.engine.length)
   })
 
   test('names are unique and node ids are unique inside each fixture', () => {

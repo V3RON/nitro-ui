@@ -356,7 +356,7 @@ switch (command) {
   browser [--check]            Render all fixtures in Chromium and WebKit at ${browserDprs.map((dpr) => `${dpr}x`).join(' and ')} and write expected/dpr-<dpr>.json. --check renders into memory instead and compares
                                with the committed frames at 0.01 px (what CI runs), and checks that every exclusion is pinned
   density --platform ios|android [--ios-device UDID] [--android-device serial]   Fails when the device's pixel ratio is not the one of the browser frames (Android 420 dpi)
-  device --platform ios|android [--renderers nitro-view,html-div] [--ios-device UDID] [--android-device serial] [--sets core,followup,finding20] [--skip-build] [--out dir]
+  device --platform ios|android [--renderers nitro-view,html-div] [--ios-device UDID] [--android-device serial] [--sets core,followup,finding20,engine] [--skip-build] [--out dir]
                                One log per renderer: <out>/<platform>.<renderer>.log. Every PARITY line gets the device's pixel ratio
   report [--platforms ios,android] [--expect-renderer nitro-view[,html-div]] [--strict] [--values] [--out dir]
                                Judges the logs. Fails on a regression, a fixture without usable frames, a missing log for a requested platform,

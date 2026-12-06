@@ -19,6 +19,7 @@
     "./fixtures/core": "./src/fixtures/layout/index.ts",
     "./fixtures/followup": "./src/fixtures/layout/followup/index.ts",
     "./fixtures/finding20": "./src/fixtures/layout/finding20/index.ts",
+    "./fixtures/engine": "./src/fixtures/layout/engine/index.ts",
     "./timing": "./src/timing/index.ts",
     "./package.json": "./package.json",
     "./device/view": "./src/device/renderers/view.tsx",
