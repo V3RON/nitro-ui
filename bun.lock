@@ -167,6 +167,8 @@
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "6.3.1",
         "nitro-ui-bundler": "workspace:*",
+        "nitro-ui-layout": "workspace:*",
+        "nitro-ui-renderer": "workspace:*",
         "playwright": "1.65.2",
         "react": "19.3.0",
         "react-dom": "19.3.0",
@@ -174,10 +176,14 @@
         "zod": "4.6.7",
       },
       "peerDependencies": {
+        "nitro-ui-layout": "*",
+        "nitro-ui-renderer": "*",
         "react": ">=19",
         "vite": ">=8",
       },
       "optionalPeers": [
+        "nitro-ui-layout",
+        "nitro-ui-renderer",
         "vite",
       ],
     },
