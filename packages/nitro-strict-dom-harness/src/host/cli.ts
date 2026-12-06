@@ -137,11 +137,13 @@ function support(): void {
   const target = resolve(option('merge', resolve(repoRoot, 'packages/nitro-strict-dom/support.json'))!)
   const existing = readSupport(target)
   if (existing === undefined) throw new Error(`support.json not found at ${target}`)
-  const written = existsSync(supportWrittenPath) ? (JSON.parse(readFileSync(supportWrittenPath, 'utf8')) as WrittenFile) : emptyWritten()
+  // `--written <file>` is read and written, so a dry run on copies (CI) starts from a copy of the tracked file and a second run is a no-op.
+  const writtenPath = resolve(option('written', supportWrittenPath)!)
+  const written = existsSync(writtenPath) ? (JSON.parse(readFileSync(writtenPath, 'utf8')) as WrittenFile) : emptyWritten()
   const result = mergeSupport(existing, generated, { raise: optionList('raise'), written: written })
   writeFileSync(target, `${JSON.stringify(result.support, null, 2)}\n`)
-  writeJson(option('written', supportWrittenPath)!, result.written)
-  console.log(`Merged ${Object.keys(generated.entries).length} generated entries into ${target}: ${result.changed.length} changed${result.changed.length > 0 ? ` (${result.changed.slice(0, 20).join(', ')}${result.changed.length > 20 ? ', ...' : ''})` : ''}. Statuses written by the harness are tracked in ${supportWrittenPath}.`)
+  writeJson(writtenPath, result.written)
+  console.log(`Merged ${Object.keys(generated.entries).length} generated entries into ${target}: ${result.changed.length} changed${result.changed.length > 0 ? ` (${result.changed.slice(0, 20).join(', ')}${result.changed.length > 20 ? ', ...' : ''})` : ''}. Statuses written by the harness are tracked in ${writtenPath}.`)
 }
 
 /** Re-renders every fixture in both browsers and compares with the committed frames at 0.01 px. `meta.generatedAt` changes every run, so the files are not diffed as text. */

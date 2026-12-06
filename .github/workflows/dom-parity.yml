@@ -253,6 +253,7 @@ jobs:
             # The `support` step on copies, so the pull request shows the status diff without the job writing anything tracked.
             cp ../nitro-strict-dom/support.json "$RUNNER_TEMP/support.before.json"
             cp "$RUNNER_TEMP/support.before.json" "$RUNNER_TEMP/support.after.json"
+            if [ -f support.written.json ]; then cp support.written.json "$RUNNER_TEMP/support.written.json"; fi
             bun run parity support --out "$RUNNER_TEMP/parity" --merge "$RUNNER_TEMP/support.after.json" --written "$RUNNER_TEMP/support.written.json"
             { echo '## support.json changes'; echo '```diff'; diff -u "$RUNNER_TEMP/support.before.json" "$RUNNER_TEMP/support.after.json" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi

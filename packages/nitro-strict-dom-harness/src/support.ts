@@ -87,13 +87,11 @@ export function buildSupport(input: SupportInput): SupportFile {
   }
   const entries: Record<string, SupportEntry> = {}
   for (const key of [...webTally.keys()].sort()) {
-    const web = webTally.get(key)!
     const notes: string[] = []
     // The web column stays `planned`. What the harness compares with the devices is plain DOM, not the web output of
     // `nitro-strict-dom` (which does not exist yet), so nothing here can say that `nitro-strict-dom` is supported on the web.
-    // A disagreement between Chromium and WebKit in some fixture is only a caveat in the notes.
     const entry: SupportEntry = { web: 'planned', ios: 'planned', android: 'planned', spec: layoutSpec }
-    if (web.excluded > 0) notes.push(`web: Chromium and WebKit disagree in ${web.excluded} of ${web.total} fixtures, which are left out of the counts`)
+    // Where Chromium and WebKit disagree is listed in the report's Excluded section, not in support.json.
     for (const platform of ['ios', 'android'] as const) {
       const tally = tallies[platform]
       if (tally === undefined) {

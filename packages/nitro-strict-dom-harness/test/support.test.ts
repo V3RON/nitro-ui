@@ -39,10 +39,10 @@ describe('buildSupport', () => {
     expect(support.version).toBe(1)
   })
 
-  test('a disagreement between the browsers is a note on the web column, not a downgrade', () => {
+  test('a disagreement between the browsers is not written to the table: the report lists it', () => {
     const disagree = buildSupport({ rows: {}, known: known, browserExcluded: new Set([plain.name]), fixtures: [plain] })
     expect(disagree.entries['property:flexWrap']!.web).toBe('planned')
-    expect(disagree.entries['property:flexWrap']!.notes).toContain('Chromium and WebKit disagree in 1 of 1')
+    expect(disagree.entries['property:flexWrap']!.notes).toBeUndefined()
   })
 
   test('a web-only control speaks for no feature', () => {
