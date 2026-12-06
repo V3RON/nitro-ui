@@ -190,6 +190,9 @@ function flushElement(element: DomElement): boolean {
   let resolved: Resolved
   if (merged.shared) {
     resolved = merged.resolveShared(state)
+  } else if (merged.colorOnly) {
+    // `context.color` is the element's computed colour, set by `computeInherited`.
+    resolved = merged.resolveForColor(state, context.color)
   } else {
     context.rtl = inherited.direction === 1
     resolved = resolveEntries(merged, state, true)

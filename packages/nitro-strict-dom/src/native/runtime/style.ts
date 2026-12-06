@@ -255,8 +255,15 @@ export class Merged {
   readonly stateMask: number
   /** The resolved style does not depend on the element but on its state: shared by every element. */
   readonly shared: boolean
+  /**
+   * The resolved style depends on the element only through its computed `color` (`currentcolor`, and the default colour of a
+   * border), which is one number: a style is shared by every element with the same state and colour. A card with a border in a
+   * list of 1,000 resolves once.
+   */
+  readonly colorOnly: boolean
   private base: Resolved | null = null
   private byState: (Resolved | undefined)[] | null = null
+  private byColor: Map<number, Resolved> | null = null
 
   constructor(
     words: number[],
@@ -273,6 +280,25 @@ export class Merged {
     this.themes = themes
     this.stateMask = stateMask
     this.shared = (flags & DEPENDENT_FLAGS) === 0
+    this.colorOnly = (flags & DEPENDENT_FLAGS) === FLAG_USES_CURRENT_COLOR
+  }
+
+  /** The resolved style at a state for an element whose computed colour is `color`, for a `colorOnly` merged style: cached per state and colour. */
+  resolveForColor(maskedState: number, color: number): Resolved {
+    let byColor = this.byColor
+    if (byColor === null) {
+      byColor = new Map()
+      this.byColor = byColor
+    }
+    // The state bits are below 64, a colour is 32 bits: one number per pair.
+    const key = maskedState * 0x100000000 + color
+    let resolved = byColor.get(key)
+    if (resolved === undefined) {
+      resolved = resolveEntries(this, maskedState, true)
+      resolved.shared = true
+      byColor.set(key, resolved)
+    }
+    return resolved
   }
 
   /** The resolved style at a state, for a shared merged style: cached per masked state. */

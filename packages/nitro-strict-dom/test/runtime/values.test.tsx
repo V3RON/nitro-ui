@@ -376,3 +376,26 @@ test('afterUpdate is called for paint writes and not for layout writes', () => {
   app.render(<Div style={rules.rule([{ slot: 'opacity', value: 0.3 }])} />)
   expect(nativeCalls.get('view.afterUpdate')).toBe(1)
 })
+
+test('elements that depend on the element only through its colour share one resolved style per colour', () => {
+  const border = rules.rule([{ slot: 'borderTopWidth', value: 1, shorthand: 'borderWidth' }, { slot: 'borderRightWidth', value: 1, shorthand: 'borderWidth' }, { slot: 'borderBottomWidth', value: 1, shorthand: 'borderWidth' }, { slot: 'borderLeftWidth', value: 1, shorthand: 'borderWidth' }])
+  const red = rules.rule([{ slot: 'color', value: 0xff0000ff }])
+  const app = mount()
+  const seen: InstanceType<typeof rt.DomElement>[] = []
+  const keep = (value: unknown) => {
+    if (value instanceof rt.DomElement) seen.push(value)
+  }
+  app.render(
+    <Div>
+      <Div ref={keep} style={border} />
+      <Div ref={keep} style={border} />
+      <Div style={red}>
+        <Div ref={keep} style={border} />
+      </Div>
+    </Div>,
+  )
+  const [first, second, third] = seen
+  expect(first?.resolved).toBe(second?.resolved)
+  expect(first?.resolved).not.toBe(third?.resolved)
+  expect(first?.resolved?.shared).toBe(true)
+})
