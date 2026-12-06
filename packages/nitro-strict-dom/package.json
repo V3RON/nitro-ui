@@ -1,0 +1,43 @@
+{
+  "name": "nitro-strict-dom",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web-shaped primitives (html.*, css.*) that render with react-dom on the web and natively through NitroUI.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "nitro-ui": "./src/native/index.ts",
+      "default": "./src/web/index.ts"
+    },
+    "./bundler-plugin": "./src/compiler/plugin.ts",
+    "./native": {
+      "nitro-ui": "./src/native/interop.ts"
+    },
+    "./shared": "./src/shared/index.ts",
+    "./reset.css": "./src/web/reset.css",
+    "./support.json": "./support.json",
+    "./support.schema.json": "./support.schema.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.dom.json",
+    "test": "bun test",
+    "generate": "bun scripts/generate.ts"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "@types/react": "19.3.0",
+    "react": "19.3.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/V3RON/nitro-ui.git",
+    "directory": "packages/nitro-strict-dom"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "../../config/tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "customConditions": ["nitro-ui"],
+    "types": ["bun"]
+  },
+  "include": ["src", "test", "scripts"],
+  "exclude": ["test/types/dom"]
+}
