@@ -1,4 +1,4 @@
-import { afterAll, mock } from 'bun:test'
+import { mock } from 'bun:test'
 import type { ReactNode } from 'react'
 import type { HybridObject } from 'nitro-core'
 import type { View as NativeView, CornerCurve } from '../src/specs/View.nitro'
@@ -265,12 +265,9 @@ const layoutMock = new Proxy(layoutImpl, {
     return property
   },
 })
-const originalLayout = Object.getOwnPropertyDescriptor(globalThis, 'nitroLayout')
+// Not restored after the tests: this module is evaluated once per process, and every test file of
+// the process that imports it needs the layout API.
 Object.defineProperty(globalThis, 'nitroLayout', { value: layoutMock, configurable: true })
-afterAll(() => {
-  if (originalLayout === undefined) Reflect.deleteProperty(globalThis, 'nitroLayout')
-  else Object.defineProperty(globalThis, 'nitroLayout', originalLayout)
-})
 
 export const hybrids = {
   Application: {
