@@ -1,0 +1,32 @@
+diff --git a/core/renderer/starlight/layout/property_resolving_utils.cc b/core/renderer/starlight/layout/property_resolving_utils.cc
+index cb533bf9..82bc9673 100644
+--- a/core/renderer/starlight/layout/property_resolving_utils.cc
++++ b/core/renderer/starlight/layout/property_resolving_utils.cc
+@@ -205,8 +205,11 @@ void ApplyMinMaxToConstraints(Constraints& constraints,
+                           constraints[kHorizontal].Mode());
+   } else if (item.GetBoxInfo()->max_size_[kHorizontal] !=
+              DefaultLayoutStyle::kDefaultMaxSize) {
+-    constraints[kHorizontal] =
+-        OneSideConstraint::AtMost(item.GetBoxInfo()->max_size_[kHorizontal]);
++    // TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 1). A
++    // min greater than max wins, so the content is laid out at the min.
++    constraints[kHorizontal] = OneSideConstraint::AtMost(
++        std::max(item.GetBoxInfo()->max_size_[kHorizontal],
++                 item.GetBoxInfo()->min_size_[kHorizontal]));
+   }
+   if (constraints[kVertical].Mode() != SLMeasureModeIndefinite) {
+     constraints[kVertical] =
+@@ -214,8 +217,11 @@ void ApplyMinMaxToConstraints(Constraints& constraints,
+                           constraints[kVertical].Mode());
+   } else if (item.GetBoxInfo()->max_size_[kVertical] !=
+              DefaultLayoutStyle::kDefaultMaxSize) {
+-    constraints[kVertical] =
+-        OneSideConstraint::AtMost(item.GetBoxInfo()->max_size_[kVertical]);
++    // TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 1). A
++    // min greater than max wins, so the content is laid out at the min.
++    constraints[kVertical] = OneSideConstraint::AtMost(
++        std::max(item.GetBoxInfo()->max_size_[kVertical],
++                 item.GetBoxInfo()->min_size_[kVertical]));
+   }
+ }
+ 

@@ -105,8 +105,9 @@ export function checkKnown(recorded: Record<string, Rect>, comparison: Compariso
       const was = before[key]
       const now = node.delta[key]
       if (Math.abs(now - was) <= allowedChange(was)) continue
-      // Closer to the browsers on the same side, or all the way back inside them: an improvement. Anything else is a change.
-      if (Math.abs(now) < Math.abs(was) && now * was >= 0) better.push(`${id}.${key}: ${round(was)} is now ${round(now)}`)
+      // Closer to the browsers on the same side, or all the way back within the tolerance of them (a difference of rounding noise
+      // can sit on the other side of the browsers' envelope: -60 recorded, +0.1 now on Android): an improvement. Anything else is a change.
+      if (Math.abs(now) <= tolerance + 1e-9 || (Math.abs(now) < Math.abs(was) && now * was >= 0)) better.push(`${id}.${key}: ${round(was)} is now ${round(now)}`)
       else worse.push(`${id}.${key}: recorded ${round(was)}, now ${round(now)}`)
     }
   }

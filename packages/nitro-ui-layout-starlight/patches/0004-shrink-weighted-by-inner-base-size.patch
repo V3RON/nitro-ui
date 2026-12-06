@@ -1,0 +1,60 @@
+diff --git a/core/renderer/starlight/layout/elastic_layout_utils.cc b/core/renderer/starlight/layout/elastic_layout_utils.cc
+index 5702299c..0343c570 100644
+--- a/core/renderer/starlight/layout/elastic_layout_utils.cc
++++ b/core/renderer/starlight/layout/elastic_layout_utils.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "core/renderer/starlight/layout/elastic_layout_utils.h"
+ 
++#include <algorithm>
++
+ #include "base/include/float_comparison.h"
+ #include "core/renderer/starlight/layout/box_info.h"
+ 
+@@ -20,6 +22,19 @@ struct ElasticInternalVariables {
+   float initial_free_space_ = 0.f;
+ };
+ 
++// The flex base sizes of this engine are border box sizes. CSS scales the shrink
++// factor by the inner flex base size, which leaves out padding and border.
++// TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 4).
++float InnerBaseSize(const ElasticLayoutUtils::ElasticInfos& elastic_info,
++                    size_t idx) {
++  const LayoutObject* item = elastic_info.targets_[idx];
++  const float padding_and_border =
++      elastic_info.direction_selector_.IsHorizontal()
++          ? item->GetPaddingAndBorderHorizontal()
++          : item->GetPaddingAndBorderVertical();
++  return std::max(0.f, elastic_info.elastic_bases_[idx] - padding_and_border);
++}
++
+ float CalculateRemainingSpace(
+     const ElasticLayoutUtils::ElasticInfos& elastic_info, float available_space,
+     InlineFloatArray& computed_item_sizes, const InlineBoolArray& freeze) {
+@@ -58,7 +73,7 @@ void FreezeItem(size_t idx, ElasticLayoutUtils::ElasticInfos& elastic_infos,
+     internal_variables.total_elastic_factor_ -= elastic_factor;
+     if (!elastic_infos.is_elastic_grow_) {
+       internal_variables.total_scaled_elastic_factor_ -=
+-          elastic_factor * elastic_infos.elastic_bases_[idx];
++          elastic_factor * InnerBaseSize(elastic_infos, idx);
+     }
+   }
+ }
+@@ -109,7 +124,7 @@ bool ResolveOneLine(
+                  base::FloatsLarger(
+                      internal_variables.total_scaled_elastic_factor_, 0.f)) {
+         calc_main_size +=
+-            (elastic_factor_getter(item) * elastic_infos.elastic_bases_[idx] /
++            (elastic_factor_getter(item) * InnerBaseSize(elastic_infos, idx) /
+              internal_variables.total_scaled_elastic_factor_) *
+             free_space;
+       }
+@@ -165,7 +180,7 @@ ElasticInternalVariables GenerateInitialInternalVariables(
+     if (base::FloatsLarger(elastic_factor, 0.f)) {
+       result.total_elastic_factor_ += elastic_factor;
+       result.total_scaled_elastic_factor_ +=
+-          elastic_factor * infos.elastic_bases_[idx];
++          elastic_factor * InnerBaseSize(infos, idx);
+     }
+   }
+   result.initial_total_elastic_factor_ = result.total_elastic_factor_;

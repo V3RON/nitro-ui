@@ -28,6 +28,11 @@ describe('verdictOf: a known difference is not a blanket waiver', () => {
     expect(run({ ...same, b: frame(13.5, 40) }).verdict).toBe('fixed')
   })
 
+  test('a recorded node back within the tolerance on the other side of the browsers is fixed, not a regression', () => {
+    // Android: -60 recorded, +0.1 now. The sign changed because of pixel rounding, the node matches.
+    expect(run({ ...same, b: frame(40.1, 40) }).verdict).toBe('fixed')
+  })
+
   test('another node differing fails, whatever the recorded node does', () => {
     const verdict = run({ ...same, a: frame(40, 5) })
     expect(verdict.verdict).toBe('regression')

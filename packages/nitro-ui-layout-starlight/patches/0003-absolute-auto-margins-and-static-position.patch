@@ -1,0 +1,85 @@
+diff --git a/core/renderer/starlight/layout/position_layout_utils.cc b/core/renderer/starlight/layout/position_layout_utils.cc
+index ee799f81..a0ec8cbe 100644
+--- a/core/renderer/starlight/layout/position_layout_utils.cc
++++ b/core/renderer/starlight/layout/position_layout_utils.cc
+@@ -192,10 +192,6 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
+       logic_direction_utils::GetMarginBoundDimensionSize(absolute_or_fixed_item,
+                                                          dimension);
+ 
+-  const float init_start =
+-      CalcInitialOffset(containing_block[dimension].Size(), margin_bound_size,
+-                        positions[dimension]);
+-
+   const LayoutComputedStyle* item_style = absolute_or_fixed_item->GetCSSStyle();
+   const auto start_offset = NLengthToLayoutUnit(
+       dimension == Dimension::kHorizontal ? item_style->GetLeft()
+@@ -206,10 +202,36 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
+                                           : item_style->GetBottom(),
+       containing_block[dimension].ToPercentBase());
+   if (start_offset.IsDefinite()) {
++    float auto_margin_offset = 0.f;
++    if (end_offset.IsDefinite()) {
++      // TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 2).
++      // With both insets set, auto margins absorb the free space as in CSS 2.1
++      // 10.3.7 and 10.6.4. BoxInfo::CalculateMarginValue turned them into 0.
++      const bool horizontal = dimension == Dimension::kHorizontal;
++      const bool start_auto = (horizontal ? item_style->GetMarginLeft()
++                                          : item_style->GetMarginTop())
++                                  .IsAuto();
++      const bool end_auto = (horizontal ? item_style->GetMarginRight()
++                                        : item_style->GetMarginBottom())
++                                .IsAuto();
++      const float free_space = containing_block[dimension].Size() -
++                               start_offset.ToFloat() - end_offset.ToFloat() -
++                               margin_bound_size;
++      if (start_auto && end_auto) {
++        // With negative free space the start margin is 0, except when the
++        // axis runs right to left, where the end margin is.
++        auto_margin_offset = free_space > 0.f ? free_space / 2
++                             : direction == Direction::kRight ? free_space
++                                                              : 0.f;
++      } else if (start_auto) {
++        auto_margin_offset = free_space;
++      }
++    }
+     logic_direction_utils::SetBoundOffsetFrom(
+         absolute_or_fixed_item,
+         dimension == Dimension::kHorizontal ? kLeft : kTop, BoundType::kMargin,
+-        container_bound_type, start_offset.ToFloat() + offset);
++        container_bound_type,
++        start_offset.ToFloat() + offset + auto_margin_offset);
+   } else if (end_offset.IsDefinite()) {
+     logic_direction_utils::SetBoundOffsetFrom(
+         absolute_or_fixed_item,
+@@ -217,9 +239,30 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
+         BoundType::kMargin, container_bound_type,
+         end_offset.ToFloat() + offset);
+   } else {
++    // The static position is inside the content box of the container, as it is
++    // in CSS, not at the padding box.
++    // TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 3).
++    float static_size = containing_block[dimension].Size();
++    BoundType static_bound_type = container_bound_type;
++    const LayoutObject* container = absolute_or_fixed_item->ParentLayoutObject();
++    const bool padded =
++        container_bound_type == BoundType::kPadding && container != nullptr &&
++        !absolute_or_fixed_item->IsNewFixed() &&
++        containing_block[kHorizontal].Mode() != SLMeasureModeIndefinite &&
++        containing_block[kVertical].Mode() != SLMeasureModeIndefinite;
++    if (padded) {
++      static_size -= dimension == Dimension::kHorizontal
++                         ? container->GetLayoutPaddingLeft() +
++                               container->GetLayoutPaddingRight()
++                         : container->GetLayoutPaddingTop() +
++                               container->GetLayoutPaddingBottom();
++      static_bound_type = BoundType::kContent;
++    }
++    const float init_start = CalcInitialOffset(
++        static_size, margin_bound_size, positions[dimension]);
+     logic_direction_utils::SetBoundOffsetFrom(
+         absolute_or_fixed_item, direction, BoundType::kMargin,
+-        container_bound_type, init_start + offset);
++        static_bound_type, init_start + offset);
+   }
+ }
+ 

@@ -1,0 +1,24 @@
+diff --git a/core/renderer/starlight/layout/layout_object.cc b/core/renderer/starlight/layout/layout_object.cc
+index 2ad27b06..0e77012d 100644
+--- a/core/renderer/starlight/layout/layout_object.cc
++++ b/core/renderer/starlight/layout/layout_object.cc
+@@ -507,14 +507,17 @@ void LayoutObject::SetBaseline(float offset_baseline) {
+ }
+ 
+ float LayoutObject::ClampExactHeight(float height) const {
+-  height = std::max(height, box_info_.min_size_[kVertical]);
++  // TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 1). CSS
++  // applies max first and min second, so min wins when min is greater than max.
+   height = std::min(height, box_info_.max_size_[kVertical]);
++  height = std::max(height, box_info_.min_size_[kVertical]);
+   return std::max(GetPaddingAndBorderVertical(), height);
+ }
+ 
+ float LayoutObject::ClampExactWidth(float width) const {
+-  width = std::max(width, box_info_.min_size_[kHorizontal]);
++  // TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 1).
+   width = std::min(width, box_info_.max_size_[kHorizontal]);
++  width = std::max(width, box_info_.min_size_[kHorizontal]);
+   return std::max(GetPaddingAndBorderHorizontal(), width);
+ }
+ 
