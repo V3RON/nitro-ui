@@ -255,6 +255,20 @@ export function scheduleFlush(): void {
   })
 }
 
+/** Empties the dirty and retry lists and the environment registry. For tests: a test that ends with elements still pending would hand them to the next one. */
+export function resetFlushState(): void {
+  for (const element of dirtyList) element.dirty = false
+  for (const element of retryList) {
+    element.dirty = false
+    element.parked = false
+  }
+  dirtyList.length = 0
+  retryList.length = 0
+  isFlushScheduled = false
+  for (const element of environmentUsers) element.registered = false
+  environmentUsers.clear()
+}
+
 //#endregion
 
 //#region state bits and the environment

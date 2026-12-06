@@ -11,6 +11,7 @@ export {
   flushOrder,
   markDirty,
   pendingCount,
+  resetFlushState,
   resetFlushOrder,
   retryCount,
   setColorScheme,
