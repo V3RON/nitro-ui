@@ -18,6 +18,8 @@
     "...keyboard",
     "---Navigation---",
     "...navigation",
+    "---Strict DOM---",
+    "...strict-dom",
     "---App development---",
     "native-modules",
     "runtime",

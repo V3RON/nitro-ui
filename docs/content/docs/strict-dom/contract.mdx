@@ -1,0 +1,144 @@
+---
+title: Elements, defaults and units
+description: How html elements lay out, what every element starts with, which units and values you can use, and what is an error.
+---
+
+`nitro-strict-dom` lets one React tree render with react-dom on the web and natively on iOS and Android. You write `html` elements and `css.create` styles. The web is the reference: when the two platforms could differ, the native side follows the browser.
+
+```tsx
+import { css, html } from 'nitro-strict-dom'
+
+const styles = css.create({
+  card: { padding: 16, borderRadius: 12, backgroundColor: { default: 'white', ':hover': '#f4f4f5' } },
+  title: { fontSize: '1.25rem', fontWeight: 600 },
+})
+
+export function Card({ title, onOpen }: { title: string; onOpen: () => void }) {
+  return (
+    <html.div style={styles.card} onClick={onOpen}>
+      <html.h2 style={styles.title}>{title}</html.h2>
+    </html.div>
+  )
+}
+```
+
+## Box elements and text elements
+
+Every element is one of two kinds, and that is the whole layout model.
+
+**Box elements** are flex containers, and their children are flex items: `div`, `section`, `article`, `main`, `nav`, `header`, `footer`, `aside`, `ul`, `ol`, `li`, `form`, `fieldset`, `button` and `hr`.
+
+**Text elements** hold inline content: `p`, `blockquote`, `pre`, `h1` to `h6`, `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `code`, `kbd`, `mark`, `sub`, `sup`, `del`, `ins`, `bdi`, `bdo`, `a`, `label` and `br`.
+
+`img`, `input` and `textarea` are flex items with a size of their own.
+
+- A text element inside a box element is one flex item that holds a paragraph.
+- A text element inside another text element is part of that paragraph. It has no box, so padding, borders and corner radius on it do not apply.
+- A string directly inside a box element becomes its own text item, as in CSS.
+- A box element inside a text element is an error.
+
+Because every box is a flex container, this produces two flex items, not one line of text:
+
+```tsx
+<html.div>
+  Hello <html.b>world</html.b>
+</html.div>
+```
+
+Wrap mixed text in `html.p` or `html.span` to keep it together:
+
+```tsx
+<html.div>
+  <html.p>
+    Hello <html.b>world</html.b>
+  </html.p>
+</html.div>
+```
+
+Elements outside this list, such as `select`, `video` and `svg`, are type errors and build errors.
+
+## What every element starts with
+
+Every box element has the same initial values on both platforms. They differ from browser defaults on purpose, so an unstyled `div` behaves the same everywhere.
+
+| Property | Initial value | In a browser |
+|---|---|---|
+| `display` | `flex` | `block` for a `div` |
+| `flexDirection` | `column` | `row` |
+| `flexShrink` | `0` | `1` |
+| `alignItems` | `stretch` | `stretch` |
+| `alignContent` | `flex-start` | `normal` |
+| `position` | `relative` | `static` |
+| `minWidth`, `minHeight` | `0` | `auto` |
+| `margin`, `padding`, `borderWidth` | `0` | varies by element |
+| `boxSizing` | `border-box` | `content-box` |
+
+Two things follow from this:
+
+- `display: 'flex'` alone does not give you a row. Set `flexDirection: 'row'`.
+- Flex items do not shrink below their size unless you set `flexShrink: 1`. Text in a row stays on one line until you give it `flexShrink: 1` or a width.
+
+`position: 'static'` does not exist. Every element is positioned, so an absolutely positioned child sits against its direct parent on both platforms.
+
+On the web, a small stylesheet in the lowest cascade layer sets these values. Your styles always win over it. The page must declare the layer before any other stylesheet: `@layer nitro-strict-dom.reset;`. The Vite plugin does this for you. If you render your own HTML shell, add the line to it.
+
+### Defaults of some tags
+
+| Tag | Default |
+|---|---|
+| `h1` to `h6` | `fontSize: '1.5rem'`, bold |
+| `strong`, `b` | bold |
+| `em`, `i` | italic |
+| `u`, `ins` | underline |
+| `s`, `del` | line through |
+| `code`, `kbd`, `pre` | monospace font |
+| `sub`, `sup` | lowered or raised |
+| `button`, `input`, `textarea` | `borderWidth: 1` |
+| `hr` | one point high, black |
+
+Lists have no markers.
+
+## Units and values
+
+| Value | Meaning |
+|---|---|
+| `16`, `'16px'` | Points on iOS, dp on Android, CSS pixels on the web. They never scale with the system font size. |
+| `'50%'` | A percentage of the containing block. |
+| `'1.5rem'` | 16 times the system font scale, times 1.5. On the web, the root font size. |
+| `'2em'` | Twice the element's font size. On `fontSize` itself, twice the parent's. |
+| `'10vw'`, `'10vh'`, `'10vmin'`, `'10vmax'` | A share of the size of the window that holds the element. They update on resize. |
+| `'calc(100% - 16px)'` | A percentage plus or minus a length. Nothing else. |
+| `'max-content'`, `'fit-content'` | On `width` and `height` only. `min-content` does not exist. |
+| Colors | `'#1a2b3c'`, `'rgb(...)'`, `'hsl(...)'`, named colors, `'transparent'` and `'currentcolor'`. |
+
+A variable from `css.defineVars` can be the whole value of a property. It cannot appear inside `calc()` or inside a shadow, transform or gradient.
+
+## Merging styles
+
+`style` takes a rule from `css.create`, a theme, `null`, `undefined`, `false`, or an array of those, nested to any depth.
+
+- Later entries win over earlier ones, property by property.
+- A specific property beats a shorthand that covers it, whatever the order. `[{ marginTop: 4 }, { margin: 8 }]` gives `marginTop: 4`.
+- `null` as a value removes the property, so a default or inherited value applies.
+- Inline style objects are not accepted. For a value you only know at run time, write a function rule:
+
+```tsx
+const styles = css.create({
+  bar: (width: number) => ({ width: width, height: 4 }),
+})
+
+<html.div style={styles.bar(progress * 100)} />
+```
+
+## Errors
+
+| You write | What happens |
+|---|---|
+| A property that does not exist, or a value it does not accept | Type error, then a build error naming the file and line. |
+| A property that works on the web but not natively | Build error on both platforms, so code never works on one and breaks silently on the other. |
+| A prop an element does not take | Type error, and a development-only error at run time. |
+| A box inside a text element, or a scrolling element that stops scrolling after it mounted | Development-only error with the component stack. For a scrolling change, give the element a new `key`. |
+
+Production builds contain none of the run time checks.
+
+Types are written by hand, and a property type lists exactly the values that work, so your editor only suggests what compiles.
