@@ -1,5 +1,7 @@
 import type { JsPerformanceArea } from '../case'
 import list from './list'
+import styleDynamic from './styleDynamic'
+import styleFallback from './styleFallback'
 
 /**
  * Every area the suite runs. To add one, create `cases/<name>.ts` with a default
@@ -7,4 +9,6 @@ import list from './list'
  */
 export const areas: Record<string, JsPerformanceArea<never>> = {
   list: list,
+  styleFallback: styleFallback,
+  styleDynamic: styleDynamic,
 }

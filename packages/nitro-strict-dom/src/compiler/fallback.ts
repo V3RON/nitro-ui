@@ -31,7 +31,7 @@ export function resetFallbackState(): void {
 function warnOnce(): void {
   if (warned) return
   warned = true
-  if (isDevelopment) {
+  if (isDevelopment && typeof console !== 'undefined') {
     console.warn(
       'nitro-strict-dom: css.create was compiled at run time because the style compiler did not process this file. ' +
         'Add "nitro-strict-dom/bundler-plugin" to bundler.plugins in app.json to compile styles at build time. ' +

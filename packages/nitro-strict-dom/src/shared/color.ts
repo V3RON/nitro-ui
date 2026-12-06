@@ -196,7 +196,7 @@ export function compileColorArgument(argument: string): number {
   if (memo.size >= MEMO_LIMIT) memo.clear()
   const value = parsed === undefined ? Number.NaN : parsed
   memo.set(argument, value)
-  if (parsed === undefined && typeof __DEV__ !== 'undefined' && __DEV__) {
+  if (parsed === undefined && typeof __DEV__ !== 'undefined' && __DEV__ && typeof console !== 'undefined') {
     console.warn(`nitro-strict-dom: "${argument}" is not a colour, the style has no colour for it.`)
   }
   return value
