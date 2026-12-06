@@ -11,20 +11,21 @@ import type {
 } from "./types/NitroUIReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
-import { viewRegistry } from "./ViewRegistry";
+import { viewRegistry, type HostLifecycle, type HostLifecycleCarrier } from "./ViewRegistry";
+import { addLayoutRequester, runPreLayoutCallbacks } from "./PreLayout";
+import { createHostText, emptyHostContext } from "./HostContexts";
 import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import { createTextRendererHint } from "./createTextRendererHint";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
-
-const emptyHostContext: ReconcilerHostContext = {};
+import type { ReactRootMarks } from "./ViewRegistry";
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.
 const reconcilerViewRegistry = viewRegistry as {
   factories: Partial<
-    Record<ReconcilerElementType, (props: ReconcilerProps) => View>
+    Record<ReconcilerElementType, (props: ReconcilerProps, hostContext: ReconcilerHostContext) => View>
   >;
   propSetters: Partial<
     Record<
@@ -32,12 +33,34 @@ const reconcilerViewRegistry = viewRegistry as {
       Record<string, (view: View, propValue: unknown, previousPropValue?: unknown) => void>
     >
   >;
+  lifecycles: Partial<Record<ReconcilerElementType, HostLifecycle<View>>>;
 };
+
+// A host type that registered a lifecycle has it carried on each instance, because the callbacks of
+// the reconciler do not receive the type. Other instances are untouched: the cost for them is one
+// read of a missing property per tree operation.
+type HostInstance = View & HostLifecycleCarrier & PendingMountCarrier;
+
+/**
+ * `mounted` is delivered when React inserts a subtree in a commit, not from `commitMount`:
+ * `commitMount` is skipped for a tree that is first committed hidden (Activity, Suspense) and
+ * never called when it is revealed later. Insertion happens for every committed subtree, hidden or
+ * not, but only for its top: the instances below were attached to each other in the render phase.
+ * So in the render phase each new instance that waits for `mounted`, or has such instances below
+ * it, is listed on its parent, and the insertion walks that list. Instances of a render React
+ * throws away are only listed on each other and are collected with them.
+ */
+type PendingMountCarrier = { pendingMount?: HostInstance[] | undefined };
+
+function lifecycleOf(instance: HostInstance): HostLifecycle<View> | undefined {
+  return instance.hostLifecycle as HostLifecycle<View> | undefined;
+}
 
 export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
 
   const mountedViews = new Map<NLNodeRef, View>();
+  (rootView as View & ReactRootMarks).isReactRoot = true;
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
@@ -56,12 +79,15 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
-    createInstance(type, props, _rootContainer, _hostContext, internalHandle) {
+    createInstance(type, props, _rootContainer, hostContext, internalHandle) {
       const viewFactory = reconcilerViewRegistry.factories[type];
       if (viewFactory == null) {
         throw new Error(`No view registered for type: ${type}`);
       }
-      const viewInstance = viewFactory(props);
+      const viewInstance: HostInstance = viewFactory(props, hostContext);
+      // Before the prop setters: whether `afterUpdate` is left to the type is decided from it.
+      const lifecycle = reconcilerViewRegistry.lifecycles[type];
+      if (lifecycle !== undefined) viewInstance.hostLifecycle = lifecycle;
 
       updatePropsOnView(viewInstance, type, props);
       if (textRendererHint !== undefined && type === "Text") {
@@ -70,7 +96,9 @@ export function createNitroRenderer(rootView: View) {
       return viewInstance;
     },
 
-    createTextInstance() {
+    createTextInstance(text, _rootContainer, hostContext) {
+      const textInstance = createHostText(text, hostContext);
+      if (textInstance !== undefined) return textInstance;
       throw new Error(
         `This should never be reached as we use the performance optimized shouldSetTextContent. Have you passed string as a children to a non-text component?`,
       );
@@ -91,41 +119,63 @@ export function createNitroRenderer(rootView: View) {
       textInstance.text = newText;
     },
 
-    appendInitialChild: appendChild,
+    // Render phase, for the children of a new instance. Apart from carrying the list of instances
+    // that wait for `mounted` up the new subtree, the same as the commit-phase `appendChild`.
+    appendInitialChild(parent: HostInstance, child: HostInstance) {
+      addChild(parent, child);
+      if (child.pendingMount === undefined) return;
+      const list = parent.pendingMount;
+      if (list === undefined) parent.pendingMount = [child];
+      else list.push(child);
+    },
 
-    appendChild,
+    appendChild(parent: HostInstance, child: HostInstance) {
+      addChild(parent, child);
+      notifyPlaced(child);
+    },
 
-    appendChildToContainer(container, child) {
+    appendChildToContainer(container, anyChild: HostInstance) {
+      notePortalOwner(container);
+      const child = treeViewOf(anyChild);
       appendChild(container.rootView, child);
       mountedViews.set(getViewLayoutNode(child), child);
       if (container.rootView !== rootView) {
         portalRoots.add(container);
       }
+      notifyAttached(container.rootView, anyChild);
+      notifyPlaced(anyChild);
     },
 
-    insertBefore,
+    insertBefore(parent: HostInstance, child: HostInstance, beforeChild: HostInstance) {
+      insertChild(parent, child, beforeChild);
+      notifyPlaced(child);
+    },
 
-    insertInContainerBefore(container, child, beforeChild) {
-      insertBefore(container.rootView, child, beforeChild);
+    insertInContainerBefore(container, anyChild: HostInstance, anyBeforeChild: HostInstance) {
+      notePortalOwner(container);
+      const child = treeViewOf(anyChild);
+      insertBefore(container.rootView, child, treeViewOf(anyBeforeChild));
       mountedViews.set(getViewLayoutNode(child), child);
       if (container.rootView !== rootView) {
         portalRoots.add(container);
       }
+      notifyAttached(container.rootView, anyChild);
+      notifyPlaced(anyChild);
     },
 
-    removeChild(parentInstance, child) {
-      parentInstance.removeChild(child);
-      const parentLayoutNode = getViewLayoutNode(parentInstance);
-      const childLayoutNode = getViewLayoutNode(child);
-      nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
+    removeChild(parentInstance: HostInstance, child: HostInstance) {
+      removeChildOf(parentInstance, child);
+      notifyDetached(child);
     },
 
-    removeChildFromContainer(container, child) {
+    removeChildFromContainer(container, anyChild: HostInstance) {
+      const child = treeViewOf(anyChild);
       container.rootView.removeChild(child);
       const parentLayoutNode = getViewLayoutNode(container.rootView);
       const childLayoutNode = getViewLayoutNode(child);
       nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
       mountedViews.delete(childLayoutNode);
+      notifyDetached(anyChild);
       const childCount = nitroLayout.NLChildCount(parentLayoutNode);
       if (childCount === 0) {
         if (container.rootView !== rootView) {
@@ -135,11 +185,21 @@ export function createNitroRenderer(rootView: View) {
       }
     },
 
-    detachDeletedInstance(instance) {
+    detachDeletedInstance(instance: HostInstance) {
+      const lifecycle = lifecycleOf(instance);
+      if (lifecycle !== undefined && lifecycle.nonView === true) {
+        if (lifecycle.deleted !== undefined) lifecycle.deleted(instance);
+        return;
+      }
       // Break native gesture callback cycles, including callbacks that capture this view.
       instance.setGestureRecognizers(undefined);
       const layoutNode = getViewLayoutNode(instance);
       mountedViews.delete(layoutNode);
+      if (lifecycle !== undefined) {
+        // An anchor, when the type has one, was registered in place of the instance.
+        if (lifecycle.treeView !== undefined) mountedViews.delete(getViewLayoutNode(lifecycle.treeView(instance)));
+        if (lifecycle.deleted !== undefined) lifecycle.deleted(instance);
+      }
       // TODO: eagerly "gc", figure out if this is a good idea performance wise
       // TODO: disabled for now, measure memory impact of this!
       // instance.dispose();
@@ -156,6 +216,7 @@ export function createNitroRenderer(rootView: View) {
         container.rootView.removeChild(child);
         nitroLayout.NLRemoveChild(rootLayoutNode, childNode);
         mountedViews.delete(childNode);
+        notifyDetached(child);
         childNode = nitroLayout.NLFirstChild(rootLayoutNode);
       }
       if (container.rootView !== rootView) {
@@ -163,9 +224,16 @@ export function createNitroRenderer(rootView: View) {
       }
     },
 
-    finalizeInitialChildren() {
-      // Called when the render phase is finishing (next is committing it).
-      // Returning false for now as at this point i don't see that there is any additional work we'd like to do.
+    finalizeInitialChildren(instance: HostInstance) {
+      // Called when the render phase is finishing (next is committing it). An instance that wants
+      // `mounted` lists itself; its children were attached before this call, so the list may exist.
+      const lifecycle = lifecycleOf(instance);
+      if (lifecycle === undefined || lifecycle.needsMounted === undefined) return false;
+      if (lifecycle.needsMounted(instance)) {
+        const list = instance.pendingMount;
+        if (list === undefined) instance.pendingMount = [instance];
+        else list.push(instance);
+      }
       return false;
     },
 
@@ -173,11 +241,18 @@ export function createNitroRenderer(rootView: View) {
       // The reconciler uses null to represent a missing host context.
       return emptyHostContext;
     },
-    getChildHostContext(parentHostContext) {
-      return parentHostContext; // returning parent means opting out
+    getChildHostContext(parentHostContext, type) {
+      // A type that opens a context hands out its stable object; any other type, which cannot hold
+      // strings or runs, goes back to the empty one. In the empty context, the one every existing
+      // type is in, returning the parent means opting out.
+      const context = reconcilerViewRegistry.lifecycles[type]?.childContext;
+      if (context !== undefined) return context;
+      return parentHostContext === emptyHostContext ? parentHostContext : emptyHostContext;
     },
 
-    getPublicInstance(instance) {
+    getPublicInstance(instance: HostInstance) {
+      const lifecycle = lifecycleOf(instance);
+      if (lifecycle !== undefined && lifecycle.publicInstance !== undefined) return lifecycle.publicInstance(instance);
       return instance;
     },
 
@@ -185,6 +260,7 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit() {
+      runPreLayoutCallbacks();
       performLayout();
       for (const container of portalRoots) {
         performPortalLayout(container);
@@ -197,11 +273,11 @@ export function createNitroRenderer(rootView: View) {
         textRendererHint.track(instance, nextProps, internalHandle);
       }
     },
-    hideInstance(instance) {
-      setInstanceHidden(instance, true);
+    hideInstance(instance: HostInstance) {
+      hideOrReveal(instance, true);
     },
-    unhideInstance(instance) {
-      setInstanceHidden(instance, false);
+    unhideInstance(instance: HostInstance) {
+      hideOrReveal(instance, false);
     },
 
     preparePortalMount() {},
@@ -323,6 +399,11 @@ export function createNitroRenderer(rootView: View) {
     nitroLayout.NLApplyLayout(node);
   }
 
+  addLayoutRequester(() => {
+    requestLayout();
+    for (const container of portalRoots) requestPortalLayout(container);
+  });
+
   const reconciler = createReconciler(HostConfig);
   if (__DEV__ === true) {
     reconciler.injectIntoDevTools();
@@ -356,10 +437,25 @@ export function createNitroRenderer(rootView: View) {
   };
 }
 
-function setInstanceHidden(instance: View, hidden: boolean): void {
-  const node = getViewLayoutNode(instance);
+/**
+ * Hides or reveals a view and its layout node. What React's `hideInstance` does to a view by
+ * default, and what a type's `hidden` callback calls for the instance's own view.
+ */
+export function setViewHidden(view: View, hidden: boolean): void {
+  const node = getViewLayoutNode(view);
   nitroLayout.NLSetHidden(node, hidden);
-  instance.setHidden(hidden);
+  view.setHidden(hidden);
+}
+
+function hideOrReveal(instance: HostInstance, hidden: boolean): void {
+  const lifecycle = lifecycleOf(instance);
+  if (lifecycle === undefined) {
+    setViewHidden(instance, hidden);
+  } else if (lifecycle.hidden !== undefined) {
+    lifecycle.hidden(instance, hidden);
+  } else if (lifecycle.nonView !== true) {
+    setViewHidden(instance, hidden);
+  }
 }
 
 function appendChild(parent: View, child: View): void {
@@ -367,6 +463,113 @@ function appendChild(parent: View, child: View): void {
   const childLayoutNode = getViewLayoutNode(child);
   parent.appendChild(child);
   nitroLayout.NLAppendChild(parentLayoutNode, childLayoutNode);
+}
+
+/** The view that stands for an instance in its parent's native children: the instance, or its anchor. */
+function treeViewOf(instance: HostInstance): View {
+  const lifecycle = lifecycleOf(instance);
+  if (lifecycle === undefined) return instance;
+  if (lifecycle.treeView !== undefined) return lifecycle.treeView(instance);
+  if (lifecycle.nonView === true) throw new Error("A text run or other non-view instance cannot be placed in a native container.");
+  return instance;
+}
+
+/** The view that receives an instance's children: the instance, or its child container. */
+function childContainerOf(instance: HostInstance): View {
+  const lifecycle = lifecycleOf(instance);
+  return lifecycle !== undefined && lifecycle.childContainer !== undefined ? lifecycle.childContainer(instance) : instance;
+}
+
+function notifyAttached(parent: View, child: HostInstance): void {
+  const lifecycle = lifecycleOf(child);
+  if (lifecycle !== undefined && lifecycle.attached !== undefined) lifecycle.attached(parent, child);
+}
+
+function notifyDetached(child: HostInstance): void {
+  const lifecycle = lifecycleOf(child);
+  if (lifecycle !== undefined && lifecycle.detached !== undefined) lifecycle.detached(child);
+}
+
+/** Called for the top of a subtree that a commit inserts. Moves find no list. */
+function notifyPlaced(instance: HostInstance): void {
+  const list = instance.pendingMount;
+  if (list === undefined) return;
+  instance.pendingMount = undefined;
+  for (let index = 0; index < list.length; index++) {
+    const entry = list[index];
+    if (entry === undefined) continue;
+    if (entry === instance) {
+      const lifecycle = lifecycleOf(instance);
+      if (lifecycle !== undefined && lifecycle.mounted !== undefined) lifecycle.mounted(instance);
+    } else {
+      notifyPlaced(entry);
+    }
+  }
+}
+
+/**
+ * The root view of every React container is marked, so that a walk up `View.parent` can tell the
+ * top of the tree from the top of a subtree that React has not inserted yet. A container that
+ * names its owner gets it noted on its root view. One or two checks per child added to a container.
+ */
+function notePortalOwner(container: ReactRoot): void {
+  const view: View & ReactRootMarks = container.rootView;
+  if (view.isReactRoot !== true) view.isReactRoot = true;
+  const owner = container.owner;
+  if (owner !== undefined && view.portalOwner !== owner) view.portalOwner = owner;
+}
+
+function addChild(parent: HostInstance, child: HostInstance): void {
+  const parentLifecycle = lifecycleOf(parent);
+  const childLifecycle = lifecycleOf(child);
+  if (parentLifecycle === undefined && childLifecycle === undefined) {
+    appendChild(parent, child);
+    return;
+  }
+  if (parentLifecycle !== undefined && parentLifecycle.children !== undefined) {
+    parentLifecycle.children.append(parent as never, child as never);
+  } else {
+    if (childLifecycle !== undefined && childLifecycle.nonView === true) {
+      throw new Error("A text run or other non-view instance can only be the child of a type with `children` operations.");
+    }
+    appendChild(childContainerOf(parent), treeViewOf(child));
+  }
+  if (childLifecycle !== undefined && childLifecycle.attached !== undefined) childLifecycle.attached(parent, child);
+}
+
+function insertChild(parent: HostInstance, child: HostInstance, beforeChild: HostInstance): void {
+  const parentLifecycle = lifecycleOf(parent);
+  const childLifecycle = lifecycleOf(child);
+  if (parentLifecycle === undefined && childLifecycle === undefined) {
+    insertBefore(parent, child, beforeChild);
+    return;
+  }
+  if (parentLifecycle !== undefined && parentLifecycle.children !== undefined) {
+    parentLifecycle.children.insertBefore(parent as never, child as never, beforeChild as never);
+  } else {
+    if (childLifecycle !== undefined && childLifecycle.nonView === true) {
+      throw new Error("A text run or other non-view instance can only be the child of a type with `children` operations.");
+    }
+    insertBefore(childContainerOf(parent), treeViewOf(child), treeViewOf(beforeChild));
+  }
+  if (childLifecycle !== undefined && childLifecycle.attached !== undefined) childLifecycle.attached(parent, child);
+}
+
+function removeChildOf(parent: HostInstance, child: HostInstance): void {
+  const parentLifecycle = lifecycleOf(parent);
+  if (parentLifecycle === undefined && lifecycleOf(child) === undefined) {
+    parent.removeChild(child);
+    nitroLayout.NLRemoveChild(getViewLayoutNode(parent), getViewLayoutNode(child));
+    return;
+  }
+  if (parentLifecycle !== undefined && parentLifecycle.children !== undefined) {
+    parentLifecycle.children.remove(parent as never, child as never);
+    return;
+  }
+  const parentView = childContainerOf(parent);
+  const childView = treeViewOf(child);
+  parentView.removeChild(childView);
+  nitroLayout.NLRemoveChild(getViewLayoutNode(parentView), getViewLayoutNode(childView));
 }
 
 function insertBefore(parent: View, child: View, beforeChild: View): void {
@@ -429,6 +632,9 @@ const updatePropsOnView = ((
     needsAfterUpdate = true
   }
   if (needsAfterUpdate) {
-    view.afterUpdate();
+    // A type that writes in a flush calls `afterUpdate` after those writes, and a type that is not
+    // a view has none.
+    const lifecycle = lifecycleOf(view as HostInstance);
+    if (lifecycle === undefined || (lifecycle.afterUpdateInFlush !== true && lifecycle.nonView !== true)) view.afterUpdate();
   }
 });

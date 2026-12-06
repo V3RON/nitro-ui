@@ -203,7 +203,8 @@ function ListInstance<Types>(props: ListProps<Types>) {
         renderer.flushSync(() => {
           const existing = slots.get(cellId)
           if (existing === undefined) {
-            const container: ReactRoot = { rootView: content }
+            // `owner` lets a host type that walks `View.parent` find its ancestors above the cell.
+            const container: ReactRoot = { rootView: content, owner: list }
             const slot: CellSlot<Types> = {
               id: cellId,
               entry: entry,

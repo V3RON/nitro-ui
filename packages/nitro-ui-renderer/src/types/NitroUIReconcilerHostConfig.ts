@@ -10,7 +10,16 @@ export type ReconcilerElementType = keyof ViewPropsMap;
 
 export type ReconcilerProps = Record<string, unknown> //ViewPropsMap[ReconcilerElementType];
 
-export type ReconcilerHostContext = Readonly<{}>
+/**
+ * What a host type tells the types below it. The renderer hands out three stable objects (the same
+ * object each time, so React sees an unchanged context and pushes nothing): the empty context, and
+ * `inBox` and `inText` for the DOM layer's box and text types. A type opts in with `childContext`
+ * on its lifecycle ({@linkcode HostLifecycle}); every other type resets to the empty context.
+ */
+export type ReconcilerHostContext = Readonly<{ inText?: boolean; inBox?: boolean }>
+
+/** What a text instance factory returns: any object with the text. Used by the DOM layer's strings. */
+export type HostTextInstance = { text: string }
 
 export type NitroUIReconcilerHostConfig = ReactReconciler.HostConfig<
   // type - react transforms <MyHostComp> to a "MyHostComp" string
@@ -21,18 +30,18 @@ export type NitroUIReconcilerHostConfig = ReactReconciler.HostConfig<
   ReactRoot,
   // Instance - instances of host elements
   View,
-  // TextInstance - React distinguishes text from other elements
-  Label,
+  // TextInstance - React distinguishes text from other elements. A DOM text string is a `HostTextInstance`.
+  Label | HostTextInstance,
   // ActivityInstance - only used for hydration
   never,
   // Suspense instance
-  View | Label,
+  View | Label | HostTextInstance,
   // TODO: Hydratable instance
   never, // TODO: can we leverage hydration somehow (fast first app render from previous state?)
   // FormInstance
   never,
-  // PublicInstance,
-  View | Label,
+  // PublicInstance. A host type with a lifecycle can return its own object for refs.
+  View | Label | object,
   // TODO: HostContext - Context provided to the host components. not decided yet.
   ReconcilerHostContext,
   // ChildSet - only used in persistence/none-mutation node (e.g. fabric)
