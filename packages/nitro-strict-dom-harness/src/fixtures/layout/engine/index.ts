@@ -142,4 +142,17 @@ const shrink: Fixture[] = [
   fixture('v3-shrink', 'no-padding-control', n('root', { flexDirection: 'row', width: 200, height: 50 }, [n('a', { width: 150, flexShrink: 1 }), n('b', { width: 150, flexShrink: 1 })])),
 ]
 
-export default [...minmax, ...absolute, ...shrink, ...text] satisfies Fixture[]
+// Percent children of a node that is sized by its content (spike 06 found them left out of the content size). Finding 20 with web sizing.
+const percent: Fixture[] = [
+  fixture('v3-percent', 'row-item-percent-width-child', n('p', { flexDirection: 'row', width: 300, height: 100, alignItems: 'flex-start' }, [
+    n('c', undefined, [n('pc', { width: '50%', height: 20 }), box('fix', 100, 30)]),
+  ]), { note: 'Browsers: c is 100 wide (the percent child does not count towards it), pc is 50.' }),
+  fixture('v3-percent', 'column-item-percent-height-child', n('p', { width: 200, height: 300 }, [
+    n('c', undefined, [n('pc', { width: 30, height: '50%' }), box('fix', 40, 100)]),
+  ]), { note: 'Browsers: c is 100 high, and the percent height resolves against the used height of c: pc is 50 high.' }),
+  fixture('v3-percent', 'row-item-percent-padding-child', n('p', { flexDirection: 'row', width: 300, height: 100, alignItems: 'flex-start' }, [
+    n('c', undefined, [n('pc', { width: 40, height: 20, padding: '10%' }), box('fix', 100, 30)]),
+  ]), { note: 'Percent padding resolves against the containing block width (c, 100).' }),
+]
+
+export default [...minmax, ...absolute, ...shrink, ...text, ...percent] satisfies Fixture[]
