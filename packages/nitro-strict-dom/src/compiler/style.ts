@@ -41,8 +41,13 @@ export interface StyleOptions {
   readonly locate?: Locator
   /** Development builds: media queries keep their text as `debugName`. */
   readonly dev?: boolean
-  /** The dynamic rule calls a colour parser that does not throw: a colour that is not valid is `NaN` (the runtime fallback of a dynamic rule). */
-  readonly lenientColors?: boolean
+  /** The rule is a dynamic rule: transforms are operation lists, never a matrix (format.ts, "Dynamic rules"). */
+  readonly inDynamicRule?: boolean
+  /**
+   * The runtime fallback of a dynamic rule: the compiled function checks nothing per call (a colour
+   * that is not valid is `NaN`, a value out of range is passed on), so the fallback does not either.
+   */
+  readonly lenient?: boolean
 }
 
 const PSEUDO_KEYS: Readonly<Record<string, number>> = {

@@ -141,7 +141,7 @@ function matrixOfOperation(op: Record<string, unknown>): Matrix {
  * Parses a transform. `text` may contain placeholders for `holes`. Returns `NaN` for `none`.
  * Throws `StyleDiagnostic` (NSD1002) for what v1 does not support (3D functions, `perspective`).
  */
-export function parseTransform(property: string, text: string, holes: readonly DynamicValue[] = []): MatrixValue | TransformValue | Computed | number {
+export function parseTransform(property: string, text: string, holes: readonly DynamicValue[] = [], options?: { readonly noMatrix?: boolean }): MatrixValue | TransformValue | Computed | number {
   const trimmed = text.trim()
   if (trimmed === 'none') return Number.NaN
   const operations: Record<string, unknown>[] = []
@@ -221,12 +221,11 @@ export function parseTransform(property: string, text: string, holes: readonly D
     }
   }
   if (operations.length === 0) return fail(property, text, 'The list is empty.')
-  const dynamic = JSON.stringify(operations, (_key, value: unknown) => (value instanceof Computed ? '\u0000' : value)).includes('\u0000')
-  if (dynamic) {
+  if (containsComputed(operations)) {
     return new Computed(serialize({ k: ValueKind.Transform, ops: operations }))
   }
   const constant = operations.every((op) => op.xUnit === UnitTag.Points && op.yUnit === UnitTag.Points)
-  if (constant) {
+  if (constant && options?.noMatrix !== true) {
     let matrix: Matrix = IDENTITY
     for (const op of operations) matrix = multiply(matrix, matrixOfOperation(op))
     return Object.freeze({ k: ValueKind.Matrix, m: Object.freeze(matrix.map(clean)) as unknown as MatrixValue['m'] })
@@ -237,6 +236,13 @@ export function parseTransform(property: string, text: string, holes: readonly D
       operations.map((op) => Object.freeze({ ...op, ...(op.m === undefined ? {} : { m: op.m }) })),
     ) as unknown as TransformValue['ops'],
   } satisfies { k: typeof ValueKind.Transform; ops: readonly TransformOperation[] })
+}
+
+function containsComputed(value: unknown): boolean {
+  if (value instanceof Computed) return true
+  if (Array.isArray(value)) return value.some(containsComputed)
+  if (typeof value === 'object' && value !== null) return Object.values(value).some(containsComputed)
+  return false
 }
 
 const ORIGIN_KEYWORDS: Readonly<Record<string, { readonly percent: number; readonly axis: 'x' | 'y' | 'both' }>> = {

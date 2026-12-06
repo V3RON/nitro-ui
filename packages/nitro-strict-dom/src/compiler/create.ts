@@ -48,7 +48,7 @@ export function createDynamicFallback(authored: (...args: never[]) => object, id
   const shapes = new Map<string, number[]>()
   return (...args) => {
     const raw = authored(...(args as never[]))
-    const rule = compileStyleObject(raw, { id: id, lenientColors: true, ...(debugName === undefined ? {} : { debugName: debugName, dev: true }) })
+    const rule = compileStyleObject(raw, { id: id, lenient: true, inDynamicRule: true, ...(debugName === undefined ? {} : { debugName: debugName, dev: true }) })
     const key = rule.slots.join(',')
     let slots = shapes.get(key)
     if (slots === undefined) {

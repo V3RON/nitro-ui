@@ -18,9 +18,10 @@ function number(value: number): string {
 /**
  * JavaScript source of a compiled value: numbers (`NaN`, `Infinity`), strings, arrays and plain
  * objects, with `Computed` written as its code and objects `refOf` names written as that name.
- * `undefined` properties are left out. The result is an expression.
+ * `undefined` properties are left out. The result is an expression. With `root`, the value itself
+ * is written out even if `refOf` names it (the definition of the name).
  */
-export function serialize(value: unknown, options?: SerializeOptions): string {
+export function serialize(value: unknown, options?: SerializeOptions, root = false): string {
   if (typeof value === 'number') return number(value)
   if (typeof value === 'string') return JSON.stringify(value)
   if (typeof value === 'boolean') return String(value)
@@ -29,7 +30,7 @@ export function serialize(value: unknown, options?: SerializeOptions): string {
   if (value instanceof Computed) return `(${value.code})`
   if (Array.isArray(value)) return `[${value.map((item: unknown) => serialize(item, options)).join(',')}]`
   if (typeof value === 'object') {
-    const name = options?.refOf?.(value)
+    const name = root ? undefined : options?.refOf?.(value)
     if (name !== undefined) return name
     const parts: string[] = []
     for (const [key, item] of Object.entries(value)) {

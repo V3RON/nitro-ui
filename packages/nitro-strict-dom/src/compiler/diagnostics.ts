@@ -54,6 +54,8 @@ export class StyleDiagnostic extends Error {
   /** The property name, when the problem is a property's. */
   readonly property: string | undefined
   offset: number | undefined
+  /** The module `offset` is in, when it is not the module being compiled (a token file the evaluator read). */
+  source: { readonly file: string; readonly text: string } | undefined
 
   constructor(code: DiagnosticCodeValue, message: string, options?: { readonly property?: string; readonly offset?: number }) {
     super(message)

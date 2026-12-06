@@ -76,10 +76,10 @@ function supportedLengths(spec: LengthSpec): string {
   return `${units}${keywords}`
 }
 
-function normalizeLength(context: Context, spec: LengthSpec, value: unknown): EncodedValue {
+function normalizeLength(context: Context, spec: LengthSpec, value: unknown, lenient: boolean): EncodedValue {
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) return invalid(context, value, 'It must be a finite number.')
-    if (value < 0 && !allowsNegative(context.entry)) return invalid(context, value, 'It cannot be negative.')
+    if (value < 0 && !lenient && !allowsNegative(context.entry)) return invalid(context, value, 'It cannot be negative.')
     return enc(value, spec.unitless ? UnitTag.Unitless : UnitTag.Points)
   }
   if (typeof value !== 'string') return invalid(context, value, 'It must be a number or a string with a unit.')
@@ -100,7 +100,7 @@ function normalizeLength(context: Context, spec: LengthSpec, value: unknown): En
   if (!isLengthUnit(dimension.unit) || !(spec.units as readonly string[]).includes(dimension.unit)) {
     return unsupported(context, value, supportedLengths(spec))
   }
-  if (dimension.value < 0 && !allowsNegative(context.entry)) return invalid(context, value, 'It cannot be negative.')
+  if (dimension.value < 0 && !lenient && !allowsNegative(context.entry)) return invalid(context, value, 'It cannot be negative.')
   return enc(dimension.value, unitTagOf(dimension.unit))
 }
 
@@ -120,8 +120,9 @@ function normalizeEnum(context: Context, spec: EnumSpec, value: unknown): Encode
   return unsupported(context, value, `Supported values: ${supported.join(', ')}.${near === undefined ? '' : ` Did you mean '${near}'?`}`)
 }
 
-function normalizeNumber(context: Context, min: number | null, max: number | null, integer: boolean, value: unknown): EncodedValue {
+function normalizeNumber(context: Context, min: number | null, max: number | null, integer: boolean, value: unknown, lenient: boolean): EncodedValue {
   if (typeof value !== 'number' || !Number.isFinite(value)) return invalid(context, value, 'It must be a number.')
+  if (lenient) return enc(value)
   if (integer && !Number.isInteger(value)) return invalid(context, value, 'It must be an integer.')
   if ((min !== null && value < min) || (max !== null && value > max)) {
     const range = min !== null && max !== null ? `between ${min} and ${max}` : min !== null ? `at least ${min}` : `at most ${max}`
@@ -229,7 +230,7 @@ export function templateText(template: DynamicTemplate): string {
 const SHOW_HOLES = new RegExp(`${HOLE_START}\\d+${HOLE_END}`, 'g')
 
 /** The one place a dynamic value becomes a `Computed`, for one property. */
-function normalizeDynamic(context: Context, value: DynamicValue | DynamicTemplate): EncodedValue {
+function normalizeDynamic(context: Context, value: DynamicValue | DynamicTemplate, options: { readonly inDynamicRule?: boolean } | undefined): EncodedValue {
   const spec = context.entry.value
   if (value instanceof DynamicTemplate) {
     const text = templateText(value)
@@ -243,7 +244,7 @@ function normalizeDynamic(context: Context, value: DynamicValue | DynamicTemplat
         return enc(new Computed(dynamicNumber(context, quantity.hole)), unitTagOf(quantity.unit))
       }
       case 'transform': {
-        const result = parseTransform(context.property, text, value.holes)
+        const result = parseTransform(context.property, text, value.holes, options?.inDynamicRule === true ? { noMatrix: true } : undefined)
         if (result instanceof Computed) return enc(result)
         return enc(result)
       }
@@ -264,7 +265,7 @@ function normalizeDynamic(context: Context, value: DynamicValue | DynamicTemplat
       return enc(new Computed(dynamicNumber(context, value)))
     case 'color':
       if (value.type.kind !== 'color') return throwDynamic(context, 'A colour parameter must have the type `Color`.')
-      return enc(new Computed(`compileColorArgument(${value.code})`, ['compileColorArgument']))
+      return enc(new Computed(`__nsd_compileColorArgument(${value.code})`, ['compileColorArgument']))
     case 'string':
       if (value.type.kind !== 'string') return throwDynamic(context, 'A parameter for this property must be a string.')
       return enc(new Computed(value.code))
@@ -305,25 +306,25 @@ function throwDynamic(context: Context, reason: string): never {
  * messages, which is how the author wrote it, possibly a shorthand). `null` is not handled here.
  * `NaN` is a valid result: the keyword that means no value.
  */
-export function normalizeValue(slotId: number, property: string, value: unknown, options?: { readonly lenientColors?: boolean }): EncodedValue {
+export function normalizeValue(slotId: number, property: string, value: unknown, options?: { readonly lenient?: boolean; readonly inDynamicRule?: boolean }): EncodedValue {
   const entry = slotEntry(slotId)
   if (entry === undefined) throw new Error(`nitro-strict-dom: unknown slot ${slotId}`)
   const context: Context = { property: property, slotId: slotId, entry: entry }
-  if (value instanceof DynamicValue || value instanceof DynamicTemplate) return normalizeDynamic(context, value)
+  if (value instanceof DynamicValue || value instanceof DynamicTemplate) return normalizeDynamic(context, value, options)
   const spec = entry.value
   switch (spec.enc) {
     case 'length':
-      return normalizeLength(context, spec, value)
+      return normalizeLength(context, spec, value, options?.lenient === true)
     case 'number':
-      return normalizeNumber(context, spec.min, spec.max, spec.integer, value)
+      return normalizeNumber(context, spec.min, spec.max, spec.integer, value, options?.lenient === true)
     case 'iteration-count':
       if (value === 'infinite') return enc(Infinity)
-      return normalizeNumber(context, 0, null, false, value)
+      return normalizeNumber(context, 0, null, false, value, options?.lenient === true)
     case 'z-index':
       if (value === 'auto') return enc(Number.NaN)
-      return normalizeNumber(context, null, null, true, value)
+      return normalizeNumber(context, null, null, true, value, options?.lenient === true)
     case 'color':
-      return normalizeColor(context, value, options?.lenientColors === true)
+      return normalizeColor(context, value, options?.lenient === true)
     case 'enum':
       return normalizeEnum(context, spec, value)
     case 'flags':
@@ -351,7 +352,7 @@ export function normalizeValue(slotId: number, property: string, value: unknown,
       return enc(parseShadowList(property, value, { box: context.entry.name === 'boxShadow', max: spec.max }))
     case 'transform':
       if (typeof value !== 'string') return invalid(context, value, 'It must be a transform string.')
-      return enc(parseTransform(property, value))
+      return enc(parseTransform(property, value, [], options?.inDynamicRule === true ? { noMatrix: true } : undefined))
     case 'transform-origin':
       if (typeof value !== 'string') return invalid(context, value, 'It must be a string.')
       return enc(parseTransformOrigin(property, value))
