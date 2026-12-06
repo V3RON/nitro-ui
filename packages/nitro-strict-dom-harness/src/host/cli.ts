@@ -95,6 +95,11 @@ function report(platforms: Platform[], extraHeader: string[] = []): boolean {
   })
   mkdirSync(outDir, { recursive: true })
   writeFileSync(resolve(outDir, 'report.md'), result.text)
+  // One record per fixture and platform, for tools that want numbers and not the table.
+  const records = Object.entries(rows).flatMap(([platform, platformRows]) =>
+    (platformRows ?? []).map((row) => ({ name: row.fixture.name, group: row.fixture.group, platform: platform, verdict: row.verdict, maxDelta: Number.isNaN(row.result.maxDelta) ? null : row.result.maxDelta, boundary: row.result.boundary })),
+  )
+  writeFileSync(resolve(outDir, 'results.json'), `${JSON.stringify(records)}\n`)
   console.log(result.text)
   mkdirSync(resolve(packageRoot, 'generated'), { recursive: true })
   writeFileSync(generatedSupport, `${JSON.stringify(result.support, null, 2)}\n`)

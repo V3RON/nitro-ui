@@ -27,7 +27,7 @@ describe('device log and report', () => {
   test('a device that returns the browser frames has no regressions; known differences show up as fixed', () => {
     const rows = judgeLog(parseDeviceLog('ios', 'x.log', logOf(perfect)), expectations)
     expect(rows.filter((row) => row.verdict === 'regression')).toEqual([])
-    expect(rows.filter((row) => row.verdict === 'fixed').length).toBe(Object.keys(expectations.known).length)
+    expect(rows.filter((row) => row.verdict === 'fixed').length).toBe(Object.values(expectations.known).filter((known) => known.platforms === undefined || known.platforms.includes('ios')).length)
     const report = buildReport({ rows: { ios: rows }, logs: {}, expectations: expectations, header: [] })
     expect(report.failed).toBe(false)
     expect(report.text).toContain('FIXED on ios')

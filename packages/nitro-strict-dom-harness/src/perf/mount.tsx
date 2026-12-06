@@ -36,7 +36,7 @@ async function nextFrame(): Promise<void> {
 }
 
 /**
- * A workload that mounts `count` leaves with `renderer`. The timed window is the `render()` call and one frame; `verify` checks,
+ * A workload that mounts `count` leaves with `renderer`. The timed window is the `rerender()` call (commit, native views, layout); `verify` checks,
  * outside the window, that every leaf has its size. `reset` unmounts.
  */
 export function mountWorkload(renderer: DeviceRenderer, count: number): Workload {
@@ -50,8 +50,12 @@ export function mountWorkload(renderer: DeviceRenderer, count: number): Workload
       await nextFrame()
       return {
         async run() {
+          // `render()` resolves once the commit is on screen and the frames are readable (spike 01: the first read after it is
+          // final in 962 of 962 fixtures), so the window needs no frame wait. A `requestAnimationFrame` wait here would quantise
+          // every sample to whole 60 Hz frames (about 50 ms for 1,000 leaves, IQR under 1 ms) and hide a 10% difference.
           await tree!.rerender(mountTree(renderer, count, sources))
-          await nextFrame()
+          // Read one frame inside the window: if the layout solve were lazy this would force it, and the cost would be counted.
+          sources.get(count - 1)?.getFrameInWindow()
         },
         verify() {
           if (sources.size !== count) throw new Error(`Mounted ${sources.size} of ${count} leaves with ${renderer.name}`)
