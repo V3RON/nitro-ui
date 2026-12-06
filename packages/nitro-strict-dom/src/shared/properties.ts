@@ -217,9 +217,10 @@ export type SlotKind = 'layout' | 'paint' | 'text' | 'other'
 
 /**
  * A logical slot resolves to a physical edge or corner according to the element's direction.
- * The runtime writes the slot to `ltr` when direction is `ltr` and to `rtl` otherwise. If the
- * physical slot is also set, it wins (StyleX gives physical longhands the highest priority, so the
- * web does the same).
+ * The runtime writes the slot to `ltr` when direction is `ltr` and to `rtl` otherwise. When both
+ * the logical slot and the physical slot of that edge have an entry, the one with the higher
+ * `slotPriority` (rules.ts) wins, as in StyleX: a physical longhand (4000) beats a logical longhand
+ * (3000), which beats `marginInline` (2000), which beats `margin` (1000).
  */
 export interface LogicalInfo {
   readonly ltr: string
@@ -462,7 +463,8 @@ export function slotEntry(id: number): SlotEntry | undefined {
  *   `none` is `0 0 auto`, `initial` is `0 1 auto`, one number is grow with `1 0%`, one length is a
  *   basis with `1 1`, two numbers are grow and shrink with basis `0%`.
  *
- * Entries produced by a shorthand carry `SHORTHAND_FLAG` in their slot word.
+ * Entries produced by a shorthand carry `SHORTHAND_FLAG` and the shorthand's `priorityClass` in
+ * their slot word.
  */
 export type ShorthandForm = 'box4' | 'corners4' | 'pair' | 'flex'
 
@@ -470,20 +472,32 @@ export interface ShorthandDef<N extends string = string, S extends readonly Slot
   readonly name: N
   readonly form: ShorthandForm
   readonly slots: S
+  /**
+   * The class in bits 13..14 of the slot words this shorthand produces: its base priority in
+   * StyleX 0.19.2 (`property-priorities.js`) is 0: 1000 (`shorthandsOfShorthands`), 1: 2000
+   * (`shorthandsOfLonghands`), 2: 3000 (`longHandLogical`, which StyleX files `borderBlockWidth`
+   * and `borderBlockColor` under; `borderBlockStyle` is not listed and falls back to 3000).
+   */
+  readonly priorityClass: 0 | 1 | 2
 }
 
-function shorthand<const N extends string, const S extends readonly SlotName[]>(name: N, form: ShorthandForm, slots: S): ShorthandDef<N, S> {
-  return { name: name, form: form, slots: slots }
+function shorthand<const N extends string, const S extends readonly SlotName[]>(
+  name: N,
+  form: ShorthandForm,
+  slots: S,
+  priorityClass: 0 | 1 | 2 = 1,
+): ShorthandDef<N, S> {
+  return { name: name, form: form, slots: slots, priorityClass: priorityClass }
 }
 
 export const SHORTHAND_TABLE = [
-  shorthand('margin', 'box4', ['marginTop', 'marginRight', 'marginBottom', 'marginLeft']),
+  shorthand('margin', 'box4', ['marginTop', 'marginRight', 'marginBottom', 'marginLeft'], 0),
   shorthand('marginInline', 'pair', ['marginInlineStart', 'marginInlineEnd']),
   shorthand('marginBlock', 'pair', ['marginTop', 'marginBottom']),
-  shorthand('padding', 'box4', ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft']),
+  shorthand('padding', 'box4', ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'], 0),
   shorthand('paddingInline', 'pair', ['paddingInlineStart', 'paddingInlineEnd']),
   shorthand('paddingBlock', 'pair', ['paddingTop', 'paddingBottom']),
-  shorthand('inset', 'box4', ['top', 'right', 'bottom', 'left']),
+  shorthand('inset', 'box4', ['top', 'right', 'bottom', 'left'], 0),
   shorthand('insetInline', 'pair', ['insetInlineStart', 'insetInlineEnd']),
   shorthand('insetBlock', 'pair', ['top', 'bottom']),
   shorthand('gap', 'pair', ['rowGap', 'columnGap']),
@@ -493,13 +507,13 @@ export const SHORTHAND_TABLE = [
   shorthand('borderRadius', 'corners4', [EDGE_TL, EDGE_TR, EDGE_BR, EDGE_BL]),
   shorthand('borderWidth', 'box4', ['borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth']),
   shorthand('borderInlineWidth', 'pair', ['borderInlineStartWidth', 'borderInlineEndWidth']),
-  shorthand('borderBlockWidth', 'pair', ['borderTopWidth', 'borderBottomWidth']),
+  shorthand('borderBlockWidth', 'pair', ['borderTopWidth', 'borderBottomWidth'], 2),
   shorthand('borderColor', 'box4', ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor']),
   shorthand('borderInlineColor', 'pair', ['borderInlineStartColor', 'borderInlineEndColor']),
-  shorthand('borderBlockColor', 'pair', ['borderTopColor', 'borderBottomColor']),
+  shorthand('borderBlockColor', 'pair', ['borderTopColor', 'borderBottomColor'], 2),
   shorthand('borderStyle', 'box4', ['borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle']),
   shorthand('borderInlineStyle', 'pair', ['borderInlineStartStyle', 'borderInlineEndStyle']),
-  shorthand('borderBlockStyle', 'pair', ['borderTopStyle', 'borderBottomStyle']),
+  shorthand('borderBlockStyle', 'pair', ['borderTopStyle', 'borderBottomStyle'], 2),
 ] as const
 
 export type ShorthandName = (typeof SHORTHAND_TABLE)[number]['name']

@@ -40,8 +40,16 @@ import {
   slotWord,
   unitOf,
   type MediaQuery,
+  VarKind,
+  type VarDefinition,
   type VarRef,
 } from '../src/shared'
+
+/** A variable definition and a reference to it, as the compiler emits them. */
+function variable(id: number, defaultValue = 0xff0000ff): VarRef {
+  const def: VarDefinition = { k: ValueKind.VarDefinition, id: id, kind: VarKind.Color, default: { value: defaultValue, unit: UnitTag.Points } }
+  return { k: ValueKind.Var, id: id, def: def }
+}
 
 const FLAGS = {
   FLAG_HAS_LAYOUT,
@@ -115,9 +123,8 @@ describe('createRule and deriveFlags', () => {
   })
 
   test('a variable reference sets hasVars, a logical slot sets hasLogical, a transition sets hasTransition', () => {
-    const variable: VarRef = { k: ValueKind.Var, id: 7 }
     const rule = createRule(3, [
-      { slot: 'backgroundColor', value: variable },
+      { slot: 'backgroundColor', value: variable(7) },
       { slot: 'marginInlineStart', value: 4 },
       { slot: 'transitionDuration', value: [150] },
     ])
@@ -197,17 +204,18 @@ describe('dynamic rules (decided 2026-12-06)', () => {
     expect(sameDynamicRule(width(1, 2), reloaded(1, 2))).toBe(false)
   })
 
-  test('object arguments compare by reference', () => {
-    const object = createDynamicRule(22, [{ slot: 'width' }], (_value: object) => [1])
-    const shared = {}
-    expect(sameDynamicRule(object(shared), object(shared))).toBe(true)
-    expect(sameDynamicRule(object({}), object({}))).toBe(false)
+  test('string arguments compare by value, and a number is not its string', () => {
+    const colour = createDynamicRule(22, [{ slot: 'backgroundColor' }], (value: string) => [value.length])
+    expect(sameDynamicRule(colour('#fff'), colour('#fff'))).toBe(true)
+    expect(sameDynamicRule(colour('#fff'), colour('#ffffff'))).toBe(false)
+    const mixed = createDynamicRule(24, [{ slot: 'opacity' }], (value: number | string) => [Number(value)])
+    expect(sameDynamicRule(mixed(1), mixed('1'))).toBe(false)
   })
 
-  test('a variable in a dynamic value sets hasVars', () => {
-    const variable: VarRef = { k: ValueKind.Var, id: 1 }
-    const colored = createDynamicRule(23, [{ slot: 'backgroundColor' }], (use: boolean) => [use ? variable : 0])
-    expect(colored(true).flags & FLAG_HAS_VARS).toBe(FLAG_HAS_VARS)
-    expect(colored(false).flags & FLAG_HAS_VARS).toBe(0)
+  test('a variable that is a static value sets hasVars on every call', () => {
+    const fixed = variable(1)
+    const themed = createDynamicRule(23, [{ slot: 'width' }, { slot: 'backgroundColor' }], (value: number) => [value, fixed])
+    expect(themed(1).flags & FLAG_HAS_VARS).toBe(FLAG_HAS_VARS)
+    expect(themed(1).flags).toBe(themed(2).flags)
   })
 })

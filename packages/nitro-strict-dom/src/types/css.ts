@@ -2,8 +2,25 @@ import type { Conditional, Keyframes, MediaKey, PseudoKey, StyleObject, StyleRul
 
 //#region create
 
-/** A dynamic rule: an arrow function with identifier parameters and an object literal body. */
+/**
+ * A dynamic rule: an arrow function with identifier parameters and an object literal body. Its
+ * parameters are numbers or strings (a union of string literals for a keyword, `Color` or `string`
+ * for a colour): `ValidParams` below rejects anything else, because an argument is compared by
+ * value to decide whether the style changed (format.ts, "Dynamic rules"). What the body may do with
+ * them is checked by the compiler.
+ */
 type DynamicRuleFunction = (...args: never[]) => StyleObject
+
+/** A parameter of a dynamic rule: a number, or a string type. A union of both is rejected: it would change the unit per call. */
+type ValidParam<P> = [P] extends [number] ? true : [P] extends [string] ? true : false
+
+type ValidParams<A extends readonly unknown[]> = A extends readonly []
+  ? true
+  : A extends readonly [infer Head, ...infer Tail]
+    ? ValidParam<Head> extends true
+      ? ValidParams<Tail>
+      : false
+    : false
 
 export type RuleInput = StyleObject | DynamicRuleFunction
 
@@ -26,7 +43,11 @@ type NoExtra<R> = { readonly [K in Exclude<keyof R, keyof StyleObject>]: never }
  * type and the checks written against it, and report nothing for a dynamic rule.
  */
 type CheckedRules<S> = {
-  readonly [K in keyof S]: S[K] extends (...args: infer A) => infer R ? (...args: A) => StyleObject & NoExtra<R> : StyleObject & NoExtra<S[K]>
+  readonly [K in keyof S]: S[K] extends (...args: infer A) => infer R
+    ? ValidParams<A> extends true
+      ? (...args: A) => StyleObject & NoExtra<R>
+      : never // a dynamic rule parameter that is not a number or a string type
+    : StyleObject & NoExtra<S[K]>
 }
 
 /** What `css.create` returns: a rule per key, and a function returning a rule per dynamic key. */
@@ -131,7 +152,7 @@ export interface Css {
    * Compiled at build time. A rule is an object of style properties, or a function of identifier
    * parameters that returns one (a dynamic rule).
    */
-  create<const S extends Readonly<Record<string, object>>>(rules: S & CheckedRules<NoInfer<S>>): CreatedStyles<S>
+  create<const S extends Readonly<Record<string, object | DynamicRuleFunction>>>(rules: S & CheckedRules<NoInfer<S>>): CreatedStyles<S>
   /** Named export of a `*.css.ts` file. */
   defineVars<const V extends VarsDefinition>(vars: V): StyleVars<V>
   /** Named export of a `*.css.ts` file. Constants work as values and as condition keys. */

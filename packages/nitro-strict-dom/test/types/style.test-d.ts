@@ -152,6 +152,26 @@ const conditional = css.create({
 const styles: Styles = [conditional.button, [conditional.placeholder, null, false, undefined], brand, conditional.dynamic(10, 'red')]
 void styles
 
+// Dynamic rules (format.ts, "Dynamic rules"): the unit and the parse are fixed by the code, the arguments are numbers and strings
+css.create({
+  length: (w: number) => ({ width: w, height: w * 2 }),
+  percent: (w: number) => ({ width: `${w}%` }),
+  rem: (w: number) => ({ width: `${w}rem` }),
+  keyword: (direction: 'row' | 'column') => ({ flexDirection: direction }),
+  colour: (c: Color) => ({ backgroundColor: c }),
+  literals: (w: number) => ({ width: w, position: 'absolute', display: 'flex' }),
+  shorthand: (x: number) => ({ padding: `${x}px ${x * 2}px` }),
+  transform: (x: number) => ({ transform: `translateX(${x}px)` }),
+  mixed: (w: number, direction: 'row' | 'column', c: Color) => ({ width: w, flexDirection: direction, color: c }),
+  none: () => ({ width: 1 }),
+})
+
+// A variable that holds a keyword goes wherever the keyword goes; the compiler encodes it per property
+const keywords = css.defineVars({ direction: 'row', align: 'center', lines: 3 })
+css.create({
+  keyword: { flexDirection: keywords.direction, justifyContent: keywords.align, alignItems: keywords.align, lineClamp: keywords.lines },
+})
+
 // `null` removes the property
 css.create({ reset: { marginTop: null, color: null } })
 
@@ -198,6 +218,36 @@ css.create({
 css.create({
   // @ts-expect-error the property name is wrong inside a dynamic rule
   a: (w: number) => ({ widht: w }),
+})
+
+// Dynamic rule parameters: the unit must not change per call
+css.create({
+  // @ts-expect-error a number or a percent string would change the unit per call: use `${w}%` in the body
+  a: (w: number | `${number}%`) => ({ width: w }),
+})
+css.create({
+  // @ts-expect-error a plain string is not a colour: type the parameter as `Color`
+  a: (c: string) => ({ backgroundColor: c }),
+})
+css.create({
+  // @ts-expect-error arithmetic on a string is not a length
+  a: (w: number) => ({ width: w + 'px' }),
+})
+css.create({
+  // @ts-expect-error a boolean is not a number or a string
+  a: (on: boolean) => ({ opacity: on ? 1 : 0 }),
+})
+css.create({
+  // @ts-expect-error an object argument cannot be compared cheaply
+  a: (size: { w: number }) => ({ width: size.w }),
+})
+css.create({
+  // @ts-expect-error an optional parameter is `number | undefined`
+  a: (w?: number) => ({ width: w ?? 0 }),
+})
+css.create({
+  // @ts-expect-error a keyword that the property does not have, inside a dynamic rule
+  a: (direction: 'row' | 'diagonal') => ({ flexDirection: direction }),
 })
 
 // Unsupported values
@@ -316,6 +366,14 @@ css.create({
 css.create({
   // @ts-expect-error a keyword variable is not a length
   a: { width: colors.bg },
+})
+css.create({
+  // @ts-expect-error a keyword variable is accepted where the keyword is, and not by a number property
+  a: { opacity: keywords.direction },
+})
+css.create({
+  // @ts-expect-error a keyword that flexDirection does not have
+  a: { flexDirection: keywords.align },
 })
 // @ts-expect-error a theme override has the variable's primitive type
 css.createTheme(colors, { scale: 'big' })
