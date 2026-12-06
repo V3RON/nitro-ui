@@ -1,5 +1,5 @@
 import type { Fixture, WebStyle } from '../../../fixture'
-import { box, fixture, n } from '../helpers'
+import { box, fixture, n, txt } from '../helpers'
 import text from './text'
 
 // Milestone 07a (spec 07 findings 4, 17, 18, 19): the cases the spike's fixtures did not cover, written before the engine
@@ -30,6 +30,14 @@ const minmax: Fixture[] = [
   fixture('v3-minmax', 'row-item-min-over-max-grow', n('root', { flexDirection: 'row', width: 300, height: 100 }, [
     n('c', { minWidth: 120, maxWidth: 80, flexDirection: 'row', height: 50 }, [n('g', { flexGrow: 1, height: 20 })]),
   ]), { note: 'Browsers: c is 120 wide and g fills it.' }),
+  // The gap `ApplyMinMaxToConstraints` had: with an indefinite constraint it passed at-most `max`, so content that depends on the
+  // width (wrapping lines, text) could be laid out at `max` although the box ends up `min` wide.
+  fixture('v3-minmax', 'row-item-min-over-max-wrap', n('root', { flexDirection: 'row', width: 300, height: 100, alignItems: 'flex-start' }, [
+    n('c', { minWidth: 120, maxWidth: 80, flexDirection: 'row', flexWrap: 'wrap' }, [box('a', 50, 20), box('b', 50, 20), box('d', 50, 20)]),
+  ]), { note: 'Browsers: c is 120 wide, two boxes on the first line, one on the second (40 high).' }),
+  fixture('v3-minmax', 'row-item-min-over-max-text', n('root', { flexDirection: 'row', width: 300, height: 100, alignItems: 'flex-start' }, [
+    n('c', { minWidth: 120, maxWidth: 80 }, [txt('t', 'word word word word word')]),
+  ]), { note: 'Browsers: c is 120 wide and the text wraps at 120: three lines (36).' }),
   fixture('v3-minmax', 'column-item-min-over-max-grow', n('root', { width: 200, height: 300 }, [
     n('c', { minHeight: 120, maxHeight: 80, width: 100 }, [n('g', { flexGrow: 1, width: 50 })]),
   ]), { note: 'Browsers: c is 120 high and g fills it.' }),
