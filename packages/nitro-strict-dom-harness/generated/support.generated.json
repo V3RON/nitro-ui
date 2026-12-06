@@ -4,191 +4,188 @@
     "property:alignItems": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (24)"
+      "android": "supported",
+      "spec": "07"
     },
     "property:alignSelf": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (4)"
+      "android": "supported",
+      "spec": "07"
     },
     "property:aspectRatio": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 14 (6); android: unexpected difference (6)"
+      "notes": "Parity harness, ios: finding 14 in 6 fixtures; android: finding 14 in 6 fixtures."
     },
     "property:borderWidth": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 19 fixtures, left out of parity counts; android: unexpected difference (8)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 19 fixtures, which are left out of the counts; android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 2 fixtures."
     },
     "property:bottom": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (6)"
+      "notes": "Parity harness, android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 1 fixture."
     },
     "property:columnGap": {
       "web": "supported",
       "ios": "supported",
       "android": "supported",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 5 fixtures, left out of parity counts"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 5 fixtures, which are left out of the counts."
     },
     "property:flexDirection": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 4 of 338 fixtures, left out of parity counts; android: unexpected difference (59)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 4 of 338 fixtures, which are left out of the counts; android: asks for 0.001 px; Android snaps to the pixel grid (a multiple of 1/2.625 dp) in 1 fixture."
     },
     "property:flexGrow": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
+      "android": "supported",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 66 fixtures, left out of parity counts; android: unexpected difference (6)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 66 fixtures, which are left out of the counts."
     },
     "property:flexShrink": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 4 (7); android: unexpected difference (11)"
+      "notes": "Parity harness, ios: finding 4 in 7 fixtures; android: finding 4 in 7 fixtures."
     },
     "property:flexWrap": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
+      "android": "supported",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 67 fixtures, left out of parity counts; android: unexpected difference (8)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 67 fixtures, which are left out of the counts."
     },
     "property:gap": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
+      "android": "supported",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 48 fixtures, left out of parity counts; android: unexpected difference (7)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 48 fixtures, which are left out of the counts."
     },
     "property:height": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 4 of 473 fixtures, left out of parity counts; android: unexpected difference (104)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 4 of 473 fixtures, which are left out of the counts; ios: finding 20 in 42 fixtures; android: finding 20 in 42 fixtures, WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 2 fixtures, asks for 0.001 px; Android snaps to the pixel grid (a multiple of 1/2.625 dp) in 1 fixture."
     },
     "property:justifyContent": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 2 of 107 fixtures, left out of parity counts; android: unexpected difference (24)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 2 of 107 fixtures, which are left out of the counts; ios: finding 3 in 20 fixtures; android: finding 3 in 20 fixtures."
     },
     "property:left": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (9)"
+      "notes": "Parity harness, android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 1 fixture."
     },
     "property:margin": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (2)"
+      "notes": "Parity harness, ios: finding 18 in 2 fixtures; android: finding 18 in 2 fixtures."
     },
     "property:marginBlock": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (1)"
+      "notes": "Parity harness, ios: finding 18 in 1 fixture; android: finding 18 in 1 fixture."
     },
     "property:marginBottom": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (2)"
+      "notes": "Parity harness, ios: finding 18 in 1 fixture; android: finding 18 in 1 fixture."
     },
     "property:marginInline": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (1)"
+      "notes": "Parity harness, ios: finding 18 in 1 fixture; android: finding 18 in 1 fixture."
     },
     "property:marginLeft": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (3)"
+      "notes": "Parity harness, ios: finding 18 in 2 fixtures; android: finding 18 in 2 fixtures."
     },
     "property:marginRight": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (2)"
+      "notes": "Parity harness, ios: finding 18 in 1 fixture; android: finding 18 in 1 fixture."
     },
     "property:marginTop": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (3)"
+      "notes": "Parity harness, ios: finding 18 in 2 fixtures; android: finding 18 in 2 fixtures."
     },
     "property:maxHeight": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 17 (2); android: unexpected difference (3)"
+      "notes": "Parity harness, ios: finding 17 in 2 fixtures; android: finding 17 in 2 fixtures."
     },
     "property:maxWidth": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 17 (4); android: unexpected difference (9)"
+      "notes": "Parity harness, ios: finding 11 in 2 fixtures, finding 17 in 4 fixtures; android: finding 11 in 2 fixtures, finding 17 in 4 fixtures."
     },
     "property:minHeight": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 17 (2); android: unexpected difference (3)"
+      "notes": "Parity harness, ios: finding 17 in 2 fixtures; android: finding 17 in 2 fixtures."
     },
     "property:minWidth": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 17 (4); android: unexpected difference (5)"
+      "notes": "Parity harness, ios: finding 17 in 4 fixtures; android: finding 17 in 4 fixtures."
     },
     "property:overflow": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (4)"
+      "android": "supported",
+      "spec": "07"
     },
     "property:padding": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 31 fixtures, left out of parity counts; android: unexpected difference (14)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 31 fixtures, which are left out of the counts; android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 2 fixtures."
     },
     "property:paddingBottom": {
       "web": "supported",
@@ -199,9 +196,8 @@
     "property:paddingInline": {
       "web": "supported",
       "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
+      "android": "supported",
+      "spec": "07"
     },
     "property:paddingLeft": {
       "web": "supported",
@@ -223,356 +219,59 @@
     },
     "property:position": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (12)"
+      "notes": "Parity harness, ios: finding 18 in 7 fixtures, finding 19 in 3 fixtures; android: finding 18 in 7 fixtures, WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 1 fixture, finding 19 in 3 fixtures."
     },
     "property:right": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (6)"
+      "notes": "Parity harness, android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 1 fixture."
     },
     "property:rowGap": {
       "web": "supported",
       "ios": "supported",
       "android": "supported",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 5 fixtures, left out of parity counts"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 1 of 5 fixtures, which are left out of the counts."
     },
     "property:top": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (9)"
+      "notes": "Parity harness, android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 1 fixture."
     },
     "property:width": {
       "web": "supported",
-      "ios": "supported",
+      "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 4 of 473 fixtures, left out of parity counts; android: unexpected difference (104)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 4 of 473 fixtures, which are left out of the counts; ios: finding 11 in 9 fixtures, finding 20 in 42 fixtures; android: finding 11 in 9 fixtures, finding 20 in 42 fixtures, WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 2 fixtures, asks for 0.001 px; Android snaps to the pixel grid (a multiple of 1/2.625 dp) in 1 fixture."
     },
-    "value:alignItems:center": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (3)"
-    },
-    "value:alignItems:flex-end": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (3)"
-    },
-    "value:alignItems:flex-start": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (14)"
-    },
-    "value:alignItems:stretch": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (5)"
-    },
-    "value:alignSelf:auto": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:alignSelf:center": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (2)"
-    },
-    "value:alignSelf:flex-end": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:alignSelf:flex-start": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:alignSelf:stretch": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:bottom:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:columnGap:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:flexDirection:column": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (5)"
-    },
-    "value:flexDirection:column-reverse": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:flexDirection:row": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 2 of 266 fixtures, left out of parity counts; android: unexpected difference (51)"
-    },
-    "value:flexDirection:row-reverse": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 2 of 28 fixtures, left out of parity counts; android: unexpected difference (2)"
-    },
-    "value:flexWrap:wrap": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 56 fixtures, left out of parity counts; android: unexpected difference (8)"
-    },
-    "value:flexWrap:wrap-reverse": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:gap:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:height:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 26 fixtures, left out of parity counts; android: unexpected difference (2)"
-    },
-    "value:justifyContent:center": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (2)"
-    },
-    "value:justifyContent:flex-end": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:justifyContent:flex-start": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:justifyContent:space-around": {
+    "value:keyword/auto": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 19 fixtures, left out of parity counts; ios: finding 3 (8); android: unexpected difference (8)"
+      "notes": "Parity harness, ios: finding 18 in 7 fixtures; android: finding 18 in 7 fixtures."
     },
-    "value:justifyContent:space-between": {
+    "value:unit/%": {
       "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
-      "notes": "ios: finding 3 (4); android: unexpected difference (4)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 2 of 96 fixtures, which are left out of the counts; ios: finding 11 in 11 fixtures; android: finding 11 in 11 fixtures, WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 2 fixtures."
     },
-    "value:justifyContent:space-evenly": {
-      "web": "supported",
-      "ios": "partial",
-      "android": "partial",
-      "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 21 fixtures, left out of parity counts; ios: finding 3 (8); android: unexpected difference (8)"
-    },
-    "value:left:percent": {
+    "value:unit/px": {
       "web": "supported",
       "ios": "supported",
       "android": "partial",
       "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:margin:auto": {
-      "web": "supported",
-      "ios": "partial",
-      "android": "partial",
-      "spec": "07",
-      "notes": "ios: finding 18 (7); android: unexpected difference (7)"
-    },
-    "value:margin:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:marginInline:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:marginLeft:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:marginRight:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:marginTop:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:maxHeight:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:maxWidth:percent": {
-      "web": "supported",
-      "ios": "partial",
-      "android": "partial",
-      "spec": "07",
-      "notes": "ios: finding 11 (2); android: unexpected difference (3)"
-    },
-    "value:minHeight:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:minWidth:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:overflow:hidden": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (3)"
-    },
-    "value:overflow:scroll": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:padding:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:paddingBottom:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:paddingLeft:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:paddingRight:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:paddingTop:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:position:absolute": {
-      "web": "supported",
-      "ios": "partial",
-      "android": "partial",
-      "spec": "07",
-      "notes": "ios: finding 18 (7), finding 19 (3); android: unexpected difference (12)"
-    },
-    "value:right:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07"
-    },
-    "value:rowGap:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "supported",
-      "spec": "07",
-      "notes": "web: Chromium and WebKit disagree in 1 of 2 fixtures, left out of parity counts"
-    },
-    "value:top:percent": {
-      "web": "supported",
-      "ios": "supported",
-      "android": "partial",
-      "spec": "07",
-      "notes": "android: unexpected difference (1)"
-    },
-    "value:width:percent": {
-      "web": "supported",
-      "ios": "partial",
-      "android": "partial",
-      "spec": "07",
-      "notes": "ios: finding 11 (9); android: unexpected difference (12)"
+      "notes": "Parity harness, web: Chromium and WebKit disagree in 4 of 474 fixtures, which are left out of the counts; android: WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them in 2 fixtures, asks for 0.001 px; Android snaps to the pixel grid (a multiple of 1/2.625 dp) in 1 fixture."
     }
   }
 }

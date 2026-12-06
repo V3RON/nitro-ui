@@ -1,24 +1,33 @@
 import { walk, type Fixture, type WebStyle } from './fixture'
 
 /**
- * Feature keys are the keys of `support.json`: `<kind>:<name>`. The layout fixtures use two kinds:
- * - `property:<cssProperty>`, for every style property a fixture sets.
- * - `value:<cssProperty>:<value>` for a keyword value (`value:justifyContent:space-between`), `value:<cssProperty>:percent`
- *   for a percent length and `value:margin:auto` for an auto margin on any side. The same name pattern milestone 01 should
- *   use for values (proposed in the report of milestone 02).
+ * Feature keys are the keys of `support.json`, in the naming milestone 01 settled on (`<kind>:<name>`):
+ * - `property:<cssProperty>` for every style property a fixture sets;
+ * - `value:unit/px` and `value:unit/%` for numeric and percent lengths, and `value:keyword/auto` for an auto margin.
+ * The other keyword values of a property (`justify-content: space-between`) have no key of their own: they are part of the
+ * property, and what a fixture shows about one of them goes into the notes of the property.
  */
 export type FeatureKey = `property:${string}` | `value:${string}`
 
-const keywordProperties = new Set(['position', 'flexDirection', 'flexWrap', 'justifyContent', 'alignItems', 'alignSelf', 'overflow'])
 const marginKeys = /^margin(Inline|Block|Top|Bottom|Left|Right)?$/
+const unitless = new Set(['flexGrow', 'flexShrink', 'aspectRatio', 'borderWidth'])
 
-function valueKey(property: string, value: unknown): FeatureKey | undefined {
+function valueKeys(property: string, value: unknown): FeatureKey[] {
+  if (typeof value === 'number') return unitless.has(property) ? [] : ['value:unit/px']
   if (typeof value === 'string') {
-    if (value === 'auto' && marginKeys.test(property)) return 'value:margin:auto'
-    if (value.endsWith('%')) return `value:${property}:percent`
-    if (keywordProperties.has(property)) return `value:${property}:${value}`
+    if (value === 'auto' && marginKeys.test(property)) return ['value:keyword/auto']
+    if (value.endsWith('%')) return ['value:unit/%']
   }
-  return undefined
+  return []
+}
+
+/** Style properties of a fixture that carry a percent length. */
+export function percentProperties(fixture: Fixture): string[] {
+  const found = new Set<string>()
+  walk(fixture.root, (node) => {
+    for (const [property, value] of Object.entries((node.style ?? {}) as WebStyle)) if (typeof value === 'string' && value.endsWith('%')) found.add(property)
+  })
+  return [...found]
 }
 
 /** Every `property:` and `value:` key the styles of a fixture use. The wrapper is not part of the fixture and contributes nothing. */
@@ -27,8 +36,7 @@ export function usedFeatures(fixture: Fixture): FeatureKey[] {
   walk(fixture.root, (node) => {
     for (const [property, value] of Object.entries((node.style ?? {}) as WebStyle)) {
       keys.add(`property:${property}`)
-      const key = valueKey(property, value)
-      if (key !== undefined) keys.add(key)
+      for (const key of valueKeys(property, value)) keys.add(key)
     }
   })
   return [...keys].sort()
@@ -43,36 +51,35 @@ export function featuresOf(fixture: Fixture): FeatureKey[] {
 
 /**
  * The features a known difference is blamed on, so that one differing fixture does not taint every property it happens to
- * set (a finding 20 fixture sets `height`, `flexDirection` and more, and none of those is the cause). For a finding with no
- * entry here, and for a difference nobody explained, every used feature is blamed: conservative, and visible in the table.
+ * set (a finding 20 fixture sets `flexDirection` and more, and none of those is the cause). The same findings are named by
+ * hand in milestone 01's `support.json`; the properties here are the ones its notes name. For a finding with no entry here,
+ * and for a difference nobody explained, every used feature is blamed: conservative, and visible in the table.
  */
 export function blamedFeatures(finding: number | null, fixture: Fixture): FeatureKey[] {
   if (fixture.webResetWithoutMinSize === true) return []
   const used = usedFeatures(fixture)
-  const pick = (test: (key: FeatureKey) => boolean) => {
+  const only = (test: (key: FeatureKey) => boolean) => {
     const picked = used.filter(test)
     return picked.length > 0 ? picked : used
   }
   switch (finding) {
     case 3:
-      return pick((key) => /^value:justifyContent:space-/.test(key))
+      return ['property:justifyContent']
     case 4:
       return ['property:flexShrink']
     case 11:
-      return pick((key) => /^value:[^:]+:percent$/.test(key))
+      return [...percentProperties(fixture).map((property) => `property:${property}` as const), 'value:unit/%']
     case 14:
       return ['property:aspectRatio']
     case 17:
-      return pick((key) => /^property:(min|max)(Width|Height)$/.test(key))
+      return only((key) => /^property:(min|max)(Width|Height)$/.test(key))
     case 18:
-      return ['value:margin:auto', 'value:position:absolute']
+      return [...used.filter((key) => marginKeys.test(key.slice('property:'.length)) && key.startsWith('property:')), 'property:position', 'value:keyword/auto']
     case 19:
-      return ['value:position:absolute']
+      return ['property:position']
     case 20:
-      return ['value:width:auto', 'value:height:auto']
+      return ['property:width', 'property:height']
     default:
       return used
   }
 }
-
-

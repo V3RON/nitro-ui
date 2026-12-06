@@ -65,10 +65,11 @@ function readSupport(path: string): SupportFile | undefined {
 
 /** Merges the generated entries into `packages/nitro-strict-dom/support.json` when milestone 01 has created it. */
 function mergeIntoSupportJson(generated: SupportFile): string {
+  // `--raise`: let measured `supported` replace a recorded `partial` (after a deliberate fix). Default: the worse status wins.
   const target = resolve(option('merge', resolve(repoRoot, 'packages/nitro-strict-dom/support.json'))!)
   const existing = readSupport(target)
   if (existing === undefined) return `support.json not found at ${target}: nothing merged. Generated file: ${generatedSupport}`
-  writeFileSync(target, `${JSON.stringify(mergeSupport(existing, generated), null, 2)}\n`)
+  writeFileSync(target, `${JSON.stringify(mergeSupport(existing, generated, { raise: flag('raise') }), null, 2)}\n`)
   return `Merged ${Object.keys(generated.entries).length} entries into ${target}`
 }
 
@@ -252,7 +253,7 @@ switch (command) {
   browser                      Render all fixtures in Chromium and WebKit at 3x and 2.625x and write expected/dpr-<dpr>.json
   device --platform ios|android [--ios-device UDID] [--android-device serial] [--sets core,followup,finding20] [--skip-build] [--out dir]
   report [--platforms ios,android] [--values] [--update-expectations] [--ios-log f] [--android-log f]
-  support [--merge path/to/support.json]
+  support [--merge path/to/support.json] [--raise]
   expectations [--platforms ios,android]   Seed expectations.json from the logs in --out (first-time or after a deliberate reset)
   all [--platforms web,ios,android] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--android-lock dir]
   perf [--platform ios|android] [--release [--release-lock dir] [--android-lock dir]]   Paired mount comparison (View against the chosen renderer), raw samples to perf-[release-]<platform>.jsonl. Debug by default; --release builds and runs a Release app

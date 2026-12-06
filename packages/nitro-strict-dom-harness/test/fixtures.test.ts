@@ -36,7 +36,7 @@ describe('fixtures', () => {
 
   test('features are the used keys, or the ones a fixture names', () => {
     const plain = fixture('g', 'p', n('root', { flexWrap: 'wrap', gap: 8, width: '50%', marginLeft: 'auto' }))
-    expect(featuresOf(plain)).toEqual(['property:flexWrap', 'property:gap', 'property:marginLeft', 'property:width', 'value:flexWrap:wrap', 'value:margin:auto', 'value:width:percent'])
+    expect(featuresOf(plain)).toEqual(['property:flexWrap', 'property:gap', 'property:marginLeft', 'property:width', 'value:keyword/auto', 'value:unit/%', 'value:unit/px'])
     expect(featuresOf(fixture('g', 'named', n('root', { gap: 8 }), { features: ['property:gap'] }))).toEqual(['property:gap'])
   })
 })

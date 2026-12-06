@@ -25,7 +25,7 @@ describe('buildSupport', () => {
 
   test('a known difference blames only the features its finding names', () => {
     expect(support.entries['property:flexShrink']!.ios).toBe('partial')
-    expect(support.entries['property:flexShrink']!.notes).toContain('finding 4 (1)')
+    expect(support.entries['property:flexShrink']!.notes).toContain('finding 4 in 1 fixture')
     expect(support.entries['property:padding']!.ios).toBe('planned')
     expect(support.entries['property:flexWrap']!.ios).toBe('supported')
   })
@@ -80,9 +80,36 @@ describe('mergeSupport', () => {
     expect(merged.entries['property:flexWrap']).toEqual(generated.entries['property:flexWrap']!)
   })
 
-  test('a measured status replaces the old one, planned never overwrites, notes accumulate', () => {
+  test('a measured status replaces planned, planned never overwrites, notes accumulate', () => {
     expect(merged.entries['property:gap']!.ios).toBe('supported')
     expect(merged.entries['property:gap']!.android).toBe('planned')
-    expect(merged.entries['property:gap']!.notes).toBe('from milestone 01; ios: none')
+    expect(merged.entries['property:gap']!.notes).toBe('from milestone 01 ios: none')
+  })
+
+  test('a caveat recorded by hand is not erased by fixtures that do not cover it, unless asked', () => {
+    const hand: SupportFile = { version: 1, entries: { 'property:alignItems': { web: 'supported', ios: 'partial', android: 'partial', spec: '07', notes: 'Finding 12.' } } }
+    const measured: SupportFile = { version: 1, entries: { 'property:alignItems': { web: 'supported', ios: 'supported', android: 'partial', spec: '07' } } }
+    expect(mergeSupport(hand, measured).entries['property:alignItems']!.ios).toBe('partial')
+    expect(mergeSupport(hand, measured, { raise: true }).entries['property:alignItems']!.ios).toBe('supported')
+    const worse: SupportFile = { version: 1, entries: { 'property:alignItems': { web: 'supported', ios: 'partial', android: 'partial', spec: '07' } } }
+    const was: SupportFile = { version: 1, entries: { 'property:alignItems': { web: 'supported', ios: 'supported', android: 'supported', spec: '07' } } }
+    expect(mergeSupport(was, worse).entries['property:alignItems']!.android).toBe('partial')
+  })
+})
+
+describe('differences without a finding', () => {
+  test('a recorded artifact of the measurement counts against no feature', () => {
+    const item = fixture('v2-tolerance', 'control-tolerance-0.001-exact-box', n('root', { width: 100 }))
+    const expectations: Expectations = { version: 1, known: { [item.name]: { finding: null, cause: 'pixel grid' } } }
+    const support = buildSupport({ rows: { android: [{ ...row(item, 'diff', expectations), platform: 'android' }] }, expectations: expectations, browserExcluded: new Set(), fixtures: [item] })
+    expect(support.entries['property:width']!.android).toBe('planned')
+  })
+
+  test('an unexplained difference is blamed on every feature the fixture uses', () => {
+    const item = fixture('wrap', 'new-one', n('root', { width: 100, gap: 4 }))
+    const expectations: Expectations = { version: 1, known: {} }
+    const support = buildSupport({ rows: { ios: [row(item, 'diff', expectations)] }, expectations: expectations, browserExcluded: new Set(), fixtures: [item] })
+    expect(support.entries['property:width']!.ios).toBe('partial')
+    expect(support.entries['property:gap']!.ios).toBe('partial')
   })
 })
