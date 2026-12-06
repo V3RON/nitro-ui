@@ -118,6 +118,11 @@ test('the runtime resolves any sequence of rules to what the reference does', ()
         // The default border colours the runtime adds for a border with no colour are not in the reference.
         for (const id of [...actual.keys()]) if (id >= 49 && id <= 52 && !expected.has(id)) actual.delete(id)
         expect(Object.fromEntries(actual), JSON.stringify({ round: round, state: state, rtl: rtl })).toEqual(Object.fromEntries(expected))
+        // The shared resolution (a style that depends only on state, with a fast path for one without variants) gives the same.
+        if (merged.shared && !rtl) {
+          const shared = merged.resolveShared(state & merged.stateMask)
+          expect({ slots: shared.slots, values: shared.values }, JSON.stringify({ shared: round, state: state })).toEqual({ slots: resolved.slots, values: resolved.values })
+        }
         compared++
       }
     }

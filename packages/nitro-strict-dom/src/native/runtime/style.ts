@@ -8,6 +8,7 @@ import {
   FLAG_IS_DYNAMIC,
   SLOT_ID_MASK,
   STATE_MASK,
+  UNIT_MASK,
   UNIT_SHIFT,
   UnitTag,
   ValueKind,
@@ -718,11 +719,25 @@ export function resolveEntries(merged: Merged, state: number, withContext: boole
   touched.length = 0
   const words = merged.words
   const rtl = withContext && context.rtl
+  const simple = !withContext && merged.variants === null
   for (let index = 0; index < words.length; index++) {
     const word = words[index] ?? 0
     const entrySlot = word & SLOT_ID_MASK
     const target = rtl ? (PHYSICAL_RTL[entrySlot] ?? entrySlot) : (PHYSICAL_LTR[entrySlot] ?? entrySlot)
     if (APPLIED[target] === 0) continue
+    if (simple) {
+      // A shared style with no variant: every value is a finished number (`rem`, `em`, viewport units, variables and
+      // `currentcolor` make a style dependent). Nothing to evaluate or finalize but the unit of a length.
+      const plain = merged.values[index]
+      if (typeof plain !== 'number' || plain !== plain) continue
+      if (resultStamp[target] !== stamp) {
+        resultStamp[target] = stamp
+        touched.push(target)
+      }
+      resultWord[target] = target | (ENC[target] === Encoding.Length ? word & UNIT_MASK : 0)
+      resultValue[target] = ENC[target] === Encoding.Length && ((word >> UNIT_SHIFT) & 0xf) >= UnitTag.Auto ? 0 : plain
+      continue
+    }
     const status = evalEntry(merged, index, state, withContext)
     if (status === 0) continue
     if (status === 2 || !finalize(target, entrySlot)) {
