@@ -1,0 +1,34 @@
+// App entry for the Release benchmark. `bun run parity perf --release` points `apps/example/src/index.tsx` at this file for the
+// duration of one build, then restores it (spike 02's approach: the Xcode and Gradle builds both load that entry). On launch it
+// waits for the first frame to settle, runs the paired mount suite once with the log tags the host collects, and stops.
+import 'nitro-ui-runtime'
+import { useEffect } from 'react'
+import { Application, renderRoot, ViewController, Window } from 'nitro-ui-renderer'
+import { HarnessRoot } from '../../../nitro-ui-harness/src/render'
+import { deviceRenderer } from '../device/current'
+import { viewRenderer } from '../device/renderers/view'
+import { perfTags } from '../timing/tags'
+import { runMountSuite } from './suite'
+
+async function run() {
+  // Let the first frame and launch work settle before timing anything.
+  await new Promise<void>((resolve) => setTimeout(resolve, 1500))
+  await runMountSuite({ baseline: viewRenderer, candidate: deviceRenderer, count: 1000, rounds: 30, warmup: 3 })
+}
+
+function BenchRoot() {
+  useEffect(() => {
+    run().catch((error: unknown) => {
+      const message = error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error)
+      console.log(`${perfTags.done} ${JSON.stringify({ error: message.slice(0, 600) })}`)
+    })
+  }, [])
+  return <HarnessRoot />
+}
+
+Application.registerRoot((scene) => {
+  const controller = new ViewController()
+  controller.view.setBackgroundColor(0xffffffff)
+  renderRoot(<BenchRoot />, controller)
+  return new Window(scene, controller)
+})

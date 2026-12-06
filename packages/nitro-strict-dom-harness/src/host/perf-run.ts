@@ -11,10 +11,16 @@ type Tagged = { tag: string; value: unknown }
 export function collectPerfLines(text: string): Tagged[] {
   const tags = Object.values(perfTags)
   const records: Tagged[] = []
+  const seen = new Set<string>()
   for (const line of text.split('\n')) {
     for (const tag of tags) {
       const at = line.indexOf(`${tag} {`)
-      if (at >= 0) records.push({ tag: tag, value: JSON.parse(line.slice(at + tag.length + 1)) })
+      if (at < 0) continue
+      const body = line.slice(at + tag.length + 1)
+      // The same line can arrive twice (a log stream and a log file). A repeated identical record is dropped.
+      if (seen.has(`${tag}${body}`)) continue
+      seen.add(`${tag}${body}`)
+      records.push({ tag: tag, value: JSON.parse(body) })
     }
   }
   return records

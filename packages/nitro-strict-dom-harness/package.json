@@ -23,7 +23,8 @@
     "./package.json": "./package.json",
     "./device/view": "./src/device/renderers/view.tsx",
     "./perf": "./src/perf/index.ts",
-    "./perf/suite": "./src/perf/suite.tsx"
+    "./perf/suite": "./src/perf/suite.tsx",
+    "./perf/bench-entry": "./src/perf/benchEntry.tsx"
   },
   "scripts": {
     "parity": "bun src/host/cli.ts",

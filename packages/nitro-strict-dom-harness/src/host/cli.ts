@@ -12,6 +12,7 @@ import { runBrowsers } from './browser-run'
 import { parseSets, runDevice } from './device-run'
 import { repoRoot, packageRoot } from './paths'
 import { runPerf } from './perf-run'
+import { runReleaseBench } from './release-bench'
 import { buildReport } from './report'
 import { expectationsPath, judgeLog, loadDeviceLog, loadExpectations, loadExpected, type DeviceLog } from './results'
 import { seedExpectations } from './seed'
@@ -216,6 +217,10 @@ switch (command) {
     const platform = option('platform', 'ios') as Platform
     const device = platform === 'ios' ? option('ios-device', process.env.NSD_IOS_DEVICE) : option('android-device', 'emulator-5554')
     if (device === undefined) throw new Error('Pass --ios-device or set NSD_IOS_DEVICE')
+    if (flag('release')) {
+      console.log(await runReleaseBench({ platform: platform, device: device, outDir: outDir, releaseLock: option('release-lock'), emulatorLock: option('android-lock'), owner: option('lock-owner', '02-harness')!, skipBuild: flag('skip-build'), timeoutSeconds: Number(option('timeout', '1200')) }))
+      break
+    }
     const run = () => runPerf({ platform: platform, device: device, outDir: outDir, skipBuild: flag('skip-build'), verbose: flag('verbose') })
     console.log(await (platform === 'android' ? withAndroidLock(run) : run()))
     break
@@ -245,7 +250,7 @@ switch (command) {
   support [--merge path/to/support.json]
   expectations [--platforms ios,android]   Seed expectations.json from the logs in --out (first-time or after a deliberate reset)
   all [--platforms web,ios,android] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--android-lock dir]
-  perf [--platform ios|android]            Paired mount comparison (View against the chosen renderer), raw samples to perf-<platform>.jsonl
+  perf [--platform ios|android] [--release [--release-lock dir] [--android-lock dir]]   Paired mount comparison (View against the chosen renderer), raw samples to perf-[release-]<platform>.jsonl. Debug by default; --release builds and runs a Release app
   acceptance [--platform ios|android]      Run a sabotaged renderer and require the report to fail
 Logs and report go to --out (default runs/latest).`)
 }

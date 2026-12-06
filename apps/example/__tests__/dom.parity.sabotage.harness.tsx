@@ -5,4 +5,4 @@ import core from 'nitro-strict-dom-harness/fixtures/core'
 
 // Acceptance 2 of spec 02. The same fixtures as `core` rendered with a deliberately wrong default (flexDirection flipped to row for
 // every node that does not set it). It is run only by `bun run parity acceptance`, which expects the report to fail. It is not part of `all`.
-registerParityTests('dom parity sabotage', withFlippedFlexDirection(deviceRenderer), core.filter((fixture) => ['defaults', 'direction', 'align'].includes(fixture.group)))
+registerParityTests('dom parity sabotage', withFlippedFlexDirection(deviceRenderer), core)

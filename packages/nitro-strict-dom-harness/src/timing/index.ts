@@ -150,7 +150,12 @@ export async function runPairedSuite(options: {
     results.push(comparison)
     const { aMs, bMs, ...summary } = comparison
     console.log(`${perfTags.result} ${JSON.stringify({ ...summary, aMedianMs: round3(summary.aMedianMs), bMedianMs: round3(summary.bMedianMs), medianDifferenceMs: round3(summary.medianDifferenceMs), differencePercent: Math.round(summary.differencePercent * 10) / 10, differenceIqrMs: round3(summary.differenceIqrMs) })}`)
-    console.log(`${perfTags.raw} ${JSON.stringify({ label: comparison.label, aMs: aMs.map((value) => round3(value)), bMs: bMs.map((value) => round3(value)) })}`)
+    // The system log truncates long lines (about 1 KB on iOS), so raw samples go out in chunks of 20 per line.
+    for (const [side, samples] of [['a', aMs], ['b', bMs]] as const) {
+      for (let offset = 0; offset < samples.length; offset += 20) {
+        console.log(`${perfTags.raw} ${JSON.stringify({ label: comparison.label, side: side, offset: offset, ms: samples.slice(offset, offset + 20).map((value) => round3(value)) })}`)
+      }
+    }
     await options.onResult?.(comparison)
   }
   const control = (label: string) => compare(options.controlWorkload, options.controlWorkload, { rounds: rounds, warmup: warmup, label: label, control: true })

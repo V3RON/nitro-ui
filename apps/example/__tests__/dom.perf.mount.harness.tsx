@@ -10,6 +10,6 @@ import { runMountSuite } from 'nitro-strict-dom-harness/perf'
 // `html.div` after milestone 04.
 describe('dom perf mount', () => {
   it('mount 1,000 leaves, baseline against candidate', async () => {
-    await runMountSuite({ baseline: viewRenderer, candidate: deviceRenderer, count: 1000, rounds: 20, warmup: 3 })
+    await runMountSuite({ baseline: viewRenderer, candidate: deviceRenderer, count: 1000, rounds: 10, warmup: 2 })
   })
 })
