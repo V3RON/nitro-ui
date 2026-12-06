@@ -1,4 +1,5 @@
 import type { JsPerformanceArea } from '../case'
+import dom from './dom'
 import list from './list'
 import styleDynamic from './styleDynamic'
 import styleFallback from './styleFallback'
@@ -11,4 +12,5 @@ export const areas: Record<string, JsPerformanceArea<never>> = {
   list: list,
   styleFallback: styleFallback,
   styleDynamic: styleDynamic,
+  dom: dom,
 }
