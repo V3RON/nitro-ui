@@ -39,6 +39,7 @@
     "./support.schema.json": "./support.schema.json",
     "./package.json": "./package.json",
     "./runtime": {
+      "types": "./src/native/runtime/index.ts",
       "nitro-ui": "./src/native/runtime/index.ts"
     }
   },

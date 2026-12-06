@@ -5,7 +5,9 @@ import { build, type OutputChunk, type Plugin } from 'rolldown'
 import { buildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'
 
-const frameworkPackages = /^(?:react|nitro-ui-(?:core|navigation|renderer|runtime))(?:\/|$)/
+// nitro-strict-dom is compiled ahead of time with the framework: its flush and apply paths are hot
+// (spec 04). An application that does not import it pays nothing, since roots are collected from imports.
+const frameworkPackages = /^(?:react|nitro-strict-dom|nitro-ui-(?:core|navigation|renderer|runtime))(?:\/|$)/
 
 /** Resolve package imports through the app's dependency graph, including symlinked workspaces. */
 function collectFrameworkRoots(roots: Set<string>): Plugin {
