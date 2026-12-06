@@ -22,6 +22,7 @@
         "nitro-networking": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
         "nitro-ui-runtime": "workspace:*",
+        "nitro-strict-dom": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
@@ -255,6 +256,21 @@
       },
       "devDependencies": {
         "nitrogen": "catalog:",
+      },
+    },
+    "packages/nitro-strict-dom": {
+      "name": "nitro-strict-dom",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "^1.4.2",
+        "@types/react": "19.3.0",
+        "nitro-ui-bundler": "workspace:*",
+        "react": "19.3.0",
+        "vite": "8.4.0",
+        "zod": "4.6.7",
+      },
+      "peerDependencies": {
+        "react": ">=19",
       },
     },
     "packages/nitro-ui-renderer": {
@@ -624,6 +640,8 @@
     "nitro-ui-navigation": ["nitro-ui-navigation@workspace:packages/nitro-ui-navigation"],
 
     "nitro-networking": ["nitro-networking@workspace:packages/nitro-networking"],
+
+    "nitro-strict-dom": ["nitro-strict-dom@workspace:packages/nitro-strict-dom"],
 
     "nitro-ui-renderer": ["nitro-ui-renderer@workspace:packages/nitro-ui-renderer"],
 
