@@ -49,6 +49,8 @@ export type ReleaseBenchOptions = {
   timeoutSeconds: number
   /** Leaf counts to run, one comparison each (default 1000). More than one is the scaling check: time should grow with the count. */
   counts?: number[]
+  /** `layout` runs the layout scenario (NLSetWebSizing off against on, spec 07 finding 20) instead of the mount comparison. */
+  scenario?: 'mount' | 'layout'
 }
 
 /** Builds the Release app with the benchmark entry staged, installs it on the device. The entry is restored afterwards, also on failure. */
@@ -60,7 +62,10 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   // The leaf counts are baked into the bundle: stage the config like the entry, and restore it afterwards.
   const configPath = resolve(repoRoot, 'packages/nitro-strict-dom-harness/src/perf/benchConfig.ts')
   const configBackup = readFileSync(configPath, 'utf8')
-  if (options.counts !== undefined) writeFileSync(configPath, `export const benchConfig = { counts: ${JSON.stringify(options.counts)}, rounds: 30, warmup: 3 }\n`)
+  if (options.counts !== undefined || options.scenario !== undefined) {
+    const config = { scenario: options.scenario ?? 'mount', counts: options.counts ?? [1000], rounds: 30, warmup: 3 }
+    writeFileSync(configPath, `export const benchConfig: { scenario: 'mount' | 'layout'; counts: number[]; rounds: number; warmup: number } = ${JSON.stringify(config)}\n`)
+  }
   try {
     if (options.platform === 'ios') {
       writeFileSync(resolve(repoRoot, '.build/simulator.xcconfig'), 'ARCHS = arm64\n')

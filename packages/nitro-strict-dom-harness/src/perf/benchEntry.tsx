@@ -6,15 +6,18 @@ import { useEffect } from 'react'
 import { Application, renderRoot, ViewController, Window } from 'nitro-ui-renderer'
 import { HarnessRoot } from '../../../nitro-ui-harness/src/render'
 import { candidateRenderer } from '../device/current'
+import { viewWebRenderer } from '../device/renderers'
 import { viewRenderer } from '../device/renderers/view'
 import { perfTags } from '../timing/tags'
 import { benchConfig } from './benchConfig'
+import { runLayoutSuite } from './layout'
 import { runMountSuite } from './suite'
 
 async function run() {
   // Let the first frame and launch work settle before timing anything.
   await new Promise<void>((resolve) => setTimeout(resolve, 1500))
-  for (const count of benchConfig.counts) await runMountSuite({ baseline: viewRenderer, candidate: candidateRenderer, count: count, rounds: benchConfig.rounds, warmup: benchConfig.warmup, emitDone: false })
+  if (benchConfig.scenario === 'layout') await runLayoutSuite({ baseline: viewRenderer, candidate: viewWebRenderer, rounds: benchConfig.rounds, warmup: benchConfig.warmup })
+  else for (const count of benchConfig.counts) await runMountSuite({ baseline: viewRenderer, candidate: candidateRenderer, count: count, rounds: benchConfig.rounds, warmup: benchConfig.warmup, emitDone: false })
   console.log(`${perfTags.done} ${JSON.stringify({ counts: benchConfig.counts })}`)
 }
 
