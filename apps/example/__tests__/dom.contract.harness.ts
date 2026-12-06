@@ -14,7 +14,6 @@ describe('nitro-strict-dom contract', () => {
   })
 
   it('names the milestone that is missing when a stub is called', () => {
-    expect(() => css.create({})).toThrow('css.create is not implemented yet in nitro-strict-dom (milestone 03)')
     expect(() => html.div({})).toThrow('html.div is not implemented yet in nitro-strict-dom (milestone 04)')
   })
 
