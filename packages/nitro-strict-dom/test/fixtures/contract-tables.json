@@ -1,0 +1,2290 @@
+{
+  "formatVersion": 1,
+  "slotWord": {
+    "SLOT_ID_MASK": 255,
+    "UNIT_SHIFT": 8,
+    "UNIT_MASK": 3840,
+    "SHORTHAND_FLAG": 4096,
+    "SHORTHAND_CLASS_SHIFT": 13,
+    "SHORTHAND_CLASS_MASK": 24576,
+    "ENTRY_KEY_MASK": 28927,
+    "SHORTHAND_CLASS_PRIORITY": [
+      1000,
+      2000,
+      3000
+    ],
+    "LONGHAND_LOGICAL_PRIORITY": 3000,
+    "LONGHAND_PHYSICAL_PRIORITY": 4000
+  },
+  "unitTags": {
+    "Points": 0,
+    "Percent": 1,
+    "Rem": 2,
+    "Em": 3,
+    "Vw": 4,
+    "Vh": 5,
+    "Vmin": 6,
+    "Vmax": 7,
+    "Auto": 8,
+    "MaxContent": 9,
+    "FitContent": 10,
+    "Unitless": 11,
+    "Normal": 12
+  },
+  "ruleFlags": {
+    "FLAG_HAS_EM": 4096,
+    "FLAG_HAS_INHERITED": 8,
+    "FLAG_HAS_LAYOUT": 1,
+    "FLAG_HAS_LOGICAL": 1024,
+    "FLAG_HAS_MEDIA": 32,
+    "FLAG_HAS_PAINT": 2,
+    "FLAG_HAS_PSEUDO": 64,
+    "FLAG_HAS_REM": 2048,
+    "FLAG_HAS_TEXT": 4,
+    "FLAG_HAS_TRANSITION": 128,
+    "FLAG_HAS_VARS": 16,
+    "FLAG_HAS_VIEWPORT_UNITS": 256,
+    "FLAG_IS_DYNAMIC": 512
+  },
+  "stateBits": {
+    "STATE_ACTIVE": 2,
+    "STATE_DISABLED": 32,
+    "STATE_FOCUS": 4,
+    "STATE_FOCUS_VISIBLE": 8,
+    "STATE_FOCUS_WITHIN": 16,
+    "STATE_HOVER": 1,
+    "STATE_MASK": 63,
+    "CONDITION_PLACEHOLDER": 64
+  },
+  "conditionPriorities": {
+    "pseudo": {
+      "1": 130,
+      "2": 170,
+      "4": 150,
+      "8": 40,
+      "16": 40,
+      "32": 92
+    },
+    "MEDIA_PRIORITY": 200,
+    "PLACEHOLDER_PRIORITY": 5000,
+    "PSEUDO_PRECEDENCE": [
+      8,
+      16,
+      32,
+      1,
+      4,
+      2
+    ]
+  },
+  "valueKinds": {
+    "Var": 1,
+    "Calc": 2,
+    "Matrix": 3,
+    "Transform": 4,
+    "TransformOrigin": 5,
+    "ShadowList": 6,
+    "Gradient": 7,
+    "Keyframes": 8,
+    "Theme": 9,
+    "VarDefinition": 10
+  },
+  "varKinds": {
+    "Number": 0,
+    "Length": 1,
+    "Color": 2,
+    "String": 3
+  },
+  "transformOps": {
+    "Translate": 0,
+    "Scale": 1,
+    "Rotate": 2,
+    "Skew": 3,
+    "Matrix": 4
+  },
+  "easing": {
+    "Linear": 0,
+    "Ease": 1,
+    "EaseIn": 2,
+    "EaseOut": 3,
+    "EaseInOut": 4
+  },
+  "media": {
+    "feature": {
+      "Width": 0,
+      "Height": 1,
+      "AspectRatio": 2,
+      "Orientation": 3,
+      "PrefersColorScheme": 4,
+      "PrefersReducedMotion": 5,
+      "Hover": 6,
+      "Pointer": 7
+    },
+    "input": {
+      "Size": 1,
+      "ColorScheme": 2,
+      "ReducedMotion": 4,
+      "Pointer": 8
+    },
+    "op": {
+      "Eq": 0,
+      "Min": 1,
+      "Max": 2,
+      "Lt": 3,
+      "Le": 4,
+      "Gt": 5,
+      "Ge": 6
+    }
+  },
+  "sentinels": {
+    "COLOR_CURRENT": -1,
+    "TRANSITION_ALL": -1
+  },
+  "variableEncodings": [
+    "length",
+    "number",
+    "color",
+    "enum",
+    "flags",
+    "string",
+    "font-weight",
+    "z-index"
+  ],
+  "slotFlags": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1025,
+    1025,
+    1,
+    1,
+    1,
+    1,
+    1025,
+    1025,
+    1,
+    1,
+    1,
+    1,
+    1025,
+    1025,
+    1,
+    2,
+    9,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1025,
+    1025,
+    2,
+    2,
+    2,
+    2,
+    1026,
+    1026,
+    2,
+    2,
+    2,
+    2,
+    1026,
+    1026,
+    2,
+    2,
+    2,
+    2,
+    1026,
+    1026,
+    1026,
+    1026,
+    2,
+    2,
+    2,
+    2,
+    10,
+    2,
+    2,
+    10,
+    8,
+    2,
+    2,
+    2,
+    2,
+    2,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    4,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    0,
+    0,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128
+  ],
+  "slots": [
+    {
+      "name": "display",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "flex",
+        "none"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "flexDirection",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "column",
+        "row",
+        "row-reverse",
+        "column-reverse"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "flexWrap",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "nowrap",
+        "wrap",
+        "wrap-reverse"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "justifyContent",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "aliases": {
+        "start": "flex-start",
+        "end": "flex-end"
+      },
+      "reserved": []
+    },
+    {
+      "name": "alignItems",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "auto",
+        "stretch",
+        "flex-start",
+        "flex-end",
+        "center",
+        "baseline"
+      ],
+      "aliases": {
+        "start": "flex-start",
+        "end": "flex-end"
+      },
+      "reserved": [
+        "auto"
+      ]
+    },
+    {
+      "name": "alignContent",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "flex-start",
+        "flex-end",
+        "center",
+        "stretch",
+        "space-between",
+        "space-around"
+      ],
+      "aliases": {
+        "start": "flex-start",
+        "end": "flex-end"
+      },
+      "reserved": []
+    },
+    {
+      "name": "alignSelf",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "auto",
+        "stretch",
+        "flex-start",
+        "flex-end",
+        "center",
+        "baseline"
+      ],
+      "aliases": {
+        "start": "flex-start",
+        "end": "flex-end"
+      },
+      "reserved": []
+    },
+    {
+      "name": "flexGrow",
+      "enc": "number",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "flexShrink",
+      "enc": "number",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "flexBasis",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "order",
+      "enc": "number",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "rowGap",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "columnGap",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "width",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto",
+        "max-content",
+        "fit-content"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "height",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto",
+        "max-content",
+        "fit-content"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "minWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "minHeight",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "maxWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "none"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "maxHeight",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "none"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "aspectRatio",
+      "enc": "aspect-ratio",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "marginTop",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "marginRight",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "marginBottom",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "marginLeft",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "marginInlineStart",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "marginLeft",
+        "rtl": "marginRight"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "marginInlineEnd",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "marginRight",
+        "rtl": "marginLeft"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "paddingTop",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "paddingRight",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "paddingBottom",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "paddingLeft",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "paddingInlineStart",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "paddingLeft",
+        "rtl": "paddingRight"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "paddingInlineEnd",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "paddingRight",
+        "rtl": "paddingLeft"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "top",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "right",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "bottom",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "left",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "insetInlineStart",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "left",
+        "rtl": "right"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "insetInlineEnd",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "right",
+        "rtl": "left"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "auto"
+      ],
+      "calc": true,
+      "unitless": false
+    },
+    {
+      "name": "position",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "absolute",
+        "relative",
+        "fixed",
+        "sticky"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "zIndex",
+      "enc": "z-index",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "direction",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "ltr",
+        "rtl"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "overflowX",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "visible",
+        "hidden",
+        "scroll",
+        "clip",
+        "auto"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "overflowY",
+      "enc": "enum",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "visible",
+        "hidden",
+        "scroll",
+        "clip",
+        "auto"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderTopWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderRightWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderBottomWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderLeftWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderInlineStartWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderLeftWidth",
+        "rtl": "borderRightWidth"
+      },
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderInlineEndWidth",
+      "enc": "length",
+      "kind": "layout",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderRightWidth",
+        "rtl": "borderLeftWidth"
+      },
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderTopColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "borderRightColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "borderBottomColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "borderLeftColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "borderInlineStartColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderLeftColor",
+        "rtl": "borderRightColor"
+      }
+    },
+    {
+      "name": "borderInlineEndColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderRightColor",
+        "rtl": "borderLeftColor"
+      }
+    },
+    {
+      "name": "borderTopStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderRightStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderBottomStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderLeftStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderInlineStartStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderLeftStyle",
+        "rtl": "borderRightStyle"
+      },
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderInlineEndStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderRightStyle",
+        "rtl": "borderLeftStyle"
+      },
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "borderTopLeftRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderTopRightRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderBottomRightRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderBottomLeftRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderStartStartRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderTopLeftRadius",
+        "rtl": "borderTopRightRadius"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderStartEndRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderTopRightRadius",
+        "rtl": "borderTopLeftRadius"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderEndStartRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderBottomLeftRadius",
+        "rtl": "borderBottomRightRadius"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "borderEndEndRadius",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": {
+        "ltr": "borderBottomRightRadius",
+        "rtl": "borderBottomLeftRadius"
+      },
+      "units": [
+        "px",
+        "%",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "backgroundColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "backgroundImage",
+      "enc": "gradient",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "boxShadow",
+      "enc": "shadow-list",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "opacity",
+      "enc": "number",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "visibility",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "visible",
+        "hidden"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "transform",
+      "enc": "transform",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "transformOrigin",
+      "enc": "transform-origin",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "pointerEvents",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "auto",
+        "none"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "cursor",
+      "enc": "enum",
+      "kind": "other",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "auto",
+        "default",
+        "pointer",
+        "text",
+        "move",
+        "not-allowed",
+        "grab",
+        "grabbing",
+        "crosshair",
+        "wait",
+        "help",
+        "progress",
+        "zoom-in",
+        "zoom-out",
+        "none"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "outlineColor",
+      "enc": "color",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "outlineStyle",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "none",
+        "solid"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "outlineWidth",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "outlineOffset",
+      "enc": "length",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "objectFit",
+      "enc": "enum",
+      "kind": "paint",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "fill",
+        "contain",
+        "cover",
+        "none",
+        "scale-down"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "color",
+      "enc": "color",
+      "kind": "text",
+      "inherited": true,
+      "logical": null
+    },
+    {
+      "name": "fontFamily",
+      "enc": "string",
+      "kind": "text",
+      "inherited": true,
+      "logical": null
+    },
+    {
+      "name": "fontSize",
+      "enc": "length",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "fontWeight",
+      "enc": "font-weight",
+      "kind": "text",
+      "inherited": true,
+      "logical": null
+    },
+    {
+      "name": "fontStyle",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "normal",
+        "italic"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "lineHeight",
+      "enc": "length",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "normal"
+      ],
+      "calc": false,
+      "unitless": true
+    },
+    {
+      "name": "letterSpacing",
+      "enc": "length",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "units": [
+        "px",
+        "rem",
+        "em",
+        "vw",
+        "vh",
+        "vmin",
+        "vmax"
+      ],
+      "keywords": [
+        "normal"
+      ],
+      "calc": false,
+      "unitless": false
+    },
+    {
+      "name": "textAlign",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "start",
+        "end",
+        "left",
+        "right",
+        "center",
+        "justify"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "lineClamp",
+      "enc": "number",
+      "kind": "text",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "textOverflow",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "clip",
+        "ellipsis"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "whiteSpace",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "normal",
+        "nowrap",
+        "pre-wrap"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "textDecorationLine",
+      "enc": "flags",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "none": "none",
+      "flags": [
+        "underline",
+        "line-through"
+      ]
+    },
+    {
+      "name": "textDecorationColor",
+      "enc": "color",
+      "kind": "text",
+      "inherited": true,
+      "logical": null
+    },
+    {
+      "name": "textDecorationStyle",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "solid",
+        "dotted",
+        "dashed",
+        "double"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "textTransform",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "none",
+        "uppercase",
+        "lowercase",
+        "capitalize"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "textShadow",
+      "enc": "shadow-list",
+      "kind": "text",
+      "inherited": true,
+      "logical": null
+    },
+    {
+      "name": "userSelect",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "auto",
+        "text",
+        "none"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "verticalAlign",
+      "enc": "enum",
+      "kind": "text",
+      "inherited": true,
+      "logical": null,
+      "values": [
+        "baseline",
+        "sub",
+        "super"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "caretColor",
+      "enc": "color",
+      "kind": "text",
+      "inherited": true,
+      "logical": null
+    },
+    {
+      "name": "scrollbarWidth",
+      "enc": "enum",
+      "kind": "other",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "auto",
+        "thin",
+        "none"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "overscrollBehavior",
+      "enc": "enum",
+      "kind": "other",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "auto",
+        "contain",
+        "none"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "transitionProperty",
+      "enc": "transition-property",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "transitionDuration",
+      "enc": "time-list",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "transitionTimingFunction",
+      "enc": "easing-list",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "transitionDelay",
+      "enc": "time-list",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "animationName",
+      "enc": "keyframes",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "animationDuration",
+      "enc": "time",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "animationDelay",
+      "enc": "time",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "animationIterationCount",
+      "enc": "iteration-count",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "animationTimingFunction",
+      "enc": "easing",
+      "kind": "other",
+      "inherited": false,
+      "logical": null
+    },
+    {
+      "name": "animationDirection",
+      "enc": "enum",
+      "kind": "other",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "normal",
+        "reverse",
+        "alternate",
+        "alternate-reverse"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "animationFillMode",
+      "enc": "enum",
+      "kind": "other",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "none",
+        "forwards",
+        "backwards",
+        "both"
+      ],
+      "aliases": {},
+      "reserved": []
+    },
+    {
+      "name": "animationPlayState",
+      "enc": "enum",
+      "kind": "other",
+      "inherited": false,
+      "logical": null,
+      "values": [
+        "running",
+        "paused"
+      ],
+      "aliases": {},
+      "reserved": []
+    }
+  ],
+  "shorthands": [
+    {
+      "name": "margin",
+      "form": "box4",
+      "slots": [
+        "marginTop",
+        "marginRight",
+        "marginBottom",
+        "marginLeft"
+      ],
+      "priorityClass": 0
+    },
+    {
+      "name": "marginInline",
+      "form": "pair",
+      "slots": [
+        "marginInlineStart",
+        "marginInlineEnd"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "marginBlock",
+      "form": "pair",
+      "slots": [
+        "marginTop",
+        "marginBottom"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "padding",
+      "form": "box4",
+      "slots": [
+        "paddingTop",
+        "paddingRight",
+        "paddingBottom",
+        "paddingLeft"
+      ],
+      "priorityClass": 0
+    },
+    {
+      "name": "paddingInline",
+      "form": "pair",
+      "slots": [
+        "paddingInlineStart",
+        "paddingInlineEnd"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "paddingBlock",
+      "form": "pair",
+      "slots": [
+        "paddingTop",
+        "paddingBottom"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "inset",
+      "form": "box4",
+      "slots": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "priorityClass": 0
+    },
+    {
+      "name": "insetInline",
+      "form": "pair",
+      "slots": [
+        "insetInlineStart",
+        "insetInlineEnd"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "insetBlock",
+      "form": "pair",
+      "slots": [
+        "top",
+        "bottom"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "gap",
+      "form": "pair",
+      "slots": [
+        "rowGap",
+        "columnGap"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "placeContent",
+      "form": "pair",
+      "slots": [
+        "alignContent",
+        "justifyContent"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "flex",
+      "form": "flex",
+      "slots": [
+        "flexGrow",
+        "flexShrink",
+        "flexBasis"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "overflow",
+      "form": "pair",
+      "slots": [
+        "overflowX",
+        "overflowY"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderRadius",
+      "form": "corners4",
+      "slots": [
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderWidth",
+      "form": "box4",
+      "slots": [
+        "borderTopWidth",
+        "borderRightWidth",
+        "borderBottomWidth",
+        "borderLeftWidth"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderInlineWidth",
+      "form": "pair",
+      "slots": [
+        "borderInlineStartWidth",
+        "borderInlineEndWidth"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderBlockWidth",
+      "form": "pair",
+      "slots": [
+        "borderTopWidth",
+        "borderBottomWidth"
+      ],
+      "priorityClass": 2
+    },
+    {
+      "name": "borderColor",
+      "form": "box4",
+      "slots": [
+        "borderTopColor",
+        "borderRightColor",
+        "borderBottomColor",
+        "borderLeftColor"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderInlineColor",
+      "form": "pair",
+      "slots": [
+        "borderInlineStartColor",
+        "borderInlineEndColor"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderBlockColor",
+      "form": "pair",
+      "slots": [
+        "borderTopColor",
+        "borderBottomColor"
+      ],
+      "priorityClass": 2
+    },
+    {
+      "name": "borderStyle",
+      "form": "box4",
+      "slots": [
+        "borderTopStyle",
+        "borderRightStyle",
+        "borderBottomStyle",
+        "borderLeftStyle"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderInlineStyle",
+      "form": "pair",
+      "slots": [
+        "borderInlineStartStyle",
+        "borderInlineEndStyle"
+      ],
+      "priorityClass": 1
+    },
+    {
+      "name": "borderBlockStyle",
+      "form": "pair",
+      "slots": [
+        "borderTopStyle",
+        "borderBottomStyle"
+      ],
+      "priorityClass": 2
+    }
+  ],
+  "aliases": {
+    "inlineSize": "width",
+    "blockSize": "height",
+    "marginBlockStart": "marginTop",
+    "marginBlockEnd": "marginBottom",
+    "paddingBlockStart": "paddingTop",
+    "paddingBlockEnd": "paddingBottom",
+    "insetBlockStart": "top",
+    "insetBlockEnd": "bottom",
+    "borderBlockStartWidth": "borderTopWidth",
+    "borderBlockEndWidth": "borderBottomWidth",
+    "borderBlockStartColor": "borderTopColor",
+    "borderBlockEndColor": "borderBottomColor",
+    "borderBlockStartStyle": "borderTopStyle",
+    "borderBlockEndStyle": "borderBottomStyle"
+  }
+}
