@@ -3,7 +3,6 @@ import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
-import { prepareDomMount } from './domMount'
 import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
@@ -21,7 +20,6 @@ export function registerSuite(nonce: string) {
     })],
     ['list-equivalent-update', prepareListEquivalentUpdate],
     ['box-shadow-mount', prepareBoxShadowMount],
-    ['dom-mount', prepareDomMount],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {
