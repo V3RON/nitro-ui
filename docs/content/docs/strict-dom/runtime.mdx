@@ -1,0 +1,26 @@
+---
+title: How elements run on a device
+description: What an html element is at run time, what a ref gives you, how hover and theme changes reach the screen without a React render, and how NitroUI views mix with elements.
+---
+
+On iOS and Android a box element such as `html.div` costs about what NitroUI's `View` costs. It is a host element, like `View`: there is no wrapper component, no hook and no context provider per element, so React DevTools shows the `div` itself and nothing above it.
+
+## What a ref gives you
+
+A ref to a box element is the element's record, not the native view. The native view is `record.view`, for the NitroUI APIs that need one (animations, gesture recognizers, a frame read). Passing the record to a method that takes a view fails with an ordinary error.
+
+## Styles do not go through React again
+
+A style is compiled to a rule when you build. The runtime keeps one resolved copy of a rule for every element that uses it, and writes only the values that differ from what the element has now.
+
+- A parent that renders again with the same styles makes no native call for its children, also with a nested array of rules or a dynamic rule called with the same arguments.
+- A hover, press or focus change, a theme switch and a change of the colour scheme or of the window size are applied to the elements that read them, without a React render. One native call is made for each value that changed.
+- A theme on an element gives that element and everything below it the theme's values, also through NitroUI views and list rows between them.
+
+## Mixing with NitroUI
+
+Elements and NitroUI components are views in one tree and one layout. `html.div` can hold a `List` and a `View` can hold an `html.div`. Inherited values (`color`, `fontSize`, `direction`) and themes cross the NitroUI views in between. A component that attaches content natively, as a list does for its rows, passes the view it belongs under as the `owner` of its React container so the lookup can continue above it. Without that, elements inside it do not inherit from above.
+
+## What this version applies
+
+Layout properties (display, flex, size, margin, padding, inset, position, gap, aspect ratio and the logical forms), background colour, opacity, border width, a uniform border colour and corner radius, and `overflow: hidden`. Percent and `auto` lengths, `rem`, `em`, viewport units and media queries are resolved by the runtime. `max-content`, `fit-content`, `calc()`, per-side borders and per-corner radii, shadows, gradients and transforms arrive with the layout and paint work. Text elements, images and form fields are not implemented yet and throw when rendered.

@@ -3,6 +3,7 @@
   "pages": [
     "contract",
     "style-compiler",
-    "web-target"
+    "web-target",
+    "runtime"
   ]
 }
