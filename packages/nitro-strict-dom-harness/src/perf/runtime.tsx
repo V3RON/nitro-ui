@@ -64,6 +64,7 @@ const rowRule: CompiledRule = createRule(5, [
   { slot: 'flexDirection', value: 1 },
   { slot: 'flexWrap', value: 1 },
 ])
+const widthRule: CompiledRule = createRule(8, [{ slot: 'width', value: 40 }])
 const sized = createDynamicRule(6, [{ slot: 'width' }], (width: number) => [width])
 
 const rowLayout = { width: 390, flexDirection: 'row', flexWrap: 'wrap' } as const
@@ -175,7 +176,7 @@ function rerenderWorkload(side: 'view' | 'html', kind: 'constant' | 'inline-arra
         const leaves = Array.from({ length: count }, (_, index) => {
           if (side === 'view') return <View key={index} layout={layouts[index]} style={viewStyle} />
           if (kind === 'constant') return <Div key={index} style={leafRule} />
-          if (kind === 'inline-array') return <Div key={index} style={[baseRule, heightRule, sized(40)]} />
+          if (kind === 'inline-array') return <Div key={index} style={[baseRule, heightRule, widthRule]} />
           return <Div key={index} style={[baseRule, heightRule, sized(widthOf(index))]} />
         })
         return side === 'html' ? <Div style={rowRule}>{leaves}</Div> : <View layout={rowLayout}>{leaves}</View>
@@ -253,7 +254,7 @@ export function runtimePairs(count: number): Pair[] {
     pairs.push({ label: `Mount ${count}, ${variant}: View against html.div`, a: mountWorkload('view', variant, count), b: mountWorkload('html', variant, count) })
   }
   pairs.push({ label: 'Re-render a parent x100, 100 children, constant rule', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'constant', 100, 100) })
-  pairs.push({ label: 'Re-render a parent x100, 100 children, inline three-rule array', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'inline-array', 100, 100) })
+  pairs.push({ label: 'Re-render a parent x100, 100 children, inline three-rule array of static rules', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'inline-array', 100, 100) })
   pairs.push({ label: 'Re-render a parent x100, 100 children, dynamic rule with an unchanged value', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'dynamic', 100, 100) })
   pairs.push({ label: '200 background changes: React commits (View side) against state bits (html.div)', a: backgroundWorkload('react-commit', 100), b: backgroundWorkload('state-bit', 100) })
   return pairs

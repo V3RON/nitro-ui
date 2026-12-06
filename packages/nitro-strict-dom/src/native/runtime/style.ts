@@ -346,6 +346,12 @@ const BORDER_WIDTH_LAST = slotId('borderInlineEndWidth')
  */
 export function buildMerged(rules: readonly CompiledRule[], themes: CompiledTheme[]): Merged {
   stats.merges += 1
+  if (rules.length === 1 && themes.length === 0) {
+    const only = rules[0]
+    // One rule with no variants is its own merge: its entries are unique and sorted already (the contract, `checkRule`), so the
+    // arrays are shared and nothing is copied.
+    if (only !== undefined && (only.variants === undefined || only.variants.length === 0)) return singleRuleMerged(only)
+  }
   const stamp = ++mergeStamp
   const words: number[] = []
   const values: unknown[] = []
@@ -418,6 +424,18 @@ export function buildMerged(rules: readonly CompiledRule[], themes: CompiledThem
   return new Merged(words, values, variants, flags, themes.length === 0 ? null : themes, stateMask)
 }
 
+function singleRuleMerged(rule: CompiledRule): Merged {
+  let flags = rule.flags
+  const words = rule.slots
+  const values = rule.values
+  for (let index = 0; index < words.length; index++) {
+    const id = (words[index] ?? 0) & SLOT_ID_MASK
+    if (id >= BORDER_WIDTH_FIRST && id <= BORDER_WIDTH_LAST) flags |= FLAG_USES_CURRENT_COLOR
+    else if (values[index] === COLOR_CURRENT) flags |= FLAG_USES_CURRENT_COLOR
+  }
+  return new Merged(words, values, null, flags, null, 0)
+}
+
 class TrieNode {
   /**
    * The rule or theme this node was created for. Ids are stable across a hot update while the
@@ -425,6 +443,9 @@ class TrieNode {
    */
   readonly entry: CompiledRule | CompiledTheme | null
   merged: Merged | null = null
+  /** The first child is kept in two fields, and a map only from the second on: most nodes of a list of distinct rules have one. */
+  firstId = 0
+  firstChild: TrieNode | null = null
   next: Map<number, TrieNode> | null = null
 
   constructor(entry: CompiledRule | CompiledTheme | null) {
@@ -440,16 +461,29 @@ export function resetMergeCache(): void {
 }
 
 function childNode(node: TrieNode, entry: CompiledRule | CompiledTheme): TrieNode {
+  const id = entry.id
+  const first = node.firstChild
+  if (first === null) {
+    const created = new TrieNode(entry)
+    node.firstId = id
+    node.firstChild = created
+    return created
+  }
+  if (node.firstId === id) {
+    // A different object with a known id is a hot-updated rule. Replacing the node also drops
+    // everything merged from the old rule after this prefix.
+    if (first.entry === entry) return first
+    const replaced = new TrieNode(entry)
+    node.firstChild = replaced
+    return replaced
+  }
   let next = node.next
   if (next === null) {
     next = new Map()
     node.next = next
   }
-  const id = entry.id
   let child = next.get(id)
   if (child === undefined || child.entry !== entry) {
-    // A different object with a known id is a hot-updated rule. Replacing the node also drops
-    // everything merged from the old rule after this prefix.
     child = new TrieNode(entry)
     next.set(id, child)
   }
