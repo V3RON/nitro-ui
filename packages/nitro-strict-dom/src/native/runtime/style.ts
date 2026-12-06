@@ -404,21 +404,33 @@ export function buildMerged(rules: readonly CompiledRule[], themes: CompiledThem
   words.reverse()
   values.reverse()
   variants?.reverse()
-  for (let index = 1; index < count; index++) {
-    const word = words[index] ?? 0
-    const value = values[index]
-    const list = variants === null ? undefined : variants[index]
-    const priority = slotPriority(word)
-    let position = index - 1
-    while (position >= 0 && slotPriority(words[position] ?? 0) > priority) {
-      words[position + 1] = words[position] ?? 0
-      values[position + 1] = values[position]
-      if (variants !== null) variants[position + 1] = variants[position]
-      position--
+  // Priorities once per entry, then an insertion sort on them: the entries of one rule are sorted already, so most are in place.
+  const priorities: number[] = new Array<number>(count)
+  let sorted = true
+  for (let index = 0; index < count; index++) {
+    const priority = slotPriority(words[index] ?? 0)
+    priorities[index] = priority
+    if (index > 0 && priority < (priorities[index - 1] ?? 0)) sorted = false
+  }
+  if (!sorted) {
+    for (let index = 1; index < count; index++) {
+      const word = words[index] ?? 0
+      const value = values[index]
+      const list = variants === null ? undefined : variants[index]
+      const priority = priorities[index] ?? 0
+      let position = index - 1
+      while (position >= 0 && (priorities[position] ?? 0) > priority) {
+        words[position + 1] = words[position] ?? 0
+        values[position + 1] = values[position]
+        priorities[position + 1] = priorities[position] ?? 0
+        if (variants !== null) variants[position + 1] = variants[position]
+        position--
+      }
+      words[position + 1] = word
+      values[position + 1] = value
+      priorities[position + 1] = priority
+      if (variants !== null) variants[position + 1] = list
     }
-    words[position + 1] = word
-    values[position + 1] = value
-    if (variants !== null) variants[position + 1] = list
   }
   if (themes.length > 0) flags |= FLAG_HAS_THEME
   return new Merged(words, values, variants, flags, themes.length === 0 ? null : themes, stateMask)
