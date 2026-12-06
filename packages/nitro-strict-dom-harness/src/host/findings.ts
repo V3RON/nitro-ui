@@ -25,6 +25,8 @@ const rules: Rule[] = [
   { test: group('f20-column', 'f20-row', 'f20-cross', 'f20-overflow', 'f20-root'), known: { finding: 20, cause: 'auto main size capped at the parent' } },
   { test: name(/^v2-autosize\/wrap-row-auto-width/), known: { finding: 20, cause: 'auto-width wrapping container capped at the parent' } },
   { test: name(/^v2-nested\/auto-item-/), known: { finding: 20, cause: 'auto-size item capped at the parent' } },
+  { test: name(/^v2-nested\/percent-chain-four-levels-padded$|^v2-absolute\/abs-in-abs-percent$/), known: { finding: null, cause: 'WebKit snaps borders to device pixels at 2.625x: it differs from Chromium by about 0.5 px and the device sits between them' } },
+  { test: name(/^v2-tolerance\/control-tolerance-0\.001/), known: { finding: null, cause: 'asks for 0.001 px; Android snaps to the pixel grid (a multiple of 1/2.625 dp)' } },
   { test: group('rounding', 'v2-fractional', 'v2-tolerance'), known: { finding: 21, cause: 'iOS snaps frames to whole points' } },
 ]
 
