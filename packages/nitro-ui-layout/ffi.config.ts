@@ -48,5 +48,7 @@ export default {
     'NLSetMinHeight',
     'NLSetMaxHeight',
     'NLSetAspectRatio',
+    'NLSetWebSizing',
+    'NLSetScale',
   ],
 } satisfies TargetConfig;

@@ -284,5 +284,22 @@
     native_34(_node, _ratio);
   }
 
-  globalThis.nitroLayout = { NLNullNode: call_0, NLNodeFromHandle: call_1, NLParent: call_2, NLFirstChild: call_3, NLNextSibling: call_4, NLChildCount: call_5, NLAppendChild: call_6, NLInsertBefore: call_7, NLRemoveChild: call_8, NLSolve: call_9, NLApplyLayout: call_10, NLSetWidth: call_11, NLSetHeight: call_12, NLSetFlexGrow: call_13, NLSetFlexShrink: call_14, NLSetFlexBasis: call_15, NLSetFlexDirection: call_16, NLSetFlexWrap: call_17, NLSetRowGap: call_18, NLSetColumnGap: call_19, NLSetJustifyContent: call_20, NLSetAlignItems: call_21, NLSetAlignSelf: call_22, NLSetPositionType: call_23, NLSetOverflow: call_24, NLSetInset: call_25, NLSetMargin: call_26, NLSetPadding: call_27, NLSetBorder: call_28, NLSetHidden: call_29, NLSetMinWidth: call_30, NLSetMaxWidth: call_31, NLSetMinHeight: call_32, NLSetMaxHeight: call_33, NLSetAspectRatio: call_34, NLPoint: 0, NLPercent: 1, NLColumn: 0, NLRow: 1, NLRowReverse: 2, NLColumnReverse: 3, NLNoWrap: 0, NLWrap: 1, NLWrapReverse: 2, NLJustifyStart: 0, NLJustifyCenter: 1, NLJustifyEnd: 2, NLJustifySpaceBetween: 3, NLJustifySpaceAround: 4, NLJustifySpaceEvenly: 5, NLAlignAuto: 0, NLAlignStretch: 1, NLAlignStart: 2, NLAlignEnd: 3, NLAlignCenter: 4, NLAlignBaseline: 5, NLAbsolute: 0, NLRelative: 1, NLStatic: 2, NLOverflowVisible: 0, NLOverflowHidden: 1, NLOverflowScroll: 2, NLLeft: 0, NLRight: 1, NLTop: 2, NLBottom: 3 };
+  const native_35 = $SHBuiltin.extern_c(
+    { include: "NitroLayout/Layout.h" },
+    function NLSetWebSizing(_node: c_ptr, _enabled: c_bool): void { throw 0; },
+  );
+  function call_35(_node: c_ptr, _enabled: boolean): void {
+    const nativeArg1 = _enabled ? 1 : 0;
+    native_35(_node, nativeArg1);
+  }
+
+  const native_36 = $SHBuiltin.extern_c(
+    { include: "NitroLayout/Layout.h" },
+    function NLSetScale(_node: c_ptr, _pixelsPerPoint: c_float): void { throw 0; },
+  );
+  function call_36(_node: c_ptr, _pixelsPerPoint: number): void {
+    native_36(_node, _pixelsPerPoint);
+  }
+
+  globalThis.nitroLayout = { NLNullNode: call_0, NLNodeFromHandle: call_1, NLParent: call_2, NLFirstChild: call_3, NLNextSibling: call_4, NLChildCount: call_5, NLAppendChild: call_6, NLInsertBefore: call_7, NLRemoveChild: call_8, NLSolve: call_9, NLApplyLayout: call_10, NLSetWidth: call_11, NLSetHeight: call_12, NLSetFlexGrow: call_13, NLSetFlexShrink: call_14, NLSetFlexBasis: call_15, NLSetFlexDirection: call_16, NLSetFlexWrap: call_17, NLSetRowGap: call_18, NLSetColumnGap: call_19, NLSetJustifyContent: call_20, NLSetAlignItems: call_21, NLSetAlignSelf: call_22, NLSetPositionType: call_23, NLSetOverflow: call_24, NLSetInset: call_25, NLSetMargin: call_26, NLSetPadding: call_27, NLSetBorder: call_28, NLSetHidden: call_29, NLSetMinWidth: call_30, NLSetMaxWidth: call_31, NLSetMinHeight: call_32, NLSetMaxHeight: call_33, NLSetAspectRatio: call_34, NLSetWebSizing: call_35, NLSetScale: call_36, NLPoint: 0, NLPercent: 1, NLColumn: 0, NLRow: 1, NLRowReverse: 2, NLColumnReverse: 3, NLNoWrap: 0, NLWrap: 1, NLWrapReverse: 2, NLJustifyStart: 0, NLJustifyCenter: 1, NLJustifyEnd: 2, NLJustifySpaceBetween: 3, NLJustifySpaceAround: 4, NLJustifySpaceEvenly: 5, NLAlignAuto: 0, NLAlignStretch: 1, NLAlignStart: 2, NLAlignEnd: 3, NLAlignCenter: 4, NLAlignBaseline: 5, NLAbsolute: 0, NLRelative: 1, NLStatic: 2, NLOverflowVisible: 0, NLOverflowHidden: 1, NLOverflowScroll: 2, NLLeft: 0, NLRight: 1, NLTop: 2, NLBottom: 3 };
 })();

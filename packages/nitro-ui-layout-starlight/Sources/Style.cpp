@@ -58,22 +58,54 @@ static_assert(NLRelative == static_cast<int>(sl::PositionType::kRelative));
 } // namespace
 
 void NLSetWidth(NLNodeRef node, float value, NLLengthUnit unit) {
-  const auto length = lengthOrAuto(value, unit);
-  set<&Style::SetWidth>(*node, length);
+  node->width = lengthOrAuto(value, unit);
+  node->updateSize();
 }
-void NLNode::updateHeight() {
+// Starlight caps an auto size at its parent's inner size on whichever axis the node is not stretched. Three cases lay the auto
+// size out as its content instead (`max-content`):
+// - the height of a child of a scroll container, always (NitroUI's own behaviour);
+// - the size on the parent's main axis of a node that asked for web sizing (NLSetWebSizing), which is how CSS sizes a flex item;
+// - the height of an absolutely positioned node with web sizing, unless `top` and `bottom` both set it. Its auto width stays
+//   as it is: CSS makes it shrink to fit (at most the available width unless the content cannot shrink), which the cap gives.
+// A node with an aspect ratio keeps its auto size: max-content would override the ratio (an item with `width: 50, aspectRatio: 2`
+// in a stretching row would collapse to 0).
+// TODO: upstream issue draft in delivery/07a-layout-engine.md (issue 5). Remove the web sizing part if Starlight stops
+// capping an auto main size at the parent's inner size.
+void NLNode::updateSize() {
   const auto* container = static_cast<NLNode*>(ParentLayoutObject());
-  const bool fitsContent = height.IsAuto() && container != nullptr && container->scrolls;
-  const auto length = fitsContent ? sl::NLength::MakeMaxContentNLength() : height;
-  set<&Style::SetHeight>(*this, length);
+  bool widthFits = false;
+  bool heightFits = height.IsAuto() && container != nullptr && container->scrolls;
+  if (webSizing && container != nullptr && !(style.GetAspectRatio() > 0.f)) {
+    if (style.GetPosition() == sl::PositionType::kAbsolute) {
+      const bool sizedByInsets = !style.GetTop().IsAuto() && !style.GetBottom().IsAuto();
+      heightFits = heightFits || (height.IsAuto() && !sizedByInsets);
+    } else {
+      const auto direction = container->style.GetFlexDirection();
+      const bool parentRow = direction == sl::FlexDirectionType::kRow || direction == sl::FlexDirectionType::kRowReverse;
+      if (parentRow)
+        widthFits = width.IsAuto();
+      else
+        heightFits = heightFits || height.IsAuto();
+    }
+  }
+  set<&Style::SetWidth>(*this, widthFits ? sl::NLength::MakeMaxContentNLength() : width);
+  set<&Style::SetHeight>(*this, heightFits ? sl::NLength::MakeMaxContentNLength() : height);
 }
 void NLSetHeight(NLNodeRef node, float value, NLLengthUnit unit) {
   node->height = lengthOrAuto(value, unit);
-  node->updateHeight();
+  node->updateSize();
+}
+void NLSetWebSizing(NLNodeRef node, bool enabled) {
+  if (node->webSizing == enabled)
+    return;
+  node->webSizing = enabled;
+  node->updateSize();
 }
 void NLSetAspectRatio(NLNodeRef node, float ratio) {
   const bool reset = std::isnan(ratio);
   set<&Style::SetAspectRatio>(*node, ratio, reset);
+  if (node->webSizing)
+    node->updateSize();
 }
 void NLSetMinWidth(NLNodeRef node, float value, NLLengthUnit unit) {
   setSizeBound<&Style::SetMinWidth>(*node, value, unit);
@@ -98,7 +130,13 @@ void NLSetFlexBasis(NLNodeRef node, float points) {
   set<&Style::SetFlexBasis>(*node, length);
 }
 void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction) {
-  set<&Style::SetFlexDirection>(*node, static_cast<sl::FlexDirectionType>(direction));
+  const auto type = static_cast<sl::FlexDirectionType>(direction);
+  if (node->style.GetFlexDirection() == type)
+    return;
+  set<&Style::SetFlexDirection>(*node, type);
+  // The children's web sizing depends on the axis.
+  for (auto* child = node->FirstChild(); child; child = child->Next())
+    static_cast<NLNode*>(child)->updateSize();
 }
 void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap) {
   set<&Style::SetFlexWrap>(*node, wrapping[wrap]);
@@ -123,6 +161,8 @@ void NLSetAlignSelf(NLNodeRef node, NLAlignment alignment) {
 void NLSetPositionType(NLNodeRef node, NLPositionType type) {
   const auto position = type == NLAbsolute ? sl::PositionType::kAbsolute : sl::PositionType::kRelative;
   set<&Style::SetPosition>(*node, position);
+  if (node->webSizing)
+    node->updateSize();
 }
 void NLSetHidden(NLNodeRef node, bool hidden) {
   const auto display = hidden ? sl::DisplayType::kNone : sl::DisplayType::kFlex;
@@ -135,13 +175,16 @@ void NLSetOverflow(NLNodeRef node, NLOverflow overflow) {
     return;
   node->scrolls = scrolls;
   for (auto* child = node->FirstChild(); child; child = child->Next())
-    static_cast<NLNode*>(child)->updateHeight();
+    static_cast<NLNode*>(child)->updateSize();
 }
 
 void NLSetInset(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
   const auto length = lengthOrAuto(value, unit);
-  if ((node->style.*insets[edge])(length, false))
+  if ((node->style.*insets[edge])(length, false)) {
     node->MarkDirty();
+    if (node->webSizing && (edge == NLTop || edge == NLBottom))
+      node->updateSize();
+  }
 }
 void NLSetMargin(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
   const auto length = lengthOrAuto(value, unit);

@@ -98,6 +98,10 @@ void NLSetAlignSelf(NLNodeRef node, NLAlignment alignment);
 void NLSetPositionType(NLNodeRef node, NLPositionType type);
 void NLSetHidden(NLNodeRef node, bool hidden);
 void NLSetOverflow(NLNodeRef node, NLOverflow value);
+// Sizes the node as CSS sizes a flex item: an auto size on the parent's main axis is the node's content size, where Starlight
+// caps it at the parent's inner size. Nodes that are absolutely positioned or have an aspect ratio keep their auto size.
+// Off by default, so existing NitroUI views lay out as before. Only Starlight needs it; Yoga already sizes this way.
+void NLSetWebSizing(NLNodeRef node, bool enabled);
 void NLSetInset(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit);
 void NLSetMargin(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit);
 void NLSetPadding(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit);

@@ -315,6 +315,9 @@ void NLSetOverflow(NLNodeRef node, NLOverflow value) {
   YGNodeStyleSetOverflow(&node->yoga, overflow[value]);
 }
 
+// Yoga sizes flex items by their content already.
+void NLSetWebSizing(NLNodeRef, bool) {}
+
 void NLSetInset(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
   if (std::isnan(value)) {
     YGNodeStyleSetPositionAuto(&node->yoga, edges[edge]);
