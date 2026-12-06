@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { judge, type FixtureResult, type ReferenceFixture } from '../compare'
-import { verdictOf, type Expectations, type Verdict } from '../expectations'
+import { judge, type ReferenceFixture } from '../compare'
+import { verdictOf, type Expectations, type FixtureRow } from '../expectations'
 import { allFixtures } from '../fixtures'
 import { platformDpr, platformTolerance, type Fixture, type Frames, type Platform } from '../fixture'
 import { expectedPath, type ExpectedFile } from './browser-run'
@@ -19,6 +19,8 @@ export function loadExpectations(): Expectations {
   if (!existsSync(expectationsPath)) return { version: 1, known: {} }
   return JSON.parse(readFileSync(expectationsPath, 'utf8')) as Expectations
 }
+
+export type { FixtureRow }
 
 export type DeviceLine = { name: string; platform: string; renderer: string; frames: Frames; polls?: number; firstReadEqualsFinal?: boolean }
 
@@ -49,14 +51,6 @@ export function parseDeviceLog(platform: Platform, path: string, text: string): 
 
 export function loadDeviceLog(platform: Platform, path: string): DeviceLog {
   return parseDeviceLog(platform, path, readFileSync(path, 'utf8'))
-}
-
-export type FixtureRow = {
-  fixture: Fixture
-  platform: Platform
-  result: FixtureResult
-  verdict: Verdict
-  polls?: number
 }
 
 /** Judges every fixture of the log's platform against the browser frames at that platform's pixel ratio. */

@@ -50,7 +50,7 @@ export function compareFrames(expected: Frames, actual: Frames, tolerance: numbe
     const delta = { x: a.x - e.x, y: a.y - e.y, width: a.width - e.width, height: a.height - e.height }
     const max = Math.max(...keys.map((key) => Math.abs(delta[key])))
     maxDelta = Math.max(maxDelta, max)
-    if (Math.abs(max - tolerance) <= boundaryBand) boundary = true
+    if (Math.abs(max - tolerance) <= Math.min(boundaryBand, tolerance * 0.1)) boundary = true
     if (max > tolerance + epsilon) diffs.push({ id: id, expected: e, actual: a, delta: delta, max: max })
   }
   return { ok: diffs.length === 0, maxDelta: maxDelta, boundary: boundary, diffs: diffs }

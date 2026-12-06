@@ -36,6 +36,8 @@ export function usedFeatures(fixture: Fixture): FeatureKey[] {
 
 /** The features a fixture speaks for when it matches: the ones it names, or every one it uses. */
 export function featuresOf(fixture: Fixture): FeatureKey[] {
+  // A web-only control (the reset without min-width: 0) is not a parity test of anything: it exists to show what the reset buys.
+  if (fixture.webResetWithoutMinSize === true) return []
   return (fixture.features as FeatureKey[] | undefined) ?? usedFeatures(fixture)
 }
 
@@ -45,6 +47,7 @@ export function featuresOf(fixture: Fixture): FeatureKey[] {
  * entry here, and for a difference nobody explained, every used feature is blamed: conservative, and visible in the table.
  */
 export function blamedFeatures(finding: number | null, fixture: Fixture): FeatureKey[] {
+  if (fixture.webResetWithoutMinSize === true) return []
   const used = usedFeatures(fixture)
   const pick = (test: (key: FeatureKey) => boolean) => {
     const picked = used.filter(test)
@@ -72,5 +75,4 @@ export function blamedFeatures(finding: number | null, fixture: Fixture): Featur
   }
 }
 
-/** Synthetic keys named by `blamedFeatures` that no style sets, because auto is the absence of a value. They exist in the table as soon as a fixture blames them. */
-export const alwaysPresent: FeatureKey[] = []
+

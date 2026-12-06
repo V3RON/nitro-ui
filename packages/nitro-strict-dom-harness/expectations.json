@@ -1,0 +1,747 @@
+{
+  "version": 1,
+  "known": {
+    "f20-column/align-items-flex-start": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/children-overflow-only-one": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/column-reverse-parent": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/grow-1": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/justify-center": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/margins": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/max-height-250": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/min-height-250": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/nested-auto-parent": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/nested-two-levels": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/nested-two-levels-inner-shrink-1": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/padding-on-child": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/parent-border": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/parent-padding": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/shrink-0": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/shrink-0-sibling-after": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/shrink-0-sibling-before": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-column/two-auto-children": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-cross/column-in-row-align-start": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-cross/row-in-column-align-self-center": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-cross/row-in-column-align-start": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-overflow/column-hidden-child": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-overflow/column-hidden-parent": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-overflow/row-hidden-parent": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-overflow/row-scroll-parent": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-root/auto-root-1000-content": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-root/auto-root-1000-content-fixed-height-root": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/grow-1": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/margins": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/min-width-250": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/nested-two-levels": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/parent-padding": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/shrink-0": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/shrink-0-sibling-after": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/shrink-0-sibling-before": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "f20-row/two-auto-children": {
+      "finding": 20,
+      "cause": "auto main size capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-11/percent-max-width-in-shrink-to-fit": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-11/shrink-to-fit-by-align-center": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-11/shrink-to-fit-by-align-start": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-14/column-stretch-height-and-ratio": {
+      "finding": 14,
+      "cause": "aspect-ratio wins over stretch, or collapses to zero",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-14/column-stretch-ratio-only": {
+      "finding": 14,
+      "cause": "aspect-ratio wins over stretch, or collapses to zero",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-14/row-alignself-stretch-width-and-ratio": {
+      "finding": 14,
+      "cause": "aspect-ratio wins over stretch, or collapses to zero",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-14/row-stretch-ratio-only": {
+      "finding": 14,
+      "cause": "aspect-ratio wins over stretch, or collapses to zero",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-14/row-stretch-ratio-percent-width": {
+      "finding": 14,
+      "cause": "aspect-ratio wins over stretch, or collapses to zero",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-14/row-stretch-width-and-ratio": {
+      "finding": 14,
+      "cause": "aspect-ratio wins over stretch, or collapses to zero",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-around-column-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-around-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-around-single-item-overflow": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-around-with-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-between-column-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-between-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-between-reverse-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-evenly-column-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-evenly-no-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-evenly-single-item-overflow": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-3/space-evenly-with-gap": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/border-one-item": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/padding-both-unequal": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/padding-column": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/padding-different-shrink-factors": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/padding-hits-floor": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/padding-horizontal-one-item": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "finding-4/padding-one-item": {
+      "finding": 4,
+      "cause": "shrink weighted by the border-box base size",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "reset/auto-width-item-in-row-with-content-browser-auto-min": {
+      "finding": null,
+      "cause": "web-only control: the browser without the reset differs by design",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "reset/column-items-with-tall-content-browser-auto-min": {
+      "finding": null,
+      "cause": "web-only control: the browser without the reset differs by design",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "reset/item-with-content-and-min-width-browser-auto-min": {
+      "finding": null,
+      "cause": "web-only control: the browser without the reset differs by design",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "reset/row-flex-grow-item-with-content-browser-auto-min": {
+      "finding": null,
+      "cause": "web-only control: the browser without the reset differs by design",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "reset/row-items-with-wide-content-browser-auto-min": {
+      "finding": null,
+      "cause": "web-only control: the browser without the reset differs by design",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margin-left-pushes-right": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margin-top-pushes-bottom": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margins-centre-between-insets": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margins-horizontal-only": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margins-padded-border-parent": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margins-vertical-only": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/auto-margins-with-fixed-margins": {
+      "finding": 18,
+      "cause": "auto margins on an absolute child are ignored",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/static-position-padded-border-flex-end": {
+      "finding": 19,
+      "cause": "static position of an absolute child ignores parent padding",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/static-position-padded-border-flex-start": {
+      "finding": 19,
+      "cause": "static position of an absolute child ignores parent padding",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-absolute/static-position-reverse-wrap-padded": {
+      "finding": 19,
+      "cause": "static position of an absolute child ignores parent padding",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-autosize/wrap-row-auto-width": {
+      "finding": 20,
+      "cause": "auto-width wrapping container capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-autosize/wrap-row-auto-width-gap-7": {
+      "finding": 20,
+      "cause": "auto-width wrapping container capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-autosize/wrap-row-auto-width-grow-children": {
+      "finding": 20,
+      "cause": "auto-width wrapping container capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-autosize/wrap-row-auto-width-max-width": {
+      "finding": 20,
+      "cause": "auto-width wrapping container capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-max-width-align-start-without-sibling": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-align-end": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-align-self-center-317": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-align-self-flex-start": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-in-absolute-auto-width": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-two-levels-shrink-to-fit": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-two-percent-children": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-11/percent-width-with-sized-sibling-wider": {
+      "finding": 11,
+      "cause": "percent size or min/max resolved late or not at all",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/column-three-items-overflow-gap-7-space-around": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/column-three-items-overflow-gap-7-space-evenly": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/two-items-overflow-gap-7-space-around": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/two-items-overflow-gap-7-space-evenly": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/two-items-overflow-space-around": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/two-items-overflow-space-between": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-finding-3/two-items-overflow-space-evenly": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-minmax/min-greater-than-max-fixed-size": {
+      "finding": 17,
+      "cause": "min greater than max applies max",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-minmax/min-greater-than-max-grow": {
+      "finding": 17,
+      "cause": "min greater than max applies max",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-minmax/min-greater-than-max-height-column": {
+      "finding": 17,
+      "cause": "min greater than max applies max",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-minmax/min-greater-than-max-percent": {
+      "finding": 17,
+      "cause": "min greater than max applies max",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-minmax/min-greater-than-max-shrink": {
+      "finding": 17,
+      "cause": "min greater than max applies max",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-nested/auto-item-shrinks-with-wrapping-children": {
+      "finding": 20,
+      "cause": "auto-size item capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-nested/auto-item-with-shrink-children-shrink-0": {
+      "finding": 20,
+      "cause": "auto-size item capped at the parent",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-wrap/wrap-space-around-overflowing-line": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space on a wrapped line",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "v2-wrap/wrap-space-evenly-overflowing-line": {
+      "finding": 3,
+      "cause": "justify-content space-* with negative free space on a wrapped line",
+      "platforms": [
+        "ios"
+      ]
+    }
+  }
+}

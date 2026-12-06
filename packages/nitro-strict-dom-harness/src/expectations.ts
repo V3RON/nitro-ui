@@ -1,4 +1,4 @@
-import type { Platform } from './fixture'
+import type { Fixture, Platform } from './fixture'
 import type { FixtureResult } from './compare'
 
 /**
@@ -44,4 +44,14 @@ export function verdictOf(expectations: Expectations, platform: Platform, result
   const known = isKnown(expectations, result.name, platform) !== undefined
   if (result.outcome === 'match') return known ? 'fixed' : 'pass'
   return known ? 'known' : 'regression'
+}
+
+/** One fixture judged on one platform. */
+export type FixtureRow = {
+  fixture: Fixture
+  platform: Platform
+  result: FixtureResult
+  verdict: Verdict
+  /** Reads until the frames settled on device. */
+  polls?: number
 }

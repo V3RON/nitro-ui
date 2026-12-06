@@ -1,0 +1,544 @@
+{
+  "version": 1,
+  "entries": {
+    "property:alignItems": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:alignSelf": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:aspectRatio": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 14 (6)"
+    },
+    "property:borderWidth": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 19 fixtures"
+    },
+    "property:bottom": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:columnGap": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 5 fixtures"
+    },
+    "property:flexDirection": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 4 of 344 fixtures; ios: web-only control: the browser without the reset differs by design (4)"
+    },
+    "property:flexGrow": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 67 fixtures; ios: web-only control: the browser without the reset differs by design (1)"
+    },
+    "property:flexShrink": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: web-only control: the browser without the reset differs by design (5), finding 4 (7)"
+    },
+    "property:flexWrap": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 67 fixtures"
+    },
+    "property:gap": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 48 fixtures"
+    },
+    "property:height": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 4 of 480 fixtures; ios: web-only control: the browser without the reset differs by design (5)"
+    },
+    "property:justifyContent": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 2 of 107 fixtures"
+    },
+    "property:left": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:margin": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:marginBlock": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:marginBottom": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:marginInline": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:marginLeft": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:marginRight": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:marginTop": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:maxHeight": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 17 (2)"
+    },
+    "property:maxWidth": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 17 (4)"
+    },
+    "property:minHeight": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 17 (2)"
+    },
+    "property:minWidth": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: web-only control: the browser without the reset differs by design (1), finding 17 (4)"
+    },
+    "property:overflow": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:padding": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 31 fixtures"
+    },
+    "property:paddingBottom": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingInline": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingLeft": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingRight": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:paddingTop": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:position": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:right": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:rowGap": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 5 fixtures"
+    },
+    "property:top": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "property:width": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 4 of 480 fixtures; ios: web-only control: the browser without the reset differs by design (5)"
+    },
+    "value:alignItems:center": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignItems:flex-end": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignItems:flex-start": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignItems:stretch": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignSelf:auto": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignSelf:center": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignSelf:flex-end": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignSelf:flex-start": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:alignSelf:stretch": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:bottom:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:columnGap:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:flexDirection:column": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:flexDirection:column-reverse": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:flexDirection:row": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 2 of 272 fixtures; ios: web-only control: the browser without the reset differs by design (4)"
+    },
+    "value:flexDirection:row-reverse": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 2 of 28 fixtures"
+    },
+    "value:flexWrap:wrap": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 56 fixtures"
+    },
+    "value:flexWrap:wrap-reverse": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:gap:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:height:percent": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 26 fixtures"
+    },
+    "value:justifyContent:center": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:justifyContent:flex-end": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:justifyContent:flex-start": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:justifyContent:space-around": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 19 fixtures; ios: finding 3 (8)"
+    },
+    "value:justifyContent:space-between": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 3 (4)"
+    },
+    "value:justifyContent:space-evenly": {
+      "web": "partial",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 21 fixtures; ios: finding 3 (8)"
+    },
+    "value:left:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:margin:auto": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 18 (7)"
+    },
+    "value:margin:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:marginInline:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:marginLeft:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:marginRight:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:marginTop:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:maxHeight:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:maxWidth:percent": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 11 (2)"
+    },
+    "value:minHeight:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:minWidth:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:overflow:hidden": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:overflow:scroll": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:padding:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:paddingBottom:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:paddingLeft:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:paddingRight:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:paddingTop:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:position:absolute": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 18 (7), finding 19 (3)"
+    },
+    "value:right:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:rowGap:percent": {
+      "web": "partial",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07",
+      "notes": "web: Chromium and WebKit disagree in 1 of 2 fixtures"
+    },
+    "value:top:percent": {
+      "web": "supported",
+      "ios": "supported",
+      "android": "planned",
+      "spec": "07"
+    },
+    "value:width:percent": {
+      "web": "supported",
+      "ios": "partial",
+      "android": "planned",
+      "spec": "07",
+      "notes": "ios: finding 11 (9)"
+    }
+  }
+}

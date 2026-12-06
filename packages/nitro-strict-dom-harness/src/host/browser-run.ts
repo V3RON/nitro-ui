@@ -43,7 +43,7 @@ async function runBrowser(type: BrowserType, url: string, dpr: number, names: st
   return { frames: frames, version: version }
 }
 
-export async function runBrowsers(options: { dprs?: readonly number[]; shots?: string } = {}): Promise<ExpectedFile[]> {
+export async function runBrowsers(options: { dprs?: readonly number[]; shots?: string; write?: boolean } = {}): Promise<ExpectedFile[]> {
   const dprs = options.dprs ?? browserDprs
   const names = allFixtures.map((fixture) => fixture.name)
   if (new Set(names).size !== names.length) throw new Error('Fixture names must be unique')
@@ -76,7 +76,7 @@ export async function runBrowsers(options: { dprs?: readonly number[]; shots?: s
         if (comparison.maxDelta > browserDisagreement) file.excluded.push(name)
       }
       files.push(file)
-      writeExpected(file)
+      if (options.write !== false) writeExpected(file)
     }
   } finally {
     await server.close()
