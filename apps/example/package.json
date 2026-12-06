@@ -15,7 +15,8 @@
     "nitro-ui-navigation": "workspace:*",
     "nitro-networking": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
-    "nitro-ui-runtime": "workspace:*"
+    "nitro-ui-runtime": "workspace:*",
+    "nitro-strict-dom": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",

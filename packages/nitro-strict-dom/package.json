@@ -33,7 +33,9 @@
     "@types/bun": "^1.4.2",
     "@types/react": "19.3.0",
     "react": "19.3.0",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "nitro-ui-bundler": "workspace:*",
+    "vite": "8.4.0"
   },
   "license": "MIT",
   "repository": {
