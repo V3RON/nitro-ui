@@ -9,7 +9,12 @@
 
 /** One prepared round of a workload. Only `run` is timed. */
 export type PreparedRound = {
-  run(): void | Promise<void>
+  /**
+   * The timed part. It may resolve with a number of milliseconds, which is then the sample instead of the wall time of the call:
+   * for a workload whose call includes waiting for something that is not its work (the next frame, a scheduler tick). Say in the
+   * workload why, and keep the end-to-end time as well.
+   */
+  run(): void | number | Promise<void | number>
   /** Checks the result after the timed window. Throw to fail the comparison. */
   verify?(): void | Promise<void>
   /** Undoes the round, for example by unmounting, after the timed window. */
@@ -20,6 +25,8 @@ export type Workload = {
   name: string
   /** Called before every round, outside the timed window. */
   prepare(): PreparedRound | Promise<PreparedRound>
+  /** Auxiliary numbers for the result line (medians of what the workload recorded besides the sample), read once after the rounds. */
+  details?(): Record<string, number>
 }
 
 export type Comparison = {
@@ -40,6 +47,36 @@ export type Comparison = {
   differencePercent: number
   /** Interquartile range of the per-round differences, a rough noise measure. */
   differenceIqrMs: number
+  /** Share of the samples (0 to 1) that sit within 1 ms of a multiple of the frame time, per side. */
+  frameAligned: { a: number; b: number }
+  /** What each workload says about its own samples (`Workload.details`). */
+  aDetails?: Record<string, number>
+  bDetails?: Record<string, number>
+  /** Set when the samples look bound to the display refresh instead of to the work: see {@link frameAlignmentWarning}. */
+  warnings: string[]
+}
+
+/** The refresh interval the samples are checked against: 60 Hz. */
+export const frameMs = 1000 / 60
+
+/**
+ * The share of `samples` that lie within `band` ms of a whole multiple (1 or more) of `frame` ms. Samples that are bound to the
+ * display refresh pile up there: in the first Release run of the mount scenario every sample was 49.4 to 50.0 ms, three frames,
+ * whatever the work was. Uniformly spread samples would put about `2 * band / frame` (12%) there.
+ */
+export function frameAlignedShare(samples: number[], frame: number = frameMs, band = 1): number {
+  if (samples.length === 0) return 0
+  const near = samples.filter((sample) => {
+    const multiple = Math.round(sample / frame)
+    return multiple >= 1 && Math.abs(sample - multiple * frame) <= band
+  })
+  return near.length / samples.length
+}
+
+/** Half or more of the samples within 1 ms of a frame multiple is a warning: the window contains a wait for the display, so the numbers cannot show a difference smaller than a frame. */
+export function frameAlignmentWarning(side: string, share: number): string | undefined {
+  if (share < 0.5) return undefined
+  return `${side}: ${Math.round(share * 100)}% of the samples are within 1 ms of a multiple of the ${frameMs.toFixed(2)} ms frame time. The timed window is probably bound to the display refresh and not to the work; do not read differences smaller than a frame from it.`
 }
 
 export type Header = {
@@ -68,8 +105,8 @@ export function median(values: number[]): number {
 async function timeRound(workload: Workload): Promise<number> {
   const round = await workload.prepare()
   const start = performance.now()
-  await round.run()
-  const elapsed = performance.now() - start
+  const reported = await round.run()
+  const elapsed = typeof reported === 'number' ? reported : performance.now() - start
   await round.verify?.()
   await round.reset?.()
   return elapsed
@@ -115,6 +152,10 @@ export async function compare(a: Workload, b: Workload, options: CompareOptions 
     medianDifferenceMs: medianDifferenceMs,
     differencePercent: aMedianMs === 0 ? 0 : (medianDifferenceMs / aMedianMs) * 100,
     differenceIqrMs: quantile(differences, 0.75) - quantile(differences, 0.25),
+    frameAligned: { a: frameAlignedShare(aMs), b: frameAlignedShare(bMs) },
+    aDetails: a.details?.(),
+    bDetails: b.details?.(),
+    warnings: [frameAlignmentWarning(`${a.name}`, frameAlignedShare(aMs)), frameAlignmentWarning(`${b.name}`, frameAlignedShare(bMs))].filter((warning): warning is string => warning !== undefined),
   }
 }
 
@@ -139,6 +180,8 @@ export async function runPairedSuite(options: {
   controlWorkload: Workload
   rounds?: number
   warmup?: number
+  /** Log the done line at the end (default true). A caller that runs several suites in a row logs one itself. */
+  emitDone?: boolean
   /** Called after each comparison, for example to post it to a collector. */
   onResult?(comparison: Comparison): void | Promise<void>
 }): Promise<Comparison[]> {
@@ -149,7 +192,8 @@ export async function runPairedSuite(options: {
   const emit = async (comparison: Comparison) => {
     results.push(comparison)
     const { aMs, bMs, ...summary } = comparison
-    console.log(`${perfTags.result} ${JSON.stringify({ ...summary, aMedianMs: round3(summary.aMedianMs), bMedianMs: round3(summary.bMedianMs), medianDifferenceMs: round3(summary.medianDifferenceMs), differencePercent: Math.round(summary.differencePercent * 10) / 10, differenceIqrMs: round3(summary.differenceIqrMs) })}`)
+    console.log(`${perfTags.result} ${JSON.stringify({ ...summary, aMedianMs: round3(summary.aMedianMs), bMedianMs: round3(summary.bMedianMs), medianDifferenceMs: round3(summary.medianDifferenceMs), differencePercent: Math.round(summary.differencePercent * 10) / 10, differenceIqrMs: round3(summary.differenceIqrMs), frameAligned: { a: Math.round(summary.frameAligned.a * 100) / 100, b: Math.round(summary.frameAligned.b * 100) / 100 } })}`)
+    for (const warning of comparison.warnings) console.warn(`WARNING (${comparison.label}) ${warning}`)
     // The system log truncates long lines (about 1 KB on iOS), so raw samples go out in chunks of 20 per line.
     for (const [side, samples] of [['a', aMs], ['b', bMs]] as const) {
       for (let offset = 0; offset < samples.length; offset += 20) {
@@ -164,7 +208,7 @@ export async function runPairedSuite(options: {
     await emit(await compare(pair.a, pair.b, { rounds: rounds, warmup: warmup, label: pair.label, control: pair.control ?? false }))
   }
   await emit(await control('A/A control after the pairs'))
-  console.log(`${perfTags.done} ${JSON.stringify({ comparisons: results.length })}`)
+  if (options.emitDone !== false) console.log(`${perfTags.done} ${JSON.stringify({ comparisons: results.length })}`)
   return results
 }
 

@@ -4,18 +4,21 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { loadavg } from 'node:os'
 import { resolve } from 'node:path'
 import { compareFrames } from '../compare'
+import { defaultRendererName, isRendererName, rendererNames, supportRendererName } from '../device/names'
+import { checkExclusions, type FixtureRow } from '../expectations'
 import { allFixtures } from '../fixtures'
-import type { Platform } from '../fixture'
-import type { FixtureRow } from '../expectations'
-import { mergeSupport, type SupportFile } from '../support'
+import { browserDprs, platformDpr, type Platform } from '../fixture'
+import { emptyWritten, mergeSupport, type SupportFile, type WrittenFile } from '../support'
 import { runBrowsers } from './browser-run'
 import { parseSets, runDevice } from './device-run'
-import { repoRoot, packageRoot } from './paths'
+import { packageRoot, repoRoot } from './paths'
 import { runPerf } from './perf-run'
 import { runReleaseBench } from './release-bench'
 import { buildReport } from './report'
-import { expectationsPath, judgeLog, loadDeviceLog, loadExpectations, loadExpected, type DeviceLog } from './results'
-import { seedExpectations } from './seed'
+import { dprKey, expectationsPath, judgeLog, loadDeviceLog, loadExpectations, loadExpected, logProblems } from './results'
+import { loadRuns as loadRunsOf } from './runs'
+import { pinExclusions, seedExpectations } from './seed'
+import { writeStyleModules } from './styles'
 
 const argv = process.argv.slice(2)
 const command = argv[0] ?? 'help'
@@ -24,11 +27,19 @@ function option(name: string, fallback?: string): string | undefined {
   const index = argv.indexOf(`--${name}`)
   return index >= 0 ? argv[index + 1] : fallback
 }
+/** Every value of an option that may be repeated or comma separated. */
+function optionList(name: string): string[] {
+  const values: string[] = []
+  argv.forEach((arg, index) => {
+    if (arg === `--${name}` && argv[index + 1] !== undefined) values.push(...argv[index + 1]!.split(',').filter(Boolean))
+  })
+  return values
+}
 const flag = (name: string) => argv.includes(`--${name}`)
 
 const defaultOut = resolve(packageRoot, 'runs', 'latest')
 const outDir = resolve(option('out', defaultOut)!)
-const generatedSupport = resolve(packageRoot, 'generated', 'support.generated.json')
+const supportWrittenPath = resolve(packageRoot, 'support.written.json')
 
 function git(...args: string[]): string {
   const result = Bun.spawnSync(['git', ...args], { cwd: repoRoot })
@@ -46,94 +57,114 @@ function header(extra: string[] = []): string[] {
   ]
 }
 
-function logPathFor(platform: Platform): string {
-  return resolve(option(platform === 'ios' ? 'ios-log' : 'android-log', resolve(outDir, `${platform}.log`))!)
+/** The renderers a run is about: `--renderers a,b` or `--expect-renderer a,b`, default the one `device/names.ts` names (the one `current.ts` exports). */
+function renderersArg(): string[] {
+  const asked = [...optionList('renderers'), ...optionList('expect-renderer')]
+  const names = asked.length === 0 ? [defaultRendererName] : [...new Set(asked)]
+  for (const name of names) if (!isRendererName(name)) throw new Error(`Unknown renderer "${name}". Renderers: ${rendererNames.join(', ')}`)
+  return names
 }
 
-function loadLogs(platforms: Platform[]) {
-  const logs: Partial<Record<Platform, DeviceLog>> = {}
-  for (const platform of platforms) {
-    const path = logPathFor(platform)
-    if (existsSync(path)) logs[platform] = loadDeviceLog(platform, path)
+const platformsArg = (name = 'platforms', fallback = 'ios,android') => option(name, fallback)!.split(',').filter((value) => value === 'ios' || value === 'android') as Platform[]
+
+function logPathFor(platform: Platform, renderer: string, many: boolean): string {
+  const explicit = option(platform === 'ios' ? 'ios-log' : 'android-log')
+  if (explicit !== undefined) {
+    if (many) throw new Error(`--${platform}-log names one log; with several renderers use the default names ${outDir}/${platform}.<renderer>.log`)
+    return resolve(explicit)
   }
-  return logs
+  return resolve(outDir, `${platform}.${renderer}.log`)
 }
 
 function readSupport(path: string): SupportFile | undefined {
   return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as SupportFile) : undefined
 }
 
-/** Merges the generated entries into `packages/nitro-strict-dom/support.json` when milestone 01 has created it. */
-function mergeIntoSupportJson(generated: SupportFile): string {
-  // `--raise`: let measured `supported` replace a recorded `partial` (after a deliberate fix). Default: the worse status wins.
-  const target = resolve(option('merge', resolve(repoRoot, 'packages/nitro-strict-dom/support.json'))!)
-  const existing = readSupport(target)
-  if (existing === undefined) return `support.json not found at ${target}: nothing merged. Generated file: ${generatedSupport}`
-  writeFileSync(target, `${JSON.stringify(mergeSupport(existing, generated, { raise: flag('raise') }), null, 2)}\n`)
-  return `Merged ${Object.keys(generated.entries).length} entries into ${target}`
+function writeJson(path: string, value: unknown) {
+  mkdirSync(resolve(path, '..'), { recursive: true })
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
 }
 
-function report(platforms: Platform[], extraHeader: string[] = []): boolean {
-  const logs = loadLogs(platforms)
+function loadRuns(renderers: string[], platforms: Platform[]) {
+  return loadRunsOf({ renderers: renderers, platforms: platforms, expectations: loadExpectations(), pathOf: (platform, renderer) => logPathFor(platform, renderer, renderers.length > 1) })
+}
+
+/** Judges the logs, writes the report and the run record into `--out` (nothing tracked), and says whether the run failed. */
+function report(): boolean {
+  const renderers = renderersArg()
+  const platforms = platformsArg()
+  const strict = flag('strict')
   const expectations = loadExpectations()
-  const rows: Partial<Record<Platform, FixtureRow[]>> = {}
-  for (const platform of platforms) {
-    const log = logs[platform]
-    if (log !== undefined) rows[platform] = judgeLog(log, expectations)
-  }
-  if (Object.keys(rows).length === 0) {
-    console.error(`No device logs found (looked for ${platforms.map(logPathFor).join(', ')}). Run \`device --platform ios|android\` first.`)
-    return false
-  }
-  const renderers = [...new Set(Object.values(logs).map((log) => log?.renderer))].join(', ')
+  const loaded = loadRuns(renderers, platforms)
+  const supportRenderer = renderers.includes(supportRendererName) ? supportRendererName : renderers[0]!
   const result = buildReport({
-    rows: rows,
-    logs: logs,
+    runs: loaded.runs,
     expectations: expectations,
-    header: header([`Renderer: ${renderers}`, ...Object.values(logs).map((log) => `Log: ${log?.path} (${log?.lines.size} fixtures)`), ...extraHeader]),
+    header: header([`Renderers: ${renderers.join(', ')}`, `Platforms: ${platforms.join(', ')}`, ...loaded.runs.flatMap((run) => Object.values(run.logs).map((log) => `Log: ${log?.path} (${log?.lines.size} fixtures)`))]),
     values: flag('values'),
-    previousSupport: readSupport(generatedSupport),
+    strict: strict,
+    supportRenderer: supportRenderer,
+    problems: loaded.problems,
+    fixtureCount: allFixtures.length,
   })
   mkdirSync(outDir, { recursive: true })
   writeFileSync(resolve(outDir, 'report.md'), result.text)
-  // One record per fixture and platform, for tools that want numbers and not the table.
-  const records = Object.entries(rows).flatMap(([platform, platformRows]) =>
-    (platformRows ?? []).map((row) => ({ name: row.fixture.name, group: row.fixture.group, platform: platform, verdict: row.verdict, maxDelta: Number.isNaN(row.result.maxDelta) ? null : row.result.maxDelta, boundary: row.result.boundary })),
+  // One record per fixture, platform and renderer, for tools that want numbers and not the table.
+  const records = loaded.runs.flatMap((run) =>
+    Object.entries(run.rows).flatMap(([platform, platformRows]) =>
+      (platformRows ?? []).map((row) => ({ renderer: run.renderer, name: row.fixture.name, group: row.fixture.group, platform: platform, verdict: row.verdict, maxDelta: Number.isFinite(row.result.maxDelta) ? row.result.maxDelta : null, boundary: row.result.boundary })),
+    ),
   )
   writeFileSync(resolve(outDir, 'results.json'), `${JSON.stringify(records)}\n`)
+  // The record the `support` step checks before it merges anything.
+  writeJson(resolve(outDir, 'run.json'), { failed: result.failed, strict: strict, renderers: renderers, platforms: platforms, supportRenderer: supportRenderer, commit: git('rev-parse', 'HEAD'), date: new Date().toISOString(), reasons: result.reasons })
+  if (result.support !== undefined) writeJson(resolve(outDir, 'support.generated.json'), result.support)
   console.log(result.text)
-  mkdirSync(resolve(packageRoot, 'generated'), { recursive: true })
-  writeFileSync(generatedSupport, `${JSON.stringify(result.support, null, 2)}\n`)
-  writeFileSync(resolve(outDir, 'support.generated.json'), `${JSON.stringify(result.support, null, 2)}\n`)
-  console.log(`Wrote ${resolve(outDir, 'report.md')} and ${generatedSupport}`)
-  console.log(mergeIntoSupportJson(result.support))
-  if (flag('update-expectations')) {
-    const updated = seedExpectations(Object.values(rows).flat() as FixtureRow[], expectations, 'update')
-    writeFileSync(expectationsPath, `${JSON.stringify(updated, null, 2)}\n`)
-    console.log(`Updated ${expectationsPath}`)
-  }
+  console.log(`Wrote ${resolve(outDir, 'report.md')}, results.json, run.json and support.generated.json. Nothing tracked was changed; run \`support\` to merge into support.json after a passing run.`)
   return result.failed
 }
 
-/** Re-renders every fixture in both browsers and compares with the committed frames. Drift means the reset, the renderer or a browser changed. */
-async function verifyBrowsers(): Promise<{ drift: string[]; lines: string[] }> {
+/** Merges the generated entries of a passing run into `packages/nitro-strict-dom/support.json`, and records which statuses the harness wrote. */
+function support(): void {
+  const runPath = resolve(outDir, 'run.json')
+  const generatedPath = resolve(outDir, 'support.generated.json')
+  if (!existsSync(runPath) || !existsSync(generatedPath)) throw new Error(`No report in ${outDir}. Run \`report\` first (same --out).`)
+  const run = JSON.parse(readFileSync(runPath, 'utf8')) as { failed: boolean; strict: boolean; platforms: Platform[]; reasons: string[] }
+  if (run.failed) throw new Error(`The run in ${outDir} failed, so nothing is merged into support.json:\n- ${run.reasons.join('\n- ')}`)
+  const generated = JSON.parse(readFileSync(generatedPath, 'utf8')) as SupportFile
+  const target = resolve(option('merge', resolve(repoRoot, 'packages/nitro-strict-dom/support.json'))!)
+  const existing = readSupport(target)
+  if (existing === undefined) throw new Error(`support.json not found at ${target}`)
+  const written = existsSync(supportWrittenPath) ? (JSON.parse(readFileSync(supportWrittenPath, 'utf8')) as WrittenFile) : emptyWritten()
+  const result = mergeSupport(existing, generated, { raise: optionList('raise'), written: written })
+  writeFileSync(target, `${JSON.stringify(result.support, null, 2)}\n`)
+  writeJson(option('written', supportWrittenPath)!, result.written)
+  console.log(`Merged ${Object.keys(generated.entries).length} generated entries into ${target}: ${result.changed.length} changed${result.changed.length > 0 ? ` (${result.changed.slice(0, 20).join(', ')}${result.changed.length > 20 ? ', ...' : ''})` : ''}. Statuses written by the harness are tracked in ${supportWrittenPath}.`)
+}
+
+/** Re-renders every fixture in both browsers and compares with the committed frames at 0.01 px. `meta.generatedAt` changes every run, so the files are not diffed as text. */
+async function verifyBrowsers(): Promise<{ problems: string[]; lines: string[] }> {
   const files = await runBrowsers({ write: false })
-  const drift: string[] = []
+  const problems: string[] = []
   const lines: string[] = []
+  const excludedByDpr: Record<string, string[]> = {}
   for (const file of files) {
     const committed = loadExpected(file.meta.dpr)
     let local = 0
-    for (const [name, fresh] of Object.entries(file.fixtures)) {
+    for (const name of new Set([...Object.keys(file.fixtures), ...Object.keys(committed.fixtures)])) {
+      const fresh = file.fixtures[name]
       const old = committed.fixtures[name]
-      const same = old !== undefined && compareFrames(old.chromium, fresh.chromium, 0.01).ok && compareFrames(old.webkit, fresh.webkit, 0.01).ok
+      const same = old !== undefined && fresh !== undefined && compareFrames(old.chromium, fresh.chromium, 0.01).ok && compareFrames(old.webkit, fresh.webkit, 0.01).ok
       if (!same) {
         local++
-        drift.push(`${name} @${file.meta.dpr}x`)
+        problems.push(`${name} @${file.meta.dpr}x differs from the committed browser frames (or is not committed)`)
       }
     }
+    excludedByDpr[dprKey(file.meta.dpr)] = file.excluded
     lines.push(`web ${file.meta.dpr}x: ${file.meta.fixtureCount} fixtures in Chromium ${file.meta.chromium} and WebKit ${file.meta.webkit}, ${file.excluded.length} excluded (browsers disagree), ${local} differ from the committed frames`)
   }
-  return { drift: drift, lines: lines }
+  problems.push(...checkExclusions(loadExpectations(), excludedByDpr, allFixtures.length))
+  return { problems: problems, lines: lines }
 }
 
 async function withAndroidLock<T>(run: () => Promise<T>): Promise<T> {
@@ -157,74 +188,112 @@ async function withAndroidLock<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-async function deviceLeg(platform: Platform): Promise<boolean> {
+async function deviceLeg(platform: Platform, renderer: string, skipBuild: boolean): Promise<void> {
   const device = platform === 'ios' ? option('ios-device', process.env.NSD_IOS_DEVICE) : option('android-device', process.env.NSD_ANDROID_DEVICE ?? 'emulator-5554')
   if (device === undefined) throw new Error('Pass --ios-device <simulator UDID> or set NSD_IOS_DEVICE')
-  const run = () => runDevice({ platform: platform, device: device, sets: parseSets(option('sets')), skipBuild: flag('skip-build'), outDir: outDir, testTimeout: Number(option('test-timeout', '20000')), verbose: flag('verbose') })
+  const run = () => runDevice({ platform: platform, device: device, sets: parseSets(option('sets')), renderer: renderer, skipBuild: skipBuild, outDir: outDir, testTimeout: Number(option('test-timeout', '20000')), verbose: flag('verbose') })
   const { logPath, exitCode } = await (platform === 'android' ? withAndroidLock(run) : run())
-  console.log(`${platform}: log ${logPath}, nitro-ui exit code ${exitCode}`)
-  return true
+  console.log(`${platform}: ${renderer}: log ${logPath}, nitro-ui exit code ${exitCode}`)
 }
-
-const platformsArg = () => (option('platforms', 'ios,android')!.split(',').filter((name) => name === 'ios' || name === 'android') as Platform[])
 
 switch (command) {
   case 'browser': {
+    if (flag('check')) {
+      const { problems, lines } = await verifyBrowsers()
+      for (const line of lines) console.log(line)
+      if (problems.length > 0) {
+        console.log(`BROWSER CHECK FAILED (${problems.length}):\n- ${problems.slice(0, 30).join('\n- ')}${problems.length > 30 ? '\n- ...' : ''}`)
+        process.exitCode = 1
+      } else console.log('Browser check passed: the committed frames match a fresh render within 0.01 px and every exclusion is pinned.')
+      break
+    }
     const files = await runBrowsers({ shots: option('shots') })
     for (const file of files) console.log(`dpr ${file.meta.dpr}: ${file.meta.fixtureCount} fixtures, Chromium ${file.meta.chromium}, WebKit ${file.meta.webkit}, ${file.excluded.length} excluded where the browsers disagree: ${file.excluded.join(', ')}`)
+    const stale = checkExclusions(loadExpectations(), Object.fromEntries(files.map((file) => [dprKey(file.meta.dpr), file.excluded])), allFixtures.length)
+    if (stale.length > 0) console.log(`Exclusions to review in expectations.json (\`expectations pin\`):\n- ${stale.join('\n- ')}`)
     break
   }
   case 'device': {
     const platform = option('platform') as Platform | undefined
     if (platform !== 'ios' && platform !== 'android') throw new Error('Pass --platform ios|android')
-    await deviceLeg(platform)
+    let first = true
+    for (const renderer of renderersArg()) {
+      await deviceLeg(platform, renderer, flag('skip-build') || !first)
+      first = false
+    }
     break
   }
   case 'report': {
-    process.exitCode = report(platformsArg()) ? 1 : 0
+    process.exitCode = report() ? 1 : 0
     break
   }
   case 'support': {
-    const support = readSupport(generatedSupport)
-    if (support === undefined) throw new Error(`No generated support file at ${generatedSupport}. Run \`report\` first.`)
-    console.log(mergeIntoSupportJson(support))
+    support()
     break
   }
   case 'expectations': {
-    // Seeds expectations.json from the device logs: every fixture that differs becomes a known difference with the finding that findingOf() assigns.
-    const logs = loadLogs(platformsArg())
-    const rows = Object.values(logs).flatMap((log) => (log === undefined ? [] : judgeLog(log, { version: 1, known: {} })))
-    const seeded = seedExpectations(rows, { version: 1, known: {} }, 'seed')
-    writeFileSync(expectationsPath, `${JSON.stringify(seeded, null, 2)}\n`)
-    console.log(`Wrote ${Object.keys(seeded.known).length} known differences to ${expectationsPath}`)
+    // `seed`: every fixture that differs becomes a known difference with its finding (first run, or a deliberate reset).
+    // `update`: re-records the differences that changed and drops the ones that are gone. `pin`: pins the browsers' exclusions.
+    // All three rewrite expectations.json, which is tracked and reviewed like code. Logs are read for the renderers and platforms given.
+    const mode = argv[1] === 'seed' || argv[1] === 'update' || argv[1] === 'pin' ? argv[1] : undefined
+    if (mode === undefined) throw new Error('Usage: expectations seed|update|pin [--renderers a,b] [--platforms ios,android]')
+    const platforms = platformsArg()
+    let expectations = mode === 'seed' ? { ...loadExpectations(), renderers: {} } : loadExpectations()
+    if (mode !== 'pin') {
+      const loaded = loadRuns(renderersArg(), platforms)
+      if (loaded.problems.length > 0) throw new Error(`Cannot record expectations from logs that have problems:\n- ${loaded.problems.join('\n- ')}`)
+      for (const run of loaded.runs) expectations = seedExpectations(Object.values(run.rows).flat() as FixtureRow[], run.renderer, expectations, mode)
+    }
+    const dprs = [...new Set(platforms.map((platform) => platformDpr[platform]))]
+    expectations = pinExclusions(expectations, Object.fromEntries(dprs.map((dpr) => [dprKey(dpr), loadExpected(dpr).excluded])))
+    writeJson(expectationsPath, expectations)
+    console.log(`Wrote ${expectationsPath}: ${Object.entries(expectations.renderers).map(([name, value]) => `${name}: ${Object.keys(value.known).length} known differences`).join(', ')}; excluded ${Object.entries(expectations.excluded).map(([dpr, names]) => `${names.length} at ${dpr}x`).join(', ')}`)
     break
   }
   case 'all': {
     const wanted = option('platforms', 'web,ios,android')!.split(',')
+    const renderers = renderersArg()
     let failed = false
     const extra: string[] = []
     if (wanted.includes('web') && !flag('skip-browser')) {
-      const { drift, lines } = await verifyBrowsers()
+      const { problems, lines } = await verifyBrowsers()
       for (const line of lines) console.log(line)
       extra.push(...lines)
-      if (drift.length > 0) {
+      if (problems.length > 0) {
         failed = true
-        console.log(`WEB DRIFT: ${drift.length} fixtures differ from the committed browser frames: ${drift.slice(0, 20).join(', ')}`)
+        console.log(`WEB CHECK FAILED: ${problems.length} problems: ${problems.slice(0, 20).join('; ')}`)
       }
     }
     const platforms = wanted.filter((name) => name === 'ios' || name === 'android') as Platform[]
-    for (const platform of platforms) await deviceLeg(platform)
-    failed = (platforms.length > 0 ? report(platforms, extra) : false) || failed
+    for (const platform of platforms) {
+      let first = true
+      for (const renderer of renderers) {
+        await deviceLeg(platform, renderer, flag('skip-build') || !first)
+        first = false
+      }
+    }
+    // `report` reads --platforms as device platforms only.
+    if (platforms.length > 0) {
+      argv.splice(argv.indexOf('--platforms'), 2, '--platforms', platforms.join(','))
+      failed = report() || failed
+    }
     process.exitCode = failed ? 1 : 0
     break
   }
+  case 'styles': {
+    // Prepared for milestone 04: one `css.create` module per fixture, so `html.*` can be tested through static rules.
+    const target = resolve(option('to', resolve(packageRoot, 'generated', 'styles'))!)
+    const count = writeStyleModules(target, flag('check'))
+    console.log(`${flag('check') ? 'Checked' : 'Wrote'} ${count} style modules in ${target}`)
+    break
+  }
   case 'perf': {
-    // The paired mount comparison on a device: View against the renderer chosen in device/current.ts, A/A controls around it.
+    // The paired mount comparison on a device: View against the candidate renderer, A/A controls around it.
     const platform = option('platform', 'ios') as Platform
     const device = platform === 'ios' ? option('ios-device', process.env.NSD_IOS_DEVICE) : option('android-device', 'emulator-5554')
     if (device === undefined) throw new Error('Pass --ios-device or set NSD_IOS_DEVICE')
     if (flag('release')) {
-      console.log(await runReleaseBench({ platform: platform, device: device, outDir: outDir, releaseLock: option('release-lock'), emulatorLock: option('android-lock'), owner: option('lock-owner', '02-harness')!, skipBuild: flag('skip-build'), timeoutSeconds: Number(option('timeout', '1200')) }))
+      console.log(await runReleaseBench({ platform: platform, device: device, outDir: outDir, releaseLock: option('release-lock'), emulatorLock: option('android-lock'), owner: option('lock-owner', '02-harness')!, skipBuild: flag('skip-build'), timeoutSeconds: Number(option('timeout', '1200')), counts: option('counts') === undefined ? undefined : optionList('counts').map(Number) }))
       break
     }
     const run = () => runPerf({ platform: platform, device: device, outDir: outDir, skipBuild: flag('skip-build'), verbose: flag('verbose') })
@@ -233,17 +302,19 @@ switch (command) {
   }
   case 'acceptance': {
     // Acceptance 2 of spec 02: a deliberately wrong default (flexDirection flipped in the device renderer) must fail the run.
-    const platform = (option('platform', 'ios') as Platform)
+    const platform = option('platform', 'ios') as Platform
     const device = platform === 'ios' ? option('ios-device', process.env.NSD_IOS_DEVICE) : option('android-device', 'emulator-5554')
     if (device === undefined) throw new Error('Pass --ios-device or set NSD_IOS_DEVICE')
+    const base = defaultRendererName
     const run = () => runDevice({ platform: platform, device: device, sets: [], patterns: ['dom.parity.sabotage'], skipBuild: flag('skip-build'), outDir: outDir, logName: `${platform}-sabotage`, testTimeout: 20000, verbose: flag('verbose') })
     const { logPath } = await (platform === 'android' ? withAndroidLock(run) : run())
     const log = loadDeviceLog(platform, logPath)
-    const rows = judgeLog(log, loadExpectations(), allFixtures.filter((fixture) => log.lines.has(fixture.name)))
+    const problems = logProblems(log, { renderer: `${base}+flipped-flexDirection`, allowUnknownRenderer: true })
+    const rows = judgeLog(log, loadExpectations(), base, allFixtures.filter((fixture) => log.lines.has(fixture.name)))
     const regressions = rows.filter((row) => row.verdict === 'regression')
-    console.log(`Sabotaged renderer (${log.renderer}): ${rows.length} fixtures measured, ${regressions.length} regressions reported`)
+    console.log(`Sabotaged renderer (${log.renderers.join(', ')}): ${rows.length} fixtures measured, ${regressions.length} regressions reported${problems.length > 0 ? `, ${problems.length} problems: ${problems.join('; ')}` : ''}`)
     for (const row of regressions.slice(0, 12)) console.log(`  REGRESSION ${row.fixture.name} (max ${Math.round(row.result.maxDelta * 1000) / 1000})`)
-    if (rows.length === 0 || regressions.length === 0) {
+    if (problems.length > 0 || rows.length === 0 || regressions.length === 0) {
       console.log('ACCEPTANCE 2 FAILED: the flipped default did not fail the run')
       process.exitCode = 1
     } else console.log('ACCEPTANCE 2 passed: the flipped default fails the run, as it must')
@@ -251,13 +322,20 @@ switch (command) {
   }
   default:
     console.log(`Usage: bun src/host/cli.ts <command> [options]
-  browser                      Render all fixtures in Chromium and WebKit at 3x and 2.625x and write expected/dpr-<dpr>.json
-  device --platform ios|android [--ios-device UDID] [--android-device serial] [--sets core,followup,finding20] [--skip-build] [--out dir]
-  report [--platforms ios,android] [--values] [--update-expectations] [--ios-log f] [--android-log f]
-  support [--merge path/to/support.json] [--raise]
-  expectations [--platforms ios,android]   Seed expectations.json from the logs in --out (first-time or after a deliberate reset)
-  all [--platforms web,ios,android] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--android-lock dir]
-  perf [--platform ios|android] [--release [--release-lock dir] [--android-lock dir]]   Paired mount comparison (View against the chosen renderer), raw samples to perf-[release-]<platform>.jsonl. Debug by default; --release builds and runs a Release app
+  browser [--check]            Render all fixtures in Chromium and WebKit at ${browserDprs.map((dpr) => `${dpr}x`).join(' and ')} and write expected/dpr-<dpr>.json. --check renders into memory instead and compares
+                               with the committed frames at 0.01 px (what CI runs), and checks that every exclusion is pinned
+  device --platform ios|android [--renderers nitro-view,html-div] [--ios-device UDID] [--android-device serial] [--sets core,followup,finding20] [--skip-build] [--out dir]
+                               One log per renderer: <out>/<platform>.<renderer>.log. Every PARITY line gets the device's pixel ratio
+  report [--platforms ios,android] [--expect-renderer nitro-view[,html-div]] [--strict] [--values] [--out dir]
+                               Judges the logs. Fails on a regression, a fixture without usable frames, a missing log for a requested platform,
+                               a log of another or of mixed renderers, a wrong pixel ratio, an exclusion that is not pinned, and with --strict a fixed difference.
+                               Writes report.md, results.json, run.json and support.generated.json into --out. Nothing tracked.
+  support [--out dir] [--merge path/to/support.json] [--raise key[,key]]
+                               After a passing report: merges the generated statuses into support.json and records which ones the harness wrote
+  expectations seed|update|pin [--renderers a,b] [--platforms ios,android]   Rewrites expectations.json (tracked) from the logs in --out
+  all [--platforms web,ios,android] [--renderers a,b] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--strict] [--android-lock dir]
+  styles [--check] [--to dir]  Writes one css.create module per fixture (prepared for milestone 04)
+  perf [--platform ios|android] [--counts 250,500,1000,2000] [--release [--release-lock dir] [--android-lock dir]]   Paired mount comparison (View against the candidate renderer), raw samples to perf-[release-]<platform>.jsonl
   acceptance [--platform ios|android] [--android-lock dir]   Run a sabotaged renderer and require the report to fail
 Logs and report go to --out (default runs/latest).`)
 }

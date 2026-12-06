@@ -22,6 +22,8 @@
     "./timing": "./src/timing/index.ts",
     "./package.json": "./package.json",
     "./device/view": "./src/device/renderers/view.tsx",
+    "./device/renderers": "./src/device/renderers/index.tsx",
+    "./device/names": "./src/device/names.ts",
     "./perf": "./src/perf/index.ts",
     "./perf/suite": "./src/perf/suite.tsx",
     "./perf/bench-entry": "./src/perf/benchEntry.tsx"

@@ -1,5 +1,5 @@
 import { blamedFeatures, featuresOf, type FeatureKey } from './features'
-import { isKnown, type Expectations, type FixtureRow } from './expectations'
+import { isKnown, type FixtureRow, type Known } from './expectations'
 import { allFixtures } from './fixtures'
 import type { Fixture, Platform } from './fixture'
 
@@ -29,7 +29,7 @@ function tallyFor(map: Map<FeatureKey, Tally>, key: FeatureKey): Tally {
  *   difference does not taint every property the fixture happens to set. A recorded difference without a finding counts for nothing.
  * - `supported`: it has matching fixtures and no differing one. `partial`: at least one differing fixture. `planned`: no fixture ran.
  */
-export function tallyPlatform(rows: FixtureRow[], expectations: Expectations): Map<FeatureKey, Tally> {
+export function tallyPlatform(rows: FixtureRow[], known: Record<string, Known>): Map<FeatureKey, Tally> {
   const map = new Map<FeatureKey, Tally>()
   for (const row of rows) {
     if (row.verdict === 'excluded' || row.verdict === 'missing') continue
@@ -37,12 +37,12 @@ export function tallyPlatform(rows: FixtureRow[], expectations: Expectations): M
       for (const key of featuresOf(row.fixture)) tallyFor(map, key).pass++
       continue
     }
-    const known = isKnown(expectations, row.fixture.name, row.platform)
+    const entry = isKnown(known, row.fixture.name, row.platform)
     // A recorded difference with no finding is a property of the measurement (a control, a browser rounding quirk, a tolerance
     // the pixel grid cannot meet), not of a feature. It counts for no feature.
-    if (known !== undefined && known.finding === null) continue
-    const label = known === undefined || known.finding === null ? (known === undefined ? 'unexpected difference' : known.cause) : `finding ${known.finding}`
-    for (const key of blamedFeatures(known?.finding ?? null, row.fixture)) {
+    if (entry !== undefined && entry.finding === null) continue
+    const label = entry === undefined || entry.finding === null ? (entry === undefined ? 'unexpected difference' : entry.cause) : `finding ${entry.finding}`
+    for (const key of blamedFeatures(entry?.finding ?? null, row.fixture)) {
       const tally = tallyFor(map, key)
       tally.fail++
       tally.findings.set(label, (tally.findings.get(label) ?? 0) + 1)
@@ -60,7 +60,8 @@ function statusOf(tally: Tally | undefined): SupportStatus {
 export type SupportInput = {
   /** Judged rows per platform. A platform that was not run is absent and keeps its previous status, or is `planned`. */
   rows: Partial<Record<Platform, FixtureRow[]>>
-  expectations: Expectations
+  /** The known differences of the renderer the table is generated from. */
+  known: Record<string, Known>
   /** Fixtures the browsers disagree on, per fixture name, at either pixel ratio. */
   browserExcluded: Set<string>
   /** A previous generated file, for platforms that were not run. */
@@ -73,7 +74,7 @@ export function buildSupport(input: SupportInput): SupportFile {
   const tallies: Partial<Record<Platform, Map<FeatureKey, Tally>>> = {}
   for (const platform of ['ios', 'android'] as const) {
     const rows = input.rows[platform]
-    if (rows !== undefined) tallies[platform] = tallyPlatform(rows, input.expectations)
+    if (rows !== undefined) tallies[platform] = tallyPlatform(rows, input.known)
   }
   const webTally = new Map<FeatureKey, { total: number; excluded: number }>()
   for (const fixture of fixtures) {
@@ -88,8 +89,10 @@ export function buildSupport(input: SupportInput): SupportFile {
   for (const key of [...webTally.keys()].sort()) {
     const web = webTally.get(key)!
     const notes: string[] = []
-    // The web is the reference. A disagreement between Chromium and WebKit in some fixture is a caveat, not a lack of support.
-    const entry: SupportEntry = { web: 'supported', ios: 'planned', android: 'planned', spec: layoutSpec }
+    // The web column stays `planned`. What the harness compares with the devices is plain DOM, not the web output of
+    // `nitro-strict-dom` (which does not exist yet), so nothing here can say that `nitro-strict-dom` is supported on the web.
+    // A disagreement between Chromium and WebKit in some fixture is only a caveat in the notes.
+    const entry: SupportEntry = { web: 'planned', ios: 'planned', android: 'planned', spec: layoutSpec }
     if (web.excluded > 0) notes.push(`web: Chromium and WebKit disagree in ${web.excluded} of ${web.total} fixtures, which are left out of the counts`)
     for (const platform of ['ios', 'android'] as const) {
       const tally = tallies[platform]
@@ -113,37 +116,79 @@ export function buildSupport(input: SupportInput): SupportFile {
 const rank: Record<SupportStatus, number> = { unsupported: 0, partial: 1, supported: 2, planned: 3 }
 
 /**
- * Merges generated statuses into a `support.json` written by milestone 01 (or an older generated file).
- * - A key only one file has is kept as it is.
- * - Per platform, `planned` in the generated file means "not measured here" and never overwrites. An old `planned` is replaced.
- *   An old `unsupported` stays (the compiler rejects it, nothing here can see that).
- * - Otherwise the worse of the two wins, so a caveat recorded by hand (`partial`, with its note) is not erased by fixtures
- *   that happen not to cover it. Pass `raise` to let a generated `supported` replace an old `partial`, for the run that follows a
- *   deliberate fix.
- * - The old `spec` stays (milestone 01 knows which spec owns a key). Notes of the old entry stay and the generated notes are
- *   appended, unless they are already there.
+ * What the harness wrote into `support.json` the last time the `support` step ran, so the next run can tell a status it wrote
+ * (and may rewrite, up or down) from one a person recorded by hand (which only a deliberate `--raise <key>` replaces).
+ * Lives next to the harness, in `support.written.json`.
  */
-export function mergeSupport(existing: SupportFile, generated: SupportFile, options: { raise?: boolean } = {}): SupportFile {
+export type WrittenFile = {
+  version: 1
+  entries: Record<string, { ios?: SupportStatus; android?: SupportStatus; web?: SupportStatus; /** The note the harness appended, so a rerun replaces it. */ note?: string }>
+}
+
+export const emptyWritten = (): WrittenFile => ({ version: 1, entries: {} })
+
+export type MergeOptions = {
+  /** Keys for which a generated status replaces a status recorded by hand, also when it is better (after a deliberate fix). */
+  raise?: string[]
+  written?: WrittenFile
+}
+
+export type MergeResult = { support: SupportFile; written: WrittenFile; changed: string[] }
+
+/**
+ * Merges generated statuses into a `support.json` written by milestone 01 (or an older generated file). Run only by the `support`
+ * step, after a passing run.
+ * - A key only one file has is kept as it is (a new generated key is added).
+ * - Per platform, `planned` in the generated file means "not measured here" and never overwrites. The old `unsupported` stays
+ *   (the compiler rejects it; nothing here can see that).
+ * - A status the harness wrote last time (it equals the one in `written`) is the harness's own: the new generated status replaces it, better
+ *   or worse, so a `partial` from an earlier bad run does not stick after a clean run.
+ * - A status recorded by hand is only ever lowered: the worse of the two wins, so a caveat written by hand (`partial`, with its note)
+ *   is not erased by fixtures that happen not to cover it. `raise: [key]` lets the generated status replace it for that key only.
+ * - The old `spec` stays. A note the harness wrote last time is replaced by the new one, never appended to it; notes written
+ *   by hand stay.
+ */
+export function mergeSupport(existing: SupportFile, generated: SupportFile, options: MergeOptions = {}): MergeResult {
   if (existing.version !== 1) throw new Error(`Cannot merge into support.json version ${String(existing.version)}`)
+  const raise = new Set(options.raise ?? [])
+  const written: WrittenFile = (JSON.parse(JSON.stringify(options.written ?? emptyWritten())) as WrittenFile)
   const entries: Record<string, SupportEntry> = { ...existing.entries }
+  const changed: string[] = []
+  for (const key of raise) if (existing.entries[key] === undefined && generated.entries[key] === undefined) throw new Error(`--raise ${key}: no such key in support.json or in the generated file`)
   for (const [key, next] of Object.entries(generated.entries)) {
     const old = existing.entries[key]
+    const mine = written.entries[key] ?? {}
     if (old === undefined) {
       entries[key] = next
+      written.entries[key] = { ...Object.fromEntries((['web', 'ios', 'android'] as const).filter((platform) => next[platform] !== 'planned').map((platform) => [platform, next[platform]])), ...(next.notes === undefined ? {} : { note: next.notes }) }
+      changed.push(key)
       continue
     }
     const merged: SupportEntry = { web: old.web, ios: old.ios, android: old.android, spec: old.spec }
+    const wrote: NonNullable<WrittenFile['entries'][string]> = { ...mine }
     for (const platform of ['web', 'ios', 'android'] as const) {
       const before = old[platform]
       const after = next[platform]
       if (after === 'planned' || before === 'unsupported') continue
-      if (before === 'planned' || options.raise === true) merged[platform] = after
+      const ownStatus = mine[platform] === before
+      const replaces = before === 'planned' || ownStatus || raise.has(key)
+      if (replaces) merged[platform] = after
       else merged[platform] = rank[after] < rank[before] ? after : before
+      // The harness owns a status it replaced or lowered. A status recorded by hand that happens to equal the generated one stays the person's.
+      if (replaces || rank[after] < rank[before]) wrote[platform] = after
+      else delete wrote[platform]
     }
-    const notes = [old.notes, next.notes].filter((note): note is string => note !== undefined && note !== '')
-    const unique = notes.filter((note, index) => !notes.slice(0, index).some((earlier) => earlier.includes(note)))
-    if (unique.length > 0) merged.notes = unique.join(' ')
+    // The old note minus the one the harness wrote, plus the new harness note.
+    let kept = old.notes ?? ''
+    if (mine.note !== undefined) kept = kept.replace(mine.note, '').replace(/\s{2,}/g, ' ').trim()
+    const notes = [kept, next.notes ?? ''].filter((note) => note !== '')
+    if (notes.length > 0) merged.notes = notes.join(' ')
+    if (next.notes !== undefined) wrote.note = next.notes
+    else delete wrote.note
     entries[key] = merged
+    if (Object.keys(wrote).length > 0) written.entries[key] = wrote
+    else delete written.entries[key]
+    if (JSON.stringify(merged) !== JSON.stringify(old)) changed.push(key)
   }
-  return { version: 1, entries: entries }
+  return { support: { version: 1, entries: entries }, written: written, changed: changed }
 }

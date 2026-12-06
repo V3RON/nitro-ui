@@ -45,7 +45,7 @@ export async function runPerf(options: { platform: Platform; device: string; out
     const value = record.value as Record<string, unknown>
     if (record.tag === perfTags.header) lines.push(`Header: ${JSON.stringify(value)}`)
     if (record.tag === perfTags.result) {
-      lines.push(`${String(value.label)}: ${String(value.aMedianMs)} ms vs ${String(value.bMedianMs)} ms, difference ${String(value.differencePercent)}% (IQR ${String(value.differenceIqrMs)} ms)${value.control === true ? ' [control]' : ''}`)
+      lines.push(`${String(value.label)}: ${String(value.aMedianMs)} ms vs ${String(value.bMedianMs)} ms, difference ${String(value.differencePercent)}% (IQR ${String(value.differenceIqrMs)} ms)${value.control === true ? ' [control]' : ''}${Array.isArray(value.warnings) && value.warnings.length > 0 ? `\n  WARNING: ${(value.warnings as string[]).join('\n  WARNING: ')}` : ''}`)
     }
   }
   lines.push(`Host load (1 min) before ${loadBefore.toFixed(1)}, after ${loadAfter.toFixed(1)}. Raw samples: ${jsonl}`)

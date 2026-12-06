@@ -47,6 +47,8 @@ export type ReleaseBenchOptions = {
   /** Reuse the installed Release app instead of building one. */
   skipBuild: boolean
   timeoutSeconds: number
+  /** Leaf counts to run, one comparison each (default 1000). More than one is the scaling check: time should grow with the count. */
+  counts?: number[]
 }
 
 /** Builds the Release app with the benchmark entry staged, installs it on the device. The entry is restored afterwards, also on failure. */
@@ -55,6 +57,10 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   mkdirSync(resolve(repoRoot, '.build'), { recursive: true })
   if (!existsSync(backup)) copyFileSync(entry, backup)
   writeFileSync(entry, "import 'nitro-strict-dom-harness/perf/bench-entry'\n")
+  // The leaf counts are baked into the bundle: stage the config like the entry, and restore it afterwards.
+  const configPath = resolve(repoRoot, 'packages/nitro-strict-dom-harness/src/perf/benchConfig.ts')
+  const configBackup = readFileSync(configPath, 'utf8')
+  if (options.counts !== undefined) writeFileSync(configPath, `export const benchConfig = { counts: ${JSON.stringify(options.counts)}, rounds: 30, warmup: 3 }\n`)
   try {
     if (options.platform === 'ios') {
       writeFileSync(resolve(repoRoot, '.build/simulator.xcconfig'), 'ARCHS = arm64\n')
@@ -76,6 +82,7 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   } finally {
     copyFileSync(backup, entry)
     rmSync(backup, { force: true })
+    writeFileSync(configPath, configBackup)
   }
 }
 
@@ -142,7 +149,7 @@ export async function runReleaseBench(options: ReleaseBenchOptions): Promise<str
   for (const record of records) {
     const value = record.value as Record<string, unknown>
     if (record.tag === perfTags.header) lines.push(`Header: ${JSON.stringify(value)}`)
-    if (record.tag === perfTags.result) lines.push(`${String(value.label)}: ${String(value.aMedianMs)} ms vs ${String(value.bMedianMs)} ms, difference ${String(value.differencePercent)}% (IQR ${String(value.differenceIqrMs)} ms)${value.control === true ? ' [control]' : ''}`)
+    if (record.tag === perfTags.result) lines.push(`${String(value.label)}: ${String(value.aMedianMs)} ms vs ${String(value.bMedianMs)} ms, difference ${String(value.differencePercent)}% (IQR ${String(value.differenceIqrMs)} ms)${value.control === true ? ' [control]' : ''}${Array.isArray(value.warnings) && value.warnings.length > 0 ? `\n  WARNING: ${(value.warnings as string[]).join('\n  WARNING: ')}` : ''}`)
     if (record.tag === perfTags.done && 'error' in value) lines.push(`ERROR: ${String(value.error)}`)
   }
   lines.push(`Host load (1 min) before ${loadBefore.toFixed(1)}, after build ${loadAfterBuild.toFixed(1)}, after run ${loadAfter.toFixed(1)}. Raw samples: ${jsonl}`)

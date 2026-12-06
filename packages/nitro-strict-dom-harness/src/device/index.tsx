@@ -3,6 +3,7 @@ import { Platform } from 'nitro-ui-core'
 import type { ReactNode } from 'react'
 import { colorFor, defaultViewport, wrapperId, type Fixture, type FixtureNode, type Frames, type Rect } from '../fixture'
 import type { DeviceRenderer, FrameSource, NodeRef } from './renderer'
+import { plainFrame } from './frame'
 
 export type { BoxProps, DeviceRenderer, FrameSource, NodeRef } from './renderer'
 
@@ -40,10 +41,10 @@ export function fixtureElement(renderer: DeviceRenderer, fixture: Fixture, regis
 function readFrames(registry: Registry): Frames {
   const wrapper = registry.get(wrapperId)
   if (wrapper === undefined) return {}
-  const origin = wrapper.getFrameInWindow()
+  const origin = plainFrame(wrapper.getFrameInWindow())
   const frames: Frames = {}
   for (const [id, source] of registry) {
-    const frame = source.getFrameInWindow()
+    const frame = plainFrame(source.getFrameInWindow())
     frames[id] = { x: frame.x - origin.x, y: frame.y - origin.y, width: frame.width, height: frame.height }
   }
   return frames
@@ -97,19 +98,23 @@ export async function measureOnDevice(renderer: DeviceRenderer, fixture: Fixture
 }
 
 /**
- * Registers one test per fixture. Each test measures the fixture and logs one `PARITY {json}` line that the host's `report`
- * command reads. The test fails only when no frames can be read: whether the frames equal the browser's is judged on the host,
- * against the expectations, so a known difference does not turn the device run red and a regression does turn the report red.
- * The tag says which renderer made the frames, so a log from the `html.*` renderer is never read as one from `View`.
+ * Registers one test per fixture and renderer, in one `describe` block per renderer named `<label> [<renderer name>]`, so the
+ * host can run one renderer or all with `nitro-ui test -t`. Each test measures the fixture and logs one `PARITY {json}` line that
+ * the host's `report` command reads. The test fails only when no frames can be read: whether the frames equal the browser's is
+ * judged on the host, against the expectations, so a known difference does not turn the device run red and a regression does
+ * turn the report red. The tag says which renderer made the frames, so a log from `html-div` is never read as one from `View`.
  */
-export function registerParityTests(label: string, renderer: DeviceRenderer, fixtures: Fixture[]) {
-  describe(label, () => {
-    for (const fixture of fixtures) {
-      it(fixture.name, async () => {
-        const { frames, polls, firstReadEqualsFinal } = await measureOnDevice(renderer, fixture)
-        const line = { name: fixture.name, platform: Platform.OS, renderer: renderer.name, frames: frames, polls: polls, firstReadEqualsFinal: firstReadEqualsFinal }
-        console.log(`PARITY ${JSON.stringify(line)}`)
-      })
-    }
-  })
+export function registerParityTests(label: string, renderers: DeviceRenderer | DeviceRenderer[] | Record<string, DeviceRenderer>, fixtures: Fixture[]) {
+  const list = Array.isArray(renderers) ? renderers : 'box' in renderers && typeof renderers.box === 'function' ? [renderers as DeviceRenderer] : Object.values(renderers as Record<string, DeviceRenderer>)
+  for (const renderer of list) {
+    describe(`${label} [${renderer.name}]`, () => {
+      for (const fixture of fixtures) {
+        it(fixture.name, async () => {
+          const { frames, polls, firstReadEqualsFinal } = await measureOnDevice(renderer, fixture)
+          const line = { name: fixture.name, platform: Platform.OS, renderer: renderer.name, frames: frames, polls: polls, firstReadEqualsFinal: firstReadEqualsFinal }
+          console.log(`PARITY ${JSON.stringify(line)}`)
+        })
+      }
+    })
+  }
 }

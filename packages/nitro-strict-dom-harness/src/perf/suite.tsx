@@ -17,7 +17,7 @@ export function perfHeader(extra: Record<string, string | number | boolean>): He
  * `View` renderer (an A/A pair, which is what milestone 02 delivers); milestone 04 passes `htmlRenderer` as `candidate`.
  * Further pairs of the same shape (re-render of a parent, update of 100 elements) are added by the milestone that owns them.
  */
-export function runMountSuite(options: { baseline: DeviceRenderer; candidate: DeviceRenderer; count?: number; rounds?: number; warmup?: number }): Promise<Comparison[]> {
+export function runMountSuite(options: { baseline: DeviceRenderer; candidate: DeviceRenderer; count?: number; rounds?: number; warmup?: number; emitDone?: boolean }): Promise<Comparison[]> {
   const count = options.count ?? 1000
   const baseline = mountWorkload(options.baseline, count)
   const pairs: Pair[] = [
@@ -29,5 +29,6 @@ export function runMountSuite(options: { baseline: DeviceRenderer; candidate: De
     controlWorkload: baseline,
     rounds: options.rounds,
     warmup: options.warmup,
+    emitDone: options.emitDone,
   })
 }
