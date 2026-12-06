@@ -36,6 +36,7 @@
     min-height: 0;
     margin: 0;
     padding: 0;
+    border-width: 0;
     border-style: solid;
     border-color: currentcolor;
     box-sizing: border-box;
@@ -47,6 +48,12 @@
     vertical-align: baseline;
     white-space: inherit;
   }
+  mark.nud-text {
+    background-color: transparent;
+  }
+  .nud-text .nud-text {
+    display: inline;
+  }
   .nud-box {
     font: inherit;
     color: inherit;
@@ -55,9 +62,101 @@
   button.nud-box {
     background-color: transparent;
     appearance: none;
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    text-transform: inherit;
+    text-indent: inherit;
+    text-shadow: inherit;
+    text-align: inherit;
   }
   .nud-replaced {
     font: inherit;
     color: inherit;
+    background-color: transparent;
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    text-transform: inherit;
+    text-indent: inherit;
+    text-shadow: inherit;
+    text-align: inherit;
+  }
+  h1.nud-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  h2.nud-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  h3.nud-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  h4.nud-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  h5.nud-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  h6.nud-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  strong.nud-text {
+    font-weight: bold;
+  }
+  b.nud-text {
+    font-weight: bold;
+  }
+  em.nud-text {
+    font-style: italic;
+  }
+  i.nud-text {
+    font-style: italic;
+  }
+  u.nud-text {
+    text-decoration-line: underline;
+  }
+  ins.nud-text {
+    text-decoration-line: underline;
+  }
+  s.nud-text {
+    text-decoration-line: line-through;
+  }
+  del.nud-text {
+    text-decoration-line: line-through;
+  }
+  code.nud-text {
+    font-family: monospace;
+    font-size: 1em;
+  }
+  kbd.nud-text {
+    font-family: monospace;
+    font-size: 1em;
+  }
+  pre.nud-text {
+    font-family: monospace;
+    font-size: 1em;
+  }
+  sub.nud-text {
+    vertical-align: sub;
+  }
+  sup.nud-text {
+    vertical-align: super;
+  }
+  button.nud-box {
+    border-width: 1px;
+  }
+  input.nud-replaced {
+    border-width: 1px;
+  }
+  textarea.nud-replaced {
+    border-width: 1px;
+  }
+  hr.nud-box {
+    height: 1px;
+    background-color: black;
   }
 }

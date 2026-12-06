@@ -1,5 +1,6 @@
 import {
   BOX_DEFAULTS,
+  TAG_DEFAULTS,
   ENGINE_DEFAULTS,
   REPLACED_DEFAULTS,
   RESET_CLASSES,
@@ -8,6 +9,7 @@ import {
   TEXT_ITEM_DEFAULTS,
   WEB_ONLY_RESETS,
 } from './defaults'
+import { ELEMENT_TABLE } from './elements'
 
 /**
  * `@layer nitro-strict-dom.reset;` as the first thing the page loads. Layer order follows first
@@ -38,6 +40,22 @@ interface ResetRule {
   readonly declarations: readonly string[]
 }
 
+/**
+ * The web half of `TAG_DEFAULTS`: `h1.nud-text { font-size: 1.5rem; font-weight: bold }` and so on.
+ * A tag and a class beat `.nud-text { font: inherit }` of the same layer, whatever the order.
+ */
+export function tagRules(): ResetRule[] {
+  const classes: Readonly<Record<string, string>> = RESET_CLASSES
+  const kinds = new Map<string, string>(ELEMENT_TABLE.map((entry) => [entry.tag, entry.kind]))
+  const rules: ResetRule[] = []
+  for (const [tag, style] of Object.entries<Readonly<Record<string, string | number>>>(TAG_DEFAULTS)) {
+    const className = classes[kinds.get(tag) ?? '']
+    if (className === undefined) throw new Error(`nitro-strict-dom: TAG_DEFAULTS has "${tag}", which is not an element`)
+    rules.push({ selector: `${tag}.${className}`, declarations: toDeclarations(style) })
+  }
+  return rules
+}
+
 /** The rules of the reset, in order. The tests parse the generated file back and compare with the data. */
 export function resetRules(): ResetRule[] {
   return [
@@ -46,6 +64,7 @@ export function resetRules(): ResetRule[] {
     { selector: `.${RESET_CLASSES.box} > .${RESET_CLASSES.text}`, declarations: ['display: block', ...toDeclarations(TEXT_ITEM_DEFAULTS)] },
     { selector: `.${RESET_CLASSES.replaced}`, declarations: [...toDeclarations(REPLACED_DEFAULTS), ...toDeclarations(ENGINE_DEFAULTS)] },
     ...WEB_ONLY_RESETS.map((entry) => ({ selector: entry.selector, declarations: entry.declarations })),
+    ...tagRules(),
   ]
 }
 

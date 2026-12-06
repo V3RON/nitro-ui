@@ -56,7 +56,7 @@ describe('reset.css', () => {
   })
 })
 
-describe('the reset and the native defaults come from one source', () => {
+describe('the reset is generated from defaults.ts', () => {
   test('boxes: the reset is spec 01 and spec 06 in CSS', () => {
     expect(parsed.rules.get('.nud-box')).toEqual(expect.arrayContaining([
       'display: flex',
@@ -123,7 +123,51 @@ describe('the reset and the native defaults come from one source', () => {
     expect(TAG_DEFAULTS.hr.height).toBe(1)
   })
 
-  test('the layout node defaults the native layer sets are the data (reads Node.cpp of the Starlight binding)', () => {
+  test('per-tag defaults: the web half is generated with tag selectors (a bare class would lose to `font: inherit`)', () => {
+    const kinds = new Map<string, string>(ELEMENT_TABLE.map((entry) => [entry.tag, entry.kind]))
+    for (const [tag, style] of Object.entries<Readonly<Record<string, string | number>>>(TAG_DEFAULTS)) {
+      const selector = `${tag}.nud-${kinds.get(tag)}`
+      // `button.nud-box` also has web-only neutralisers; the tag's own declarations come last
+      const declarations = toDeclarations(style)
+      expect(parsed.rules.get(selector)?.slice(-declarations.length), selector).toEqual(declarations)
+    }
+    expect(parsed.rules.get('h1.nud-text')).toEqual(['font-size: 1.5rem', 'font-weight: bold'])
+    expect(parsed.rules.get('strong.nud-text')).toEqual(['font-weight: bold'])
+    expect(parsed.rules.get('em.nud-text')).toEqual(['font-style: italic'])
+    expect(parsed.rules.get('code.nud-text')).toEqual(['font-family: monospace', 'font-size: 1em'])
+    expect(parsed.rules.get('input.nud-replaced')).toEqual(['border-width: 1px'])
+    expect(parsed.rules.get('hr.nud-box')).toEqual(['height: 1px', 'background-color: black'])
+    // every tag rule comes after the `font: inherit` rule of its class, so order cannot undo it either
+    const order = [...parsed.rules.keys()]
+    for (const tag of Object.keys(TAG_DEFAULTS)) {
+      const selector = `${tag}.nud-${kinds.get(tag)}`
+      expect(order.indexOf(selector), selector).toBeGreaterThan(order.indexOf('.nud-text'))
+    }
+  })
+
+  test('user agent stylesheet neutralisers (spec 06): what a browser adds and native does not have', () => {
+    // mark: yellow background and its own colour
+    expect(parsed.rules.get('mark.nud-text')).toEqual(['background-color: transparent'])
+    expect(parsed.rules.get('.nud-text')).toContain('color: inherit')
+    // button and form controls reset these to `normal`, which blocks inheritance from the parent
+    const inherited = ['letter-spacing: inherit', 'word-spacing: inherit', 'text-transform: inherit', 'text-indent: inherit', 'text-shadow: inherit']
+    expect(parsed.rules.get('button.nud-box')).toEqual(expect.arrayContaining(inherited))
+    expect(parsed.rules.get('.nud-replaced')).toEqual(expect.arrayContaining(inherited))
+    // input and textarea: white background, 2px (input) border, where native has a transparent box with 1
+    expect(parsed.rules.get('.nud-replaced')).toContain('background-color: transparent')
+    expect(parsed.rules.get('.nud-replaced')).toContain('border-width: 0')
+    expect(parsed.rules.get('input.nud-replaced')).toEqual(['border-width: 1px'])
+    expect(parsed.rules.get('textarea.nud-replaced')).toEqual(['border-width: 1px'])
+    // p, h1 to h6, pre and blockquote are display: block in a browser; nested in a text element they are an inline run natively
+    expect(parsed.rules.get('.nud-text .nud-text')).toEqual(['display: inline'])
+    expect(parsed.rules.get('.nud-box > .nud-text')).toEqual(['display: block', 'flex-shrink: 0'])
+  })
+
+  /**
+   * What `Node.cpp` of the Starlight binding sets itself. This is the only native source that is in
+   * this repository, so it is the only thing the defaults are compared with.
+   */
+  test('the five layout node defaults that Node.cpp sets are the data', () => {
     const source = readFileSync(join(root, '../nitro-ui-layout-starlight/Sources/Node.cpp'), 'utf8')
     const expected: [string, RegExp, string][] = [
       ['flexDirection', /SetFlexDirection\(sl::FlexDirectionType::kColumn\)/, BOX_DEFAULTS.flexDirection],
@@ -133,11 +177,29 @@ describe('the reset and the native defaults come from one source', () => {
       ['boxSizing', /SetBoxSizing\(sl::BoxSizingType::kBorderBox\)/, ENGINE_DEFAULTS.boxSizing],
     ]
     expect(expected.map(([name, pattern]) => [name, pattern.test(source)])).toEqual(expected.map(([name]) => [name, true]))
-    // the values the binding does not set itself: the engine's own defaults, as spec 07 says
-    // (justify-content and align-items stretch, min size 0, position relative through NLApplyDefaults)
-    expect(BOX_DEFAULTS.alignItems).toBe('stretch')
-    expect(BOX_DEFAULTS.minWidth).toBe(0)
-    expect(BOX_DEFAULTS.minHeight).toBe(0)
-    expect(BOX_DEFAULTS.position).toBe('relative')
+  })
+
+  /**
+   * Defaults that are in the data and not compared with any native source, so a reader does not
+   * think they are. Each has a reason; the layout fixtures of milestone 02 are what checks them
+   * against the device. The test only makes adding a default a decision: it must be listed as checked
+   * above or unchecked here.
+   */
+  test('the other defaults are not checked against native code, and say why', () => {
+    const checkedAgainstNode = ['display', 'flexDirection', 'flexShrink', 'alignContent']
+    const unchecked: Record<string, string> = {
+      alignItems: 'the engine default (stretch), not set in this repository',
+      position: 'the engine default (relative), not set in this repository',
+      minWidth: 'the engine default (0), not set in this repository',
+      minHeight: 'the engine default (0), not set in this repository',
+      margin: 'zero is the engine default',
+      padding: 'zero is the engine default',
+      borderWidth: 'zero is the engine default',
+      borderStyle: 'a paint default of the runtime (milestone 04): no native source to compare with',
+      borderColor: 'a paint default of the runtime (milestone 04): no native source to compare with',
+    }
+    expect([...checkedAgainstNode, ...Object.keys(unchecked)].sort()).toEqual(Object.keys(BOX_DEFAULTS).sort())
+    // the tag defaults (headings, bold, italic, decorations) are applied by the runtime: nothing native to read
+    expect(Object.keys(TAG_DEFAULTS).length).toBeGreaterThan(0)
   })
 })

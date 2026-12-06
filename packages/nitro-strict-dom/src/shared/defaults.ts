@@ -60,6 +60,7 @@ export const REPLACED_DEFAULTS = {
   minHeight: 0,
   margin: 0,
   padding: 0,
+  borderWidth: 0,
   borderStyle: 'solid',
   borderColor: 'currentcolor',
 } as const satisfies StyleObject
@@ -69,6 +70,11 @@ export const REPLACED_DEFAULTS = {
  * go beyond that list because a browser's own stylesheet gives them to the web reference and
  * native has none: the heading weight, and the decorations of `ins`, `del`, `u`, `s` and the
  * vertical alignment of `sub` and `sup`. See "proposed spec changes" in `delivery/01-contract.md`.
+ *
+ * The web half of this table is generated into `reset.css` with tag selectors (`h1.nud-text`),
+ * because `.nud-text { font: inherit }` would otherwise remove what the browser gives `h1`,
+ * `strong`, `em` and `code`. The native runtime (04) compiles the same data into the rules the
+ * element starts with, so both platforms come from this table.
  */
 export const TAG_DEFAULTS = {
   h1: { fontSize: '1.5rem', fontWeight: 'bold' },
@@ -97,16 +103,38 @@ export const TAG_DEFAULTS = {
 } as const satisfies Partial<Record<ElementTag, StyleObject>>
 
 /**
+ * The properties of a text-like run that a browser's button and form controls reset to their own
+ * values, which blocks inheritance from the parent. Native text inherits them.
+ */
+const INHERIT_TEXT_PROPERTIES = [
+  'letter-spacing: inherit',
+  'word-spacing: inherit',
+  'text-transform: inherit',
+  'text-indent: inherit',
+  'text-shadow: inherit',
+  'text-align: inherit',
+] as const
+
+/**
  * Web only: declarations that undo what a browser's user agent stylesheet adds and native does not
  * have, so that an unstyled element looks the same on both. They live in the same layer as the
  * reset, below every generated style, so a tag default or a style overrides them.
  * `selector` is a CSS selector, `declarations` are CSS declarations.
+ *
+ * Checked against Chromium's and WebKit's stylesheets: `mark` has a yellow background; `button`,
+ * `input` and `textarea` set `letter-spacing`, `word-spacing`, `text-transform`, `text-indent` and
+ * `text-shadow` to `normal` (so nothing inherits into them) and `input` and `textarea` have a white
+ * background and a 2 px (input) or 1 px (textarea) border; `p`, `h1` to `h6`, `pre` and
+ * `blockquote` are `display: block`, which inside another text element would break the inline run
+ * that native makes of it.
  */
 export const WEB_ONLY_RESETS = [
   { selector: '.nud-text', declarations: ['font: inherit', 'color: inherit', 'text-decoration: none', 'vertical-align: baseline', 'white-space: inherit'] },
+  { selector: 'mark.nud-text', declarations: ['background-color: transparent'] },
+  { selector: '.nud-text .nud-text', declarations: ['display: inline'] },
   { selector: '.nud-box', declarations: ['font: inherit', 'color: inherit', 'text-align: inherit'] },
-  { selector: 'button.nud-box', declarations: ['background-color: transparent', 'appearance: none'] },
-  { selector: '.nud-replaced', declarations: ['font: inherit', 'color: inherit'] },
+  { selector: 'button.nud-box', declarations: ['background-color: transparent', 'appearance: none', ...INHERIT_TEXT_PROPERTIES] },
+  { selector: '.nud-replaced', declarations: ['font: inherit', 'color: inherit', 'background-color: transparent', ...INHERIT_TEXT_PROPERTIES] },
 ] as const
 
 /** The classes the web element wrapper puts on elements (06). */
