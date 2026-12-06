@@ -39,7 +39,7 @@ export { Appearance, type ColorSchemeName, type ColorSchemeOverride } from './Ap
 export { useRootContext } from './hooks/useRootContext'
 export { RootContext as ViewControllerContext } from './contexts/RootContext'
 export { registerView, type HostLifecycle, type HostChildren, type ReactRootMarks } from './ViewRegistry'
-export { addPreLayoutCallback, requestLayoutOfAllRoots } from './PreLayout'
+export { addPreLayoutCallback, addRootSizeCallback, requestLayoutOfAllRoots } from './PreLayout'
 export { emptyHostContext, boxHostContext, textHostContext, registerTextInstanceFactory } from './HostContexts'
 export { setViewHidden } from './NitroRendererHostConfig'
 export { viewPropsSetters, type ViewPropsExtension } from './ViewPropSetters'

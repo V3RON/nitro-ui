@@ -11,8 +11,9 @@ import type {
 } from "./types/NitroUIReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
+import type { Frame } from "./specs/Frame";
 import { viewRegistry, type HostLifecycle, type HostLifecycleCarrier } from "./ViewRegistry";
-import { addLayoutRequester, runPreLayoutCallbacks } from "./PreLayout";
+import { addLayoutRequester, hasRootSizeCallbacks, reportRootSize, runPreLayoutCallbacks } from "./PreLayout";
 import { createHostText, emptyHostContext } from "./HostContexts";
 import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
@@ -266,8 +267,9 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit() {
+      const frame = reportSize();
       runPreLayoutCallbacks();
-      performLayout();
+      performLayout(frame);
       for (const container of portalRoots) {
         performPortalLayout(container);
       }
@@ -383,12 +385,24 @@ export function createNitroRenderer(rootView: View) {
     isLayoutPending = true;
     queueMicrotask(() => {
       if (isLayoutPending) {
-        performLayout();
+        // A size change reaches the runtime's viewport units here, and what it resolves again is
+        // written before the one layout pass.
+        const frame = reportSize();
+        runPreLayoutCallbacks();
+        performLayout(frame);
         for (const container of portalRoots) {
           performPortalLayout(container);
         }
       }
     });
+  }
+
+  /** Tells the registered size callbacks the size of the root. Returns the frame it read, for the layout pass, or undefined when nobody asked. */
+  function reportSize(): Frame | undefined {
+    if (!hasRootSizeCallbacks()) return undefined;
+    const frame = rootView.getFrame();
+    reportRootSize(frame.width, frame.height);
+    return frame;
   }
 
   function performPortalLayout(container: ReactRoot) {
@@ -397,10 +411,10 @@ export function createNitroRenderer(rootView: View) {
     nitroLayout.NLApplyLayout(node);
   }
 
-  function performLayout() {
+  function performLayout(frame?: Frame) {
     isLayoutPending = false;
     const node = getViewLayoutNode(rootView);
-    const { width, height } = rootView.getFrame();
+    const { width, height } = frame ?? rootView.getFrame();
     nitroLayout.NLSolve(node, width, height);
     nitroLayout.NLApplyLayout(node);
   }

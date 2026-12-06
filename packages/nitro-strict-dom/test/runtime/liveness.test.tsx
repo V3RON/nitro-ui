@@ -59,7 +59,7 @@ afterEach(cleanup)
 beforeEach(() => {
   resetNativeCalls()
   rt.resetStats()
-  rt.setViewportSize(400, 800)
+  rt.setViewportSize(0, 0)
 })
 
 function ActivityTree({ mode, outer, inner, plain }: { mode: 'visible' | 'hidden'; outer: ReturnType<typeof capture>; inner: ReturnType<typeof capture>; plain: ReturnType<typeof capture> }) {

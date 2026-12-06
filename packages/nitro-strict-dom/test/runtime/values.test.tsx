@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { Activity, useState } from 'react'
 import { COLOR_CURRENT, UnitTag } from '../../src/shared/format'
-import { Button, Div, Hr, layoutValue, mount, nativeCalls, type FakeViewType, resetLayoutValues, resetNativeCalls, rt, settle, cleanup } from './harness'
+import { Button, Div, Hr, layoutValue, mount, mountSized, nativeCalls, type FakeViewType, resetLayoutValues, resetNativeCalls, rt, settle, cleanup } from './harness'
 import * as rules from './rules'
 
 
@@ -11,7 +11,7 @@ beforeEach(() => {
   resetNativeCalls()
   resetLayoutValues()
   rt.resetStats()
-  rt.setViewportSize(400, 800)
+  rt.setViewportSize(0, 0)
   rt.setFontScale(1)
 })
 
@@ -235,7 +235,7 @@ test('rem, em and viewport units are resolved to points, and again when what the
   const vw = rules.rule([{ slot: 'minWidth', value: 10, unit: UnitTag.Vw }])
   const vh = rules.rule([{ slot: 'minHeight', value: 10, unit: UnitTag.Vh }])
   const big = rules.rule([{ slot: 'fontSize', value: 20 }])
-  const app = mount()
+  const app = mountSized(400, 800)
   app.render(
     <Div style={big}>
       <Div style={[em, rem, vw, vh]} />
@@ -248,7 +248,8 @@ test('rem, em and viewport units are resolved to points, and again when what the
   expect(layoutValue(view, 'NLSetMinHeight')).toEqual([80, 0])
   // The element is live and registered for the environment: a resize writes the viewport units, only.
   resetNativeCalls()
-  rt.setViewportSize(500, 600)
+  app.root.frame = { x: 0, y: 0, width: 500, height: 600 }
+  app.renderer.requestLayout()
   await settle(5)
   expect(layoutValue(view, 'NLSetMinWidth')).toEqual([50, 0])
   expect(layoutValue(view, 'NLSetMinHeight')).toEqual([60, 0])

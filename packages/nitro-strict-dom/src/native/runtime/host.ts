@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { Application, addPreLayoutCallback, registerView, type HostLifecycle, type ViewRef } from 'nitro-ui-renderer'
+import * as renderer from 'nitro-ui-renderer'
+import { Application, addPreLayoutCallback, addRootSizeCallback, registerView, type HostLifecycle, type ViewRef } from 'nitro-ui-renderer'
 import { ELEMENT_TABLE } from '../../shared/elements'
 import { HIDDEN_BY_REACT, setHiddenReason } from './apply'
 import { lookups, linkChild, unlinkChild } from './ancestors'
 import { DomElement, type DomView } from './element'
-import { ENVIRONMENT_FLAGS, flushDirty, markDirty, registerEnvironmentUser, unregisterEnvironmentUser } from './flush'
+import { ENVIRONMENT_FLAGS, flushDirty, markDirty, registerEnvironmentUser, setColorScheme, setViewportSize, unregisterEnvironmentUser } from './flush'
 import { declaredFlags, sameStyle, stats, type StyleInput } from './style'
 import { tagRuleOf } from './tags'
 
@@ -25,7 +26,31 @@ export interface DomBoxProps {
 
 type AnyView = DomView & { domElement?: DomElement }
 
+let environmentConnected = false
+
+/**
+ * Feeds the environment that media queries read from the OS: the colour scheme now and when it changes. The size of the root
+ * comes from the renderer at the end of each commit and before the layout pass of a size change (`addRootSizeCallback`).
+ * Done once, with the first element, because the OS cannot be asked before an app has a window (iOS throws).
+ */
+function connectEnvironment(): void {
+  if (environmentConnected) return
+  environmentConnected = true
+  try {
+    // A namespace read, so that an environment that does not have it (the host-side tests) gets `undefined`.
+    const appearance: typeof renderer.Appearance | undefined = renderer.Appearance
+    if (appearance === undefined) return
+    setColorScheme(appearance.getColorScheme() === 'dark' ? 1 : 0)
+    appearance.addOnColorSchemeChangedListener((scheme) => {
+      setColorScheme(scheme === 'dark' ? 1 : 0)
+    })
+  } catch {
+    // No window yet, or no appearance in this environment: the scheme stays light.
+  }
+}
+
 function createElementView(tag: number): DomView {
+  connectEnvironment()
   const view: DomView = Application.createView()
   const node = nitroLayout.NLNodeFromHandle(view.layoutNodePtr)
   const element = new DomElement(view, node, tag)
@@ -200,8 +225,9 @@ ELEMENT_TABLE.forEach((entry, index) => {
   if (type in BOX_TYPE_SET) register(type as keyof BoxTypes, index)
 })
 
-// Every renderer runs this at the end of a commit, before it solves layout.
+// Every renderer runs this at the end of a commit, before it solves layout, and tells us the size of its root before that.
 addPreLayoutCallback(flushDirty)
+addRootSizeCallback(setViewportSize)
 
 //#endregion
 

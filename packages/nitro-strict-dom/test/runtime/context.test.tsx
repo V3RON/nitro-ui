@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { useState } from 'react'
 import { UnitTag, VarKind } from '../../src/shared/format'
-import { Div, View, mount, nativeCalls, resetNativeCalls, rt, settle, styleWriteCalls, cleanup } from './harness'
+import { Div, View, layoutValue, mount, mountSized, nativeCalls, resetNativeCalls, rt, settle, styleWriteCalls, cleanup } from './harness'
 import * as rules from './rules'
 
 // Variables and themes resolved per element scope (spec 01, "Variables and themes"), inherited
@@ -12,7 +12,7 @@ afterEach(cleanup)
 beforeEach(() => {
   resetNativeCalls()
   rt.resetStats()
-  rt.setViewportSize(400, 800)
+  rt.setViewportSize(0, 0)
   rt.setColorScheme(0)
 })
 
@@ -170,17 +170,19 @@ test('an override with its own conditions applies them', async () => {
 
 test('a media variant of a rule follows the size of the root, and only writes what changed', async () => {
   const wide = rules.rule([{ slot: 'width', value: 100 }, { slot: 'height', value: 10 }], [{ slot: 'width', value: 300, condition: 0, media: rules.minWidth(500) }])
-  const app = mount()
+  const app = mountSized(400, 800)
   app.render(<Div style={wide} />)
   expect(nativeCalls.get('layout.NLSetWidth')).toBe(1)
   resetNativeCalls()
-  rt.setViewportSize(600, 800)
+  app.root.frame = { x: 0, y: 0, width: 600, height: 800 }
+  app.renderer.requestLayout()
   await settle(5)
   expect(nativeCalls.get('layout.NLSetWidth')).toBe(1)
   expect(nativeCalls.get('layout.NLSetHeight') ?? 0).toBe(0)
   // A layout slot changed: a layout pass was asked for.
   expect(nativeCalls.get('layout.NLSolve')).toBeGreaterThan(0)
-  rt.setViewportSize(400, 800)
+  app.root.frame = { x: 0, y: 0, width: 400, height: 800 }
+  app.renderer.requestLayout()
   await settle(5)
   expect(nativeCalls.get('layout.NLSetWidth')).toBe(2)
 })
@@ -225,4 +227,25 @@ test('a theme switch across 1,000 elements is one flush with one write per eleme
   // Indicative: host JavaScript, not Hermes, and the fake native layer.
   console.log(`RUNTIME_THEME_SWITCH ${count} elements flushed in ${elapsed.toFixed(2)} ms`)
   expect(elapsed).toBeLessThan(100)
+})
+
+test('the size of the root reaches viewport units at the end of the commit that needs it, and a resize writes before one layout pass', async () => {
+  const app = mount()
+  const vw = rules.rule([{ slot: 'minWidth', value: 50, unit: UnitTag.Vw }])
+  rt.setViewportSize(0, 0)
+  app.render(<Div style={vw} />)
+  const view = app.root.children[0]
+  if (view === undefined) throw new Error('no view')
+  // The root of the fake native layer is 320 by 60: the first layout is already right.
+  expect(layoutValue(view, 'NLSetMinWidth')).toEqual([160, 0])
+  resetNativeCalls()
+  app.root.frame = { x: 0, y: 0, width: 400, height: 80 }
+  app.renderer.requestLayout()
+  await settle(5)
+  expect(layoutValue(view, 'NLSetMinWidth')).toEqual([200, 0])
+  // One solve: the resize flushed before the layout pass, not after it.
+  expect(nativeCalls.get('layout.NLSolve')).toBe(1)
+  app.root.frame = { x: 0, y: 0, width: 320, height: 60 }
+  app.renderer.requestLayout()
+  await settle(5)
 })

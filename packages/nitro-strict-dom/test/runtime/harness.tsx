@@ -18,6 +18,7 @@ mock.module('nitro-ui-renderer', () => ({
   Application: native.hybrids.Application,
   registerView: registry.registerView,
   addPreLayoutCallback: preLayout.addPreLayoutCallback,
+  addRootSizeCallback: preLayout.addRootSizeCallback,
   requestLayoutOfAllRoots: preLayout.requestLayoutOfAllRoots,
   setViewHidden: hostConfig.setViewHidden,
 }))
@@ -36,6 +37,12 @@ const mounted: ReturnType<typeof native.mount>[] = []
 export function mount(): ReturnType<typeof native.mount> {
   const app = native.mount()
   mounted.push(app)
+  return app
+}
+/** `mount` with a root of the given size, which the renderer reports to the runtime at the end of each commit. */
+export function mountSized(width: number, height: number): ReturnType<typeof native.mount> {
+  const app = mount()
+  app.root.frame = { x: 0, y: 0, width: width, height: height }
   return app
 }
 /** Unmounts every app of the test, so that the registries of the runtime are empty for the next one. Call from `afterEach`. */

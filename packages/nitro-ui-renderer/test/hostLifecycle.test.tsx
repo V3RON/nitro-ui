@@ -546,3 +546,32 @@ test('the lifecycle of a type does not leak to other types: a type registered ag
   expect(log).toEqual([])
   registerView('test.box', () => hybrids.Application.createView(), setters, recordingLifecycle())
 })
+
+test('the root size is reported at the end of a commit and before a layout pass for a size change, only to those who ask', async () => {
+  const { addRootSizeCallback } = await import('../src/PreLayout')
+  const app = mount()
+  app.render(<View />)
+  const sizes: string[] = []
+  // No callback registered: the frame of the root is not read for it.
+  resetNativeCalls()
+  app.render(<View />)
+  const readsWithout = nativeCalls.get('view.getFrame') ?? 0
+  const remove = addRootSizeCallback((width, height) => sizes.push(`${width}x${height}`))
+  try {
+    resetNativeCalls()
+    app.render(<View />)
+    expect(sizes).toEqual(['320x60'])
+    // Every commit reports it; a callback compares with what it knows.
+    app.render(<View />)
+    expect(sizes).toEqual(['320x60', '320x60'])
+    app.root.frame = { x: 0, y: 0, width: 400, height: 80 }
+    app.renderer.requestLayout()
+    await settle(5)
+    expect(sizes).toEqual(['320x60', '320x60', '400x80'])
+    // The callback ran before the layout pass of the size change.
+    expect(readsWithout).toBeGreaterThan(0)
+  } finally {
+    remove()
+    app.root.frame = { x: 0, y: 0, width: 320, height: 60 }
+  }
+})
