@@ -22,6 +22,7 @@ function renderNode(renderer: DeviceRenderer, node: FixtureNode, registry: Regis
     style: node.style,
     color: colorFor(node.id),
     nodeRef: refFor(registry, node.id),
+    ...(node.text === undefined ? {} : { text: node.text }),
     children: node.children?.map((child) => renderNode(renderer, child, registry)),
   })
 }
@@ -74,7 +75,9 @@ export type Measurement = {
  */
 export async function measureOnDevice(renderer: DeviceRenderer, fixture: Fixture): Promise<Measurement> {
   const registry: Registry = new Map()
-  await render(fixtureElement(renderer, fixture, registry))
+  const result = await render(fixtureElement(renderer, fixture, registry))
+  // A renderer that configures layout nodes from refs (`makeViewRenderer` with options) changed them after the solve of this commit.
+  if (renderer.relayoutAfterMount === true) await result.rerender(fixtureElement(renderer, fixture, registry))
   let previous: Frames | null = null
   let first: Frames | null = null
   let polls = 0

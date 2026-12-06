@@ -25,7 +25,7 @@ describe('renderers', () => {
   })
 
   test('the parity test files register every renderer, not one', () => {
-    for (const set of ['core', 'followup', 'finding20']) {
+    for (const set of ['core', 'followup', 'finding20', 'engine']) {
       const file = readFileSync(resolve(import.meta.dir, `../../../apps/example/__tests__/dom.parity.${set}.harness.tsx`), 'utf8')
       expect(file).toContain('Object.values(renderers)')
       expect(file).not.toContain('deviceRenderer')
@@ -33,8 +33,10 @@ describe('renderers', () => {
   })
 
   test('the view renderer is named as names.ts says', () => {
-    expect(source('src/device/renderers/view.tsx')).toContain("name: 'nitro-view'")
-    expect(rendererNames).toContain('nitro-view')
+    expect(source('src/device/renderers/view.tsx')).toContain("makeViewRenderer('nitro-view')")
+    expect(source('src/device/renderers/index.tsx')).toContain("makeViewRenderer('nitro-view-web', { webSizing: true })")
+    expect(source('src/device/renderers/index.tsx')).toContain("makeViewRenderer('nitro-view-scaled', { displayScale: true })")
+    for (const name of ['nitro-view', 'nitro-view-web', 'nitro-view-scaled'] as const) expect(rendererNames).toContain(name)
   })
 })
 

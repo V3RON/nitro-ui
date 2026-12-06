@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { colorFor, defaultViewport, wrapperId, type Fixture, type FixtureNode, type WebStyle } from '../fixture'
+import { colorFor, defaultViewport, textFont, wrapperId, type Fixture, type FixtureNode, type WebStyle } from '../fixture'
 import './reset.css'
 
 const unitless = new Set(['flexGrow', 'flexShrink', 'aspectRatio'])
@@ -40,6 +40,15 @@ export function toCss(style: WebStyle | undefined): CSSProperties {
 function renderNode(node: FixtureNode): ReactNode {
   const color = colorFor(node.id)
   const background = `rgb(${color >>> 24}, ${(color >>> 16) & 255}, ${(color >>> 8) & 255})`
+  if (node.text !== undefined) {
+    // A text leaf is a block with the text in it. Its width and height come from the text, as a measured leaf's do on a device.
+    const font = { fontFamily: textFont.family, fontSize: textFont.size, lineHeight: `${textFont.lineHeight}px`, display: 'block' }
+    return (
+      <div key={node.id} className="nud-box" data-testid={node.id} style={{ ...toCss(node.style), ...font, background: background }}>
+        {node.text}
+      </div>
+    )
+  }
   return (
     <div key={node.id} className="nud-box" data-testid={node.id} style={{ ...toCss(node.style), background: background }}>
       {node.children?.map(renderNode)}

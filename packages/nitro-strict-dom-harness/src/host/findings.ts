@@ -20,6 +20,8 @@ const rules: Rule[] = [
   { test: group('finding-4'), known: { finding: 4, cause: 'shrink weighted by the border-box base size' } },
   { test: group('finding-11', 'v2-finding-11'), known: { finding: 11, cause: 'percent size or min/max resolved late or not at all' } },
   { test: group('finding-14'), known: { finding: 14, cause: 'aspect-ratio wins over stretch, or collapses to zero' } },
+  { test: name(/^v3-text\/absolute-container-wide-children/), known: { finding: 20, cause: 'absolute container shrinks to fit below the minimum content width of unshrinkable children' } },
+  { test: group('v3-text'), known: { finding: 20, cause: 'auto main size capped at the parent (text)' } },
   { test: name(/^v3-minmax\/(scroll-child-min-over-max|row-item-min-over-max|column-item-min-over-max|percent-min-over-max)/), known: { finding: 17, cause: 'min greater than max applies max' } },
   { test: name(/^v3-absolute\/auto-margin/), known: { finding: 18, cause: 'auto margins on an absolute child are ignored' } },
   { test: name(/^v3-absolute\/static-position/), known: { finding: 19, cause: 'static position of an absolute child ignores parent padding' } },

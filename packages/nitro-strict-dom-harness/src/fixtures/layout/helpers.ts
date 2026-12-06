@@ -1,1 +1,1 @@
-export { alignValues, box, fixture, justifyValues, n } from '../../builders'
+export { alignValues, box, fixture, justifyValues, n, txt } from '../../builders'

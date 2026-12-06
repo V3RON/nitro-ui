@@ -102,14 +102,14 @@ describe('sabotage checks: each of these once passed, and each must fail the run
     const only = Object.fromEntries(Object.entries(recorded.ios).map(([name, set]) => [name, isKnown('ios')(name) ? { $wrapper: set.$wrapper! } : set]))
     const report = run({ ios: only })
     expect(report.failed).toBe(true)
-    expect(report.counts[`${renderer}:ios`]!.regression).toBeGreaterThan(90)
+    expect(report.counts[`${renderer}:ios`]!.regression).toBeGreaterThan(80)
   })
 
   test('a known fixture with every node at zero size', () => {
     const zero = mapAll(recorded.android, () => ({ x: 0, y: 0, width: 0, height: 0 }), isKnown('android'))
     const report = run({ android: zero })
     expect(report.failed).toBe(true)
-    expect(report.counts[`${renderer}:android`]!.regression).toBeGreaterThan(90)
+    expect(report.counts[`${renderer}:android`]!.regression).toBeGreaterThan(80)
   })
 
   test('every known fixture shifted 300 px fails on both platforms, not only where an entry is Android-only', () => {

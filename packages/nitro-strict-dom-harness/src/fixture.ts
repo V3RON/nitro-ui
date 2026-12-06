@@ -49,7 +49,14 @@ export type WebStyle = {
   borderWidth?: number
 }
 
-export type FixtureNode = { id: string; style?: WebStyle; children?: FixtureNode[] }
+/**
+ * A node. With `text` it is a text leaf: the string is drawn in the Ahem font at 10 px with a 12 px line height ({@link textFont}),
+ * a `div` in the browser and NitroUI's `Text` on a device, and it has no children.
+ */
+export type FixtureNode = { id: string; style?: WebStyle; children?: FixtureNode[]; text?: string }
+
+/** The font of every text leaf: Ahem (1 em square glyphs), so a character is 10 px wide and a line 12 px high on every platform. */
+export const textFont = { family: 'Ahem', size: 10, lineHeight: 12 } as const
 
 export type Fixture = {
   /** Unique across all fixtures. Also the test name on device. `<group>/<name>`. */

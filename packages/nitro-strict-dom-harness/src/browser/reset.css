@@ -4,6 +4,8 @@
  * product reset: the page margin, and a switch that drops `min-width: 0; min-height: 0` for the controls that show what the
  * reset buys.
  */
+@font-face { font-family: Ahem; src: url('../../assets/Ahem.ttf') format('truetype'); }
+
 @layer nitro-strict-dom.reset {
   html, body { margin: 0; padding: 0; }
   .nud-box {

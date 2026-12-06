@@ -25,12 +25,15 @@ declare global {
   }
 }
 
-window.__parity = {
-  names: [...byName.keys()],
-  run(name) {
-    const fixture = byName.get(name)
-    if (fixture === undefined) throw new Error(`No fixture named ${name}`)
-    flushSync(() => root.render(<FixtureView fixture={fixture} />))
-    return measure()
-  },
-}
+// The text fixtures need Ahem: measuring before the font has loaded would measure the fallback font.
+void document.fonts.load('10px Ahem', 'x').then(() => {
+  window.__parity = {
+    names: [...byName.keys()],
+    run(name) {
+      const fixture = byName.get(name)
+      if (fixture === undefined) throw new Error(`No fixture named ${name}`)
+      flushSync(() => root.render(<FixtureView fixture={fixture} />))
+      return measure()
+    },
+  }
+})

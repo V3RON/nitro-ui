@@ -1,6 +1,7 @@
 import { formatDiffs } from '../compare'
 import { checkExclusions, exclusionCap, isKnown, knownFor, type Expectations, type FixtureRow, type Verdict } from '../expectations'
-import { platformDpr, platformTolerance, type Platform } from '../fixture'
+import { rendererTolerance } from '../device/names'
+import { platformDpr, type Platform } from '../fixture'
 import { buildSupport, type SupportFile } from '../support'
 import type { DeviceLog } from './results'
 import { dprKey, loadExpected } from './results'
@@ -81,7 +82,7 @@ export function buildReport(input: ReportInput): Report {
       const c = Object.fromEntries(verdicts.map((verdict) => [verdict, count(rows, verdict)])) as Record<Verdict, number>
       counts[`${run.renderer}:${platform}`] = c
       const boundary = rows.filter((row) => row.result.boundary && row.verdict !== 'excluded').length
-      totalRows.push([platform, `${platformTolerance[platform]} px`, `${platformDpr[platform]}x`, String(rows.length), String(c.pass), String(c.known), String(c.regression), String(c.fixed), String(c.excluded), String(c.missing), String(boundary)])
+      totalRows.push([platform, `${rendererTolerance(run.renderer, platform)} px`, `${platformDpr[platform]}x`, String(rows.length), String(c.pass), String(c.known), String(c.regression), String(c.fixed), String(c.excluded), String(c.missing), String(boundary)])
       if (c.regression > 0) reasons.push(`${run.renderer} on ${platform}: ${c.regression} regressions`)
       if (c.missing > 0) reasons.push(`${run.renderer} on ${platform}: ${c.missing} fixtures without usable frames`)
       if (input.strict === true && c.fixed > 0) reasons.push(`${run.renderer} on ${platform}: ${c.fixed} fixtures were expected to differ and no longer do (strict): update expectations.json`)
@@ -139,7 +140,7 @@ export function buildReport(input: ReportInput): Report {
         if (failures.length > 0) lists.push('Log lines naming failures:', '', '```', ...failures.slice(0, 40), '```', '')
       }
       const boundary = rows.filter((row) => row.result.boundary && row.verdict !== 'excluded')
-      if (boundary.length > 0) lists.push(`### Boundary, ${run.renderer} on ${platform} (${boundary.length}): a number sits within 0.001 px of the ${platformTolerance[platform]} px tolerance, so the verdict depends on the last digits`, '', ...boundary.map((row) => `- ${row.fixture.name} (${row.verdict}, max ${round(row.result.maxDelta)})`), '')
+      if (boundary.length > 0) lists.push(`### Boundary, ${run.renderer} on ${platform} (${boundary.length}): a number sits within 0.001 px of the ${rendererTolerance(run.renderer, platform)} px tolerance, so the verdict depends on the last digits`, '', ...boundary.map((row) => `- ${row.fixture.name} (${row.verdict}, max ${round(row.result.maxDelta)})`), '')
     }
   }
 

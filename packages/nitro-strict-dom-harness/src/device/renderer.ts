@@ -34,6 +34,8 @@ export type BoxProps = {
   /** A distinct 0xRRGGBBAA background so a failure can be looked at. Paint is not compared. */
   color: number
   nodeRef: NodeRef
+  /** Set for a text leaf: the string, drawn in Ahem at 10 px with a 12 px line height (`textFont` in `fixture.ts`). Such a node has no children. */
+  text?: string
   /**
    * The node's style as a compiled static rule (an entry of the `css.create` module generated for this fixture), when one
    * exists. Absent today: the generated modules are prepared (`bun run parity styles`) and wait for the compiler of milestone 03.
@@ -52,5 +54,11 @@ export type BoxProps = {
 export interface DeviceRenderer {
   /** Names the renderer in logs and reports, for example `nitro-view` or `html-div`. */
   readonly name: string
+  /**
+   * The renderer changes the layout node of a view after the commit (from a ref, which React runs after NitroUI solved the layout of
+   * that commit), so the runner commits the tree once more to solve it again. `html.*` sets its layout properties before the first
+   * solve and does not need this.
+   */
+  readonly relayoutAfterMount?: boolean
   box(props: BoxProps): ReactNode
 }

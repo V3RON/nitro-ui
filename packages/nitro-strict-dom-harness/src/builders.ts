@@ -8,6 +8,13 @@ export function n(id: string, style?: WebStyle, children?: FixtureNode[]): Fixtu
   return node
 }
 
+/** A text leaf, drawn in Ahem at 10 px with a 12 px line height: a character is 10 px wide, a line 12 px high. */
+export function txt(id: string, text: string, style?: WebStyle): FixtureNode {
+  const node: FixtureNode = { id: id, text: text }
+  if (style !== undefined) node.style = style
+  return node
+}
+
 /** Fixed-size leaf. */
 export function box(id: string, width: number | `${number}%`, height: number | `${number}%`, extra?: WebStyle): FixtureNode {
   return n(id, { width: width, height: height, ...extra })

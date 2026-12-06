@@ -3,7 +3,8 @@ import { resolve } from 'node:path'
 import { judge, type ReferenceFixture } from '../compare'
 import { verdictOf, emptyExpectations, knownFor, type Expectations, type FixtureRow } from '../expectations'
 import { allFixtures } from '../fixtures'
-import { platformDpr, platformTolerance, type Fixture, type Frames, type Platform } from '../fixture'
+import { rendererTolerance } from '../device/names'
+import { platformDpr, type Fixture, type Frames, type Platform } from '../fixture'
 import { isRendererName } from '../device/names'
 import { expectedPath, type ExpectedFile } from './browser-run'
 import { packageRoot } from './paths'
@@ -112,7 +113,7 @@ export function judgeLog(log: DeviceLog, expectations: Expectations, renderer: s
   const known = knownFor(expectations, renderer)
   return fixtures.map((fixture) => {
     const line = log.lines.get(fixture.name)
-    const tolerance = fixture.tolerance ?? platformTolerance[log.platform]
+    const tolerance = fixture.tolerance ?? rendererTolerance(renderer, log.platform)
     const result = judge(fixture.name, expected.fixtures[fixture.name] as ReferenceFixture | undefined, line?.frames, tolerance)
     const judged = verdictOf(known, log.platform, result, tolerance)
     return { fixture: fixture, platform: log.platform, renderer: renderer, result: result, verdict: judged.verdict, reasons: judged.reasons, tolerance: tolerance, polls: line?.polls }

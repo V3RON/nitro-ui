@@ -1,5 +1,6 @@
 import type { Fixture, WebStyle } from '../../../fixture'
 import { box, fixture, n } from '../helpers'
+import text from './text'
 
 // Milestone 07a (spec 07 findings 4, 17, 18, 19): the cases the spike's fixtures did not cover, written before the engine
 // patches so each one is a known difference first and is "fixed" afterwards. Groups are named `v3-*`.
@@ -133,4 +134,4 @@ const shrink: Fixture[] = [
   fixture('v3-shrink', 'no-padding-control', n('root', { flexDirection: 'row', width: 200, height: 50 }, [n('a', { width: 150, flexShrink: 1 }), n('b', { width: 150, flexShrink: 1 })])),
 ]
 
-export default [...minmax, ...absolute, ...shrink] satisfies Fixture[]
+export default [...minmax, ...absolute, ...shrink, ...text] satisfies Fixture[]
