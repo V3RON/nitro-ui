@@ -228,7 +228,8 @@ export interface TransformResult {
  * `code`, unless `source` says another file.
  */
 export async function transformModule(host: CompilerHost, state: CompilerState, code: string, id: string, options: TransformOptions): Promise<TransformResult | null> {
-  if (!code.includes(PACKAGE)) return null
+  // two string tests before the parse: the package and a `css` identifier
+  if (!code.includes(PACKAGE) || !/\bcss\b/.test(code)) return null
   const program = host.parse(code, id)
   const cssNames = cssNamesOf(program)
   if (cssNames.size === 0) return null

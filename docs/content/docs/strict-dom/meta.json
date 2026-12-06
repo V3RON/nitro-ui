@@ -1,4 +1,7 @@
 {
   "title": "Strict DOM",
-  "pages": ["contract"]
+  "pages": [
+    "contract",
+    "style-compiler"
+  ]
 }

@@ -1,0 +1,118 @@
+---
+title: The style compiler
+description: Set up nitro-strict-dom/bundler-plugin, what css.create accepts, how tokens and dynamic rules work, and what the build errors mean.
+---
+
+The style compiler turns every `css.create`, `css.defineVars`, `css.createTheme`, `css.defineConsts` and `css.keyframes` call into data at build time. Colors, lengths and keywords are parsed once by the bundler, so the app does no style parsing when it starts.
+
+## Set up
+
+List the plugin in `app.json`:
+
+```json
+{
+  "bundler": {
+    "plugins": ["nitro-strict-dom/bundler-plugin"]
+  }
+}
+```
+
+The plugin only touches files that import `css` from `nitro-strict-dom`. It runs before the React Compiler and NitroUI's own plugins, so list it first if you use other plugins.
+
+Without the plugin the app still runs. `css.create` compiles its argument when the module loads and logs one warning in development. Styles are the same, but you pay the parsing cost at start-up and invalid styles fail when the app runs instead of when it builds.
+
+## What `css.create` accepts
+
+The arguments are evaluated at build time, so they are static:
+
+- literals, template strings without function calls, arithmetic on numbers, and constants declared with `const` at the top level of the file;
+- spreads of constant objects, computed keys from constants, `as const` and `satisfies`;
+- imports from `*.css.ts` files (see below);
+- dynamic rules (below).
+
+`let`, function calls (other than `css.*`) and values that only exist at run time are build errors. Call `css.*` at the top level of a module, not inside a function.
+
+```ts
+const gap = 4
+const styles = css.create({
+  row: { flexDirection: 'row', gap: gap * 2, padding: `${gap}px ${gap * 2}px` },
+})
+```
+
+## Tokens
+
+Put `css.defineVars`, `css.defineConsts` and `css.createTheme` in a file that ends in `.css.ts` (or `.css.js`, `.css.tsx`) and export them by name. A file with that name must import `css`.
+
+```ts
+// tokens.css.ts
+import { css } from 'nitro-strict-dom'
+
+export const colors = css.defineVars({
+  bg: { default: 'white', '@media (prefers-color-scheme: dark)': '#111' },
+  accent: 'royalblue',
+})
+export const bp = css.defineConsts({ wide: '@media (min-width: 768px)' })
+export const brand = css.createTheme(colors, { accent: 'crimson' })
+```
+
+Other files import them like any module. A variable can be the whole value of a property or of one condition. It cannot be part of `calc()`, a shadow, a transform or a gradient. A constant can be used anywhere, including as a media key (`[bp.wide]`).
+
+Editing a `*.css.ts` file updates the files that use it. In a running app the change applies without a reload when the importing file only exports components. If it also exports other values, the dev client reloads the JavaScript, as it does for any such file.
+
+## Dynamic rules
+
+A rule that depends on a value is an arrow function with identifier parameters and an object literal body:
+
+```ts
+const styles = css.create({
+  width: (w: number) => ({ width: w, height: `${w / 2}%` }),
+  tint: (color: Color) => ({ backgroundColor: color }),
+  direction: (d: 'row' | 'column') => ({ flexDirection: d }),
+})
+
+<html.div style={styles.width(40)} />
+```
+
+A parameter is a `number`, a union of string literals, `Color`, or `string` (for `fontFamily`). Units are written in the template (`` `${w}%` ``). Calling a dynamic rule with the same arguments is free: two calls count as the same style when their arguments are equal.
+
+## Errors
+
+A build error has a code, the property and the reason, the file, line and column, and the code line. The same input fails with the same message in `nitro-ui bundle` and in the Vite build.
+
+```text
+[NSD1002] `display: 'grid'` is not supported. Supported values: flex, none.
+  at src/Card.tsx:6:14
+  6 |     display: 'grid',
+    |              ^
+```
+
+| Code | Meaning |
+|---|---|
+| `NSD1001` | A property that nitro-strict-dom does not have. |
+| `NSD1002` | A value the property does not support: a keyword, a unit, a function. |
+| `NSD1003` | A value that is malformed: not a colour, out of range, the wrong number of terms. |
+| `NSD1004` | A condition key that is not supported, or a condition object without `default`. |
+| `NSD1005` | A media query that does not parse or uses a feature outside the supported set. |
+| `NSD1006` | A variable used where it cannot work. |
+| `NSD1007` | A variable, theme or constant that is defined wrongly. |
+| `NSD1008` | A dynamic rule that uses a parameter in a way the compiler cannot compile. |
+| `NSD1009` | `css.keyframes` that is defined wrongly. |
+| `NSD2001` | An expression the compiler cannot evaluate at build time. |
+| `NSD2002` | A `css.*` call with the wrong shape or in the wrong place. |
+| `NSD2003` | An import that css.* cannot use, a missing export, or token files that import each other in a cycle. |
+| `NSD2004` | A `*.css.ts` file that does not import `css`, or `css.defineVars` outside a `*.css.ts` file. |
+| `NSD3001` | A plugin that rewrites `css` calls runs before nitro-strict-dom's. |
+
+## See the compiled form
+
+Pass `explain` to print what the plugin generated. The value is a part of the file path, or `true` for every file:
+
+```json
+{
+  "bundler": {
+    "plugins": [["nitro-strict-dom/bundler-plugin", { "explain": "Button" }]]
+  }
+}
+```
+
+Development builds keep a `debugName` such as `Button.tsx:root` on each rule. Production builds do not.
