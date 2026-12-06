@@ -163,26 +163,27 @@ function cssNamesOf(program: Node): Set<string> {
   return names
 }
 
-/** The top-level `css.*` calls of a file, outermost only, in source order. */
-function findCssCalls(evaluator: ModuleEvaluator, program: Node): Node[] {
-  const found: Node[] = []
-  const visit = (value: unknown): void => {
+/** The `css.*` calls of a file, outermost only, in source order, and whether each is at the top level of the module. */
+function findCssCalls(evaluator: ModuleEvaluator, program: Node): { node: Node; topLevel: boolean }[] {
+  const found: { node: Node; topLevel: boolean }[] = []
+  const visit = (value: unknown, topLevel: boolean): void => {
     if (Array.isArray(value)) {
-      for (const entry of value) visit(entry)
+      for (const entry of value) visit(entry, topLevel)
       return
     }
     const node = asNode(value)
     if (node === undefined) return
     if (node.type === 'CallExpression' && evaluator.cssCallOf(node) !== undefined) {
-      found.push(node)
+      found.push({ node: node, topLevel: topLevel })
       return
     }
+    const nested = topLevel && !/^(?:Function|ArrowFunction|Class|Method)/.test(node.type) && node.type !== 'TSModuleBlock'
     for (const [key, child] of Object.entries(node)) {
       if (key === 'typeAnnotation' || key === 'returnType' || key === 'typeParameters') continue
-      visit(child)
+      visit(child, nested)
     }
   }
-  visit(program.body)
+  visit(program.body, true)
   return found
 }
 
@@ -235,8 +236,19 @@ export async function transformModule(host: CompilerHost, state: CompilerState, 
   const fileKey = relativeTo(options.root, id)
   const tokens = new Map<string, TokenModule>()
   const evaluator = new ModuleEvaluator({ id: id, fileKey: fileKey, code: code, program: program, dev: dev, tokens: tokens, cssNames: cssNames })
-  const calls = findCssCalls(evaluator, program)
-  if (calls.length === 0) return null
+  const found = findCssCalls(evaluator, program)
+  if (found.length === 0) return null
+  const calls = found.map((entry) => entry.node)
+  for (const entry of found) {
+    if (!entry.topLevel) {
+      const method = evaluator.cssCallOf(entry.node)
+      throw new StyleDiagnostic(
+        DiagnosticCode.InvalidCall,
+        `css.${method} must be called at the top level of a module, not inside a function or a class: the compiler replaces the call with a constant.`,
+        { offset: entry.node.start },
+      )
+    }
+  }
 
   // top-level `const name = css.x(...)`: the binding names the call
   const bindingOf = new Map<number, string>()
@@ -250,7 +262,7 @@ export async function transformModule(host: CompilerHost, state: CompilerState, 
     }
   }
 
-  await state.resolveImports(host, evaluator, calls.flatMap((call) => nodes(call.arguments)), id, tokens, options, [id])
+  await state.resolveImports(host, evaluator, calls.flatMap((call) => nodes(call.arguments)), id, tokens, options, [])
   const watched = new Set<string>()
   for (const token of tokens.values()) {
     for (const dependency of token.dependencies) {

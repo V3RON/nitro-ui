@@ -26,6 +26,7 @@ export function isTokenFileId(id: string): boolean {
 }
 
 interface Binding {
+  readonly id: Node
   readonly init: Node
   readonly kind: 'const' | 'let' | 'var'
   readonly exportName: string | undefined
@@ -208,7 +209,7 @@ export class ModuleEvaluator {
       const init = asNode(declarator.init)
       if (id?.type !== 'Identifier' || init === undefined) continue
       const name = str(id.name)
-      this.bindings.set(name, { init: init, kind: kind, exportName: exported === true ? name : undefined })
+      this.bindings.set(name, { id: id, init: init, kind: kind, exportName: exported === true ? name : undefined })
     }
   }
 
@@ -404,7 +405,7 @@ export class ModuleEvaluator {
       return this.fail(
         DiagnosticCode.NotStatic,
         `\`${name}\` is declared with \`${binding.kind}\`. The style compiler evaluates constants only: declare it with \`const\`.`,
-        binding.init,
+        binding.id,
       )
     }
     if (this.evaluated.has(name)) return this.evaluated.get(name)
