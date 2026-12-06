@@ -1,0 +1,11 @@
+{
+  "extends": "../../config/tsconfig.hermes.json",
+  "compilerOptions": {
+    "types": ["nitro-ui-runtime", "bun"],
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "noEmit": true
+  },
+  "include": ["src", "test"],
+  "exclude": ["src/browser/web.d.ts"]
+}

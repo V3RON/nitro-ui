@@ -1,0 +1,50 @@
+{
+  "name": "nitro-strict-dom-harness",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Parity and performance harness for nitro-strict-dom. Fixtures, a browser runner, a device runner, the comparator, the support table generator and the paired timing kit.",
+  "type": "module",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "bin": {
+    "nsd-parity": "./src/host/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./device": "./src/device/index.tsx",
+    "./device/current": "./src/device/current.ts",
+    "./device/renderer": "./src/device/renderer.ts",
+    "./device/sabotage": "./src/device/sabotage.tsx",
+    "./fixtures": "./src/fixtures/index.ts",
+    "./fixtures/core": "./src/fixtures/layout/index.ts",
+    "./fixtures/followup": "./src/fixtures/layout/followup/index.ts",
+    "./fixtures/finding20": "./src/fixtures/layout/finding20/index.ts",
+    "./timing": "./src/timing/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "parity": "bun src/host/cli.ts",
+    "parity:all": "bun src/host/cli.ts all",
+    "parity:browser": "bun src/host/cli.ts browser",
+    "parity:report": "bun src/host/cli.ts report",
+    "parity:support": "bun src/host/cli.ts support",
+    "parity:acceptance": "bun src/host/cli.ts acceptance",
+    "test": "bun test test/",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "nitro-ui-harness": "workspace:*",
+    "nitro-ui-renderer": "workspace:*",
+    "react": "19.3.0",
+    "nitro-ui-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "@types/node": "^22.20.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "1.65.2",
+    "react-dom": "19.3.0",
+    "vite": "^8.4.1"
+  }
+}

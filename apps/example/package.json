@@ -21,6 +21,7 @@
   "devDependencies": {
     "@types/bun": "^1.4.2",
     "@types/react": "^19.3.0",
+    "nitro-strict-dom-harness": "workspace:*",
     "nitro-ui-bundler": "workspace:*",
     "nitro-ui-cli": "workspace:*",
     "nitro-ui-harness": "workspace:*",
