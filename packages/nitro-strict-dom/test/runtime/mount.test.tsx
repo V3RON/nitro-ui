@@ -1,8 +1,6 @@
 import { beforeEach, expect, test } from 'bun:test'
-import { FakeView, View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
+import { Div, FakeView, View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
 import * as rules from './rules'
-
-const Div = html.div as unknown as (props: { style?: unknown; children?: unknown; ref?: unknown }) => unknown
 
 beforeEach(() => {
   resetNativeCalls()

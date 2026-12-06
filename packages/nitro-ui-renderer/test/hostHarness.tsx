@@ -176,8 +176,8 @@ export class FakeView implements NativeView {
 }
 
 /** The last arguments of each layout setter on each node, keyed `<node>.<function>` or `<node>.<function>.<edge>` for the setters that take one. */
-export const layoutValues = new Map<string, number[]>()
-export function layoutValue(view: FakeView, name: string, edge?: number): number[] | undefined {
+export const layoutValues = new Map<string, (number | boolean)[]>()
+export function layoutValue(view: FakeView, name: string, edge?: number): (number | boolean)[] | undefined {
   return layoutValues.get(`${view.layoutNodePtr}.${name}${edge === undefined ? '' : `.${edge}`}`)
 }
 export function resetLayoutValues(): void {
@@ -255,9 +255,9 @@ const layoutMock = new Proxy(layoutImpl, {
       }
     }
     if (property.startsWith('NLSet')) {
-      return (node: number, ...values: number[]) => {
+      return (node: number, ...values: (number | boolean)[]) => {
         count(`layout.${property}`)
-        const edge = EDGE_FUNCTIONS.has(property) ? `.${values[0]}` : ''
+        const edge = EDGE_FUNCTIONS.has(property) ? `.${String(values[0])}` : ''
         layoutValues.set(`${node}.${property}${edge}`, EDGE_FUNCTIONS.has(property) ? values.slice(1) : values)
       }
     }

@@ -1,13 +1,9 @@
 import { beforeEach, expect, test } from 'bun:test'
 import { Activity, useState } from 'react'
 import { COLOR_CURRENT, UnitTag } from '../../src/shared/format'
-import { FakeView, html, layoutValue, mount, nativeCalls, resetLayoutValues, resetNativeCalls, rt, settle } from './harness'
+import { Button, Div, Hr, layoutValue, mount, nativeCalls, type FakeViewType, resetLayoutValues, resetNativeCalls, rt, settle } from './harness'
 import * as rules from './rules'
 
-type Props = { style?: unknown; children?: unknown; ref?: unknown }
-const Div = html.div as unknown as (props: Props) => unknown
-const Button = html.button as unknown as (props: Props) => unknown
-const Hr = html.hr as unknown as (props: Props) => unknown
 
 beforeEach(() => {
   resetNativeCalls()
@@ -17,12 +13,12 @@ beforeEach(() => {
   rt.setFontScale(1)
 })
 
-function first(app: ReturnType<typeof mount>): FakeView {
+function first(app: ReturnType<typeof mount>): FakeViewType {
   const view = app.root.children[0]
   if (view === undefined) throw new Error('no view')
   return view
 }
-function nth(view: FakeView, ...path: number[]): FakeView {
+function nth(view: FakeViewType, ...path: number[]): FakeViewType {
   let current = view
   for (const index of path) {
     const next = current.children[index]

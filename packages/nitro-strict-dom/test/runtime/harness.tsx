@@ -1,4 +1,5 @@
 import { mock } from 'bun:test'
+import type { ReactNode } from 'react'
 
 // Host-side harness for the native runtime: the real reconciler and NitroUI's renderer on a fake
 // native layer that counts every call (`nitro-ui-renderer/test/hostHarness.tsx`). Importing this
@@ -33,3 +34,16 @@ export const registryModule = registry
 
 /** `html.*` as the runtime registers it: host type strings. */
 export const html = host.boxHostTypes as unknown as Record<string, never>
+
+/** A host element as a JSX component (at run time it is a string, as `View` is). */
+export type ElementProps = { style?: unknown; children?: ReactNode; ref?: unknown }
+type ElementComponent = (props: ElementProps) => ReactNode
+function component(tag: string): ElementComponent {
+  return host.boxHostTypes[tag] as unknown as ElementComponent
+}
+export const Div = component('div')
+export const Button = component('button')
+export const Hr = component('hr')
+export const Section = component('section')
+
+export type FakeViewType = InstanceType<typeof native.FakeView>

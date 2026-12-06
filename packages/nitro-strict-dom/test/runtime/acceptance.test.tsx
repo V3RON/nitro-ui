@@ -1,11 +1,9 @@
 import { beforeEach, expect, test } from 'bun:test'
 import { useState } from 'react'
 import { STATE_ACTIVE, STATE_HOVER } from '../../src/shared/format'
-import { View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls, totalNativeCalls } from './harness'
+import { Div, View, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
 import * as rules from './rules'
 
-type Props = { style?: unknown; children?: unknown; ref?: unknown }
-const Div = html.div as unknown as (props: Props) => unknown
 
 beforeEach(() => {
   resetNativeCalls()
