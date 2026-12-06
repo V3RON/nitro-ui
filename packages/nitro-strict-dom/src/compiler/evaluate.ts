@@ -719,6 +719,12 @@ export class ModuleEvaluator {
         if (reference === 'Color' || this.imports.get(reference)?.imported === 'Color') return { kind: 'color' }
         return missing()
       }
+      case 'TSImportType': {
+        // `import('nitro-strict-dom').Color`
+        const qualifier = asNode(annotation.qualifier)
+        if (qualifier?.type === 'Identifier' && str(qualifier.name) === 'Color') return { kind: 'color' }
+        return missing()
+      }
       case 'TSLiteralType': {
         const literal = asNode(annotation.literal)
         if (literal?.type === 'Literal' && typeof literal.value === 'string') return { kind: 'keywords', members: [literal.value] }

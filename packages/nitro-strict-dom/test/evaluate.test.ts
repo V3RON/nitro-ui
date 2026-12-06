@@ -144,6 +144,11 @@ describe('dynamic rules', () => {
     expect(await fails("export const s = css.create({ a: (w: number) => ({ width: w, height: `${w}pt` }) })\n")).toContain("`height: '${...}'`".replace("'${...}'", "'${...}'") ? 'is not supported' : '')
   })
 
+  test("a colour parameter can be typed with an import type", async () => {
+    const code = await compiles("export const s = css.create({ a: (c: import('nitro-strict-dom').Color) => ({ color: c }) })\n")
+    expect(code).toContain('__nsd_compileColorArgument')
+  })
+
   test('type aliases and union members are read from the file', async () => {
     const code = await compiles("type Direction = 'row' | 'column'\nexport const s = css.create({ a: (d: Direction) => ({ flexDirection: d }) })\n")
     expect(code).toContain('===')

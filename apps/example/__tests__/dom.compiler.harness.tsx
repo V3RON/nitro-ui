@@ -30,7 +30,7 @@ describe('compiled styles on the device', () => {
     expect(Object.isFrozen(compiled.root)).toBe(true)
     expect(Object.isFrozen(compiled.root.slots)).toBe(true)
     expect(Object.isFrozen(compiled.root.values)).toBe(true)
-    expect(compiled.root.slots.length).toBe(9)
+    expect(compiled.root.slots.length).toBe(13)
     expect(typeof compiled.root.values.find((value) => typeof value === 'string')).toBe('undefined')
     expect(compiled.root.id).toBeGreaterThan(0)
   })
@@ -82,7 +82,7 @@ describe('the runtime fallback on the device', () => {
       uncompiled['create']({ other: { width: 1 } })
       expect(checkRule(first.root as CompiledRule)).toEqual([])
       expect(first.root?.slots.length).toBe(9)
-      expect(first.root?.values.slice(0, 2)).toEqual([8, 8])
+      expect(first.root?.values.slice(0, 2)).toEqual([16, 16])
     } finally {
       console.warn = original
     }
