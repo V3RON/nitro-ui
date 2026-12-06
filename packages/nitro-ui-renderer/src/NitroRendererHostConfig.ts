@@ -50,7 +50,7 @@ type HostInstance = View & HostLifecycleCarrier & PendingMountCarrier;
  * it, is listed on its parent, and the insertion walks that list. Instances of a render React
  * throws away are only listed on each other and are collected with them.
  */
-type PendingMountCarrier = { pendingMount?: HostInstance[] | undefined };
+type PendingMountCarrier = { pendingMount?: HostInstance[] | undefined; hostDeleted?: boolean };
 
 function lifecycleOf(instance: HostInstance): HostLifecycle<View> | undefined {
   return instance.hostLifecycle as HostLifecycle<View> | undefined;
@@ -187,6 +187,12 @@ export function createNitroRenderer(rootView: View) {
 
     detachDeletedInstance(instance: HostInstance) {
       const lifecycle = lifecycleOf(instance);
+      if (lifecycle !== undefined) {
+        // React detaches both fibers of an instance that was updated, so this can be called twice
+        // for one instance. A type hears about its deletion once.
+        if (instance.hostDeleted === true) return;
+        instance.hostDeleted = true;
+      }
       if (lifecycle !== undefined && lifecycle.nonView === true) {
         if (lifecycle.deleted !== undefined) lifecycle.deleted(instance);
         return;
@@ -399,10 +405,8 @@ export function createNitroRenderer(rootView: View) {
     nitroLayout.NLApplyLayout(node);
   }
 
-  addLayoutRequester(() => {
-    requestLayout();
-    for (const container of portalRoots) requestPortalLayout(container);
-  });
+  // `requestLayout` solves the portal roots too.
+  addLayoutRequester(requestLayout);
 
   const reconciler = createReconciler(HostConfig);
   if (__DEV__ === true) {
