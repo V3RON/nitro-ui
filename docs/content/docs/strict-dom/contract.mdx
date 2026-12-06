@@ -80,7 +80,7 @@ Two things follow from this:
 
 `position: 'static'` does not exist. Every element is positioned, so an absolutely positioned child sits against its direct parent on both platforms.
 
-On the web, a small stylesheet in the lowest cascade layer sets these values. Your styles always win over it. The page must declare the layer before any other stylesheet: `@layer nitro-strict-dom.reset;`. The Vite plugin does this for you. If you render your own HTML shell, add the line to it.
+On the web, a small stylesheet in the lowest cascade layer sets these values. Your styles always win over it. The page must declare the layer before any other stylesheet: `@layer nitro-strict-dom.reset;`. The Vite plugin will do this for you once it exists (it is not built yet), so for now add the line yourself. If you render your own HTML shell, add it there. Import `nitro-strict-dom/reset.css` once in your entry file; the package marks CSS files as having side effects, so bundlers keep that import.
 
 ### Defaults of some tags
 
@@ -119,7 +119,8 @@ A variable from `css.defineVars` can be the whole value of a property. It cannot
 
 - Later entries win over earlier ones, property by property.
 - A specific property beats a shorthand that covers it, whatever the order. `[{ marginTop: 4 }, { margin: 8 }]` gives `marginTop: 4`.
-- `null` as a value removes the property, so a default or inherited value applies.
+- `null` as a value removes that property from earlier styles, so a default or inherited value applies. It does not undo a shorthand: `[{ margin: 8 }, { marginTop: null }]` still gives `marginTop: 8`, because `marginTop` and `margin` are different properties.
+- A shorthand that names fewer edges beats one that names more: `[{ marginInline: 4 }, { margin: 8 }]` gives the left and right edges `4`, as on the web.
 - Inline style objects are not accepted. For a value you only know at run time, write a function rule:
 
 ```tsx
@@ -129,6 +130,8 @@ const styles = css.create({
 
 <html.div style={styles.bar(progress * 100)} />
 ```
+
+The parameters of a function rule are numbers, strings, or a union of keywords such as `'row' | 'column'`. A colour parameter is typed `Color`. A number is points; for another unit write it in the value, as in `` `${percent}%` ``. The style compiler reads the unit from your code, so it never parses a string while your app runs, and two calls with the same arguments count as the same style.
 
 ## Errors
 
@@ -141,4 +144,4 @@ const styles = css.create({
 
 Production builds contain none of the run time checks.
 
-Types are written by hand, and a property type lists exactly the values that work, so your editor only suggests what compiles.
+The style property types are derived from the same property table that the style compiler will validate against, and a property type lists exactly the values that work, so your editor only suggests what compiles.

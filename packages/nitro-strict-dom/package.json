@@ -4,7 +4,10 @@
   "private": true,
   "description": "Web-shaped primitives (html.*, css.*) that render with react-dom on the web and natively through NitroUI.",
   "type": "module",
-  "sideEffects": false,
+  "//": "The ./shared export is internal: the contract between the compiler, the runtime and the harness. It is not public API and may change in any release (FORMAT_VERSION says when compiled output and runtime stop matching). sideEffects lists the CSS because importing nitro-strict-dom/reset.css must survive tree shaking.",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",
