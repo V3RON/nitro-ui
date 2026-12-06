@@ -49,6 +49,12 @@ namespace margelo::nitro::renderer {
     return __result;
   }
 
+  jdouble JHybridApplicationSpec::getDisplayScale() {
+    static const auto __method = JHybridApplicationSpec::JavaPart::javaClassStatic()->getStaticMethod<jdouble()>("getDisplayScale_cxx");
+    auto __result = __method(JHybridApplicationSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridApplicationSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("createView", &JHybridApplicationSpec::createView);
@@ -56,6 +62,7 @@ namespace margelo::nitro::renderer {
       clazz.registerStaticHybridMethod("registerRoot", &JHybridApplicationSpec::registerRoot);
       clazz.registerStaticHybridMethod("reloadRuntime", &JHybridApplicationSpec::reloadRuntime);
       clazz.registerStaticHybridProperty("supportsShadows", &JHybridApplicationSpec::getSupportsShadows);
+      clazz.registerStaticHybridProperty("displayScale", &JHybridApplicationSpec::getDisplayScale);
     });
     return hybridClass;
   }

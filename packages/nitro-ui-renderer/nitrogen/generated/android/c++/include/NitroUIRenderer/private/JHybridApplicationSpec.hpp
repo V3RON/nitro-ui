@@ -81,6 +81,7 @@ namespace margelo::nitro::renderer {
     static void registerRoot(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::JavaPart>>& onSceneCreated);
     static void reloadRuntime();
     static jboolean getSupportsShadows();
+    static jdouble getDisplayScale();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -17,6 +17,9 @@ class HybridApplication : HybridApplicationSpec() {
     override val supportsShadows: Boolean
       get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+    override val displayScale: Double
+      get() = AndroidHost.context.resources.displayMetrics.density.toDouble()
+
     override fun createView(): HybridContainerViewSpec {
       val view = NitroViewGroup(AndroidHost.context)
       val state = ViewState(view)

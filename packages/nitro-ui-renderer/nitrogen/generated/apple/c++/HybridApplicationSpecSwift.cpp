@@ -60,9 +60,14 @@ namespace margelo::nitro::renderer {
     return ::NitroUIRenderer::HybridApplicationSpec_cxx::getSupportsShadows_NitroUIRenderer_Application();
   }
 
+  double HybridApplicationSpecSwift::getDisplayScale() {
+    return ::NitroUIRenderer::HybridApplicationSpec_cxx::getDisplayScale_NitroUIRenderer_Application();
+  }
+
   const std::shared_ptr<const HybridClass>& HybridApplicationSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridProperty("supportsShadows", &HybridApplicationSpecSwift::getSupportsShadows);
+      clazz.registerStaticHybridProperty("displayScale", &HybridApplicationSpecSwift::getDisplayScale);
       clazz.registerStaticHybridMethod("createView", &HybridApplicationSpecSwift::createView);
       clazz.registerStaticHybridMethod("createTextInput", &HybridApplicationSpecSwift::createTextInput);
       clazz.registerStaticHybridMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot);

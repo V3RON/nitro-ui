@@ -64,6 +64,7 @@ namespace margelo::nitro::renderer {
     static void reloadRuntime();
     // Static properties
     static bool getSupportsShadows();
+    static double getDisplayScale();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -61,6 +61,8 @@ abstract class HybridApplicationSpec: HybridObject() {
     // Static Properties
     val supportsShadows: Boolean
 
+    val displayScale: Double
+
     // Static Methods
     fun createView(): HybridContainerViewSpec
 
@@ -112,6 +114,13 @@ abstract class HybridApplicationSpec: HybridObject() {
     @Keep
     private fun getSupportsShadows_cxx(): Boolean {
       return HybridApplication.supportsShadows
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun getDisplayScale_cxx(): Double {
+      return HybridApplication.displayScale
     }
   }
 }

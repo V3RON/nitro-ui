@@ -173,4 +173,9 @@ public final class HybridApplicationSpec_cxx {
     let value = HybridApplication.supportsShadows
     return value
   }
+
+  public class func getDisplayScale_NitroUIRenderer_Application() -> Double {
+    let value = HybridApplication.displayScale
+    return value
+  }
 }

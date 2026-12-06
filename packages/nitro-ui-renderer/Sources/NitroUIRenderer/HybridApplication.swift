@@ -3,6 +3,7 @@ internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {
   static let supportsShadows = true
+  static var displayScale: Double { UIScreen.main.scale }
 
   static func createView() throws -> any HybridContainerViewSpec {
     return try HybridContainerView()
