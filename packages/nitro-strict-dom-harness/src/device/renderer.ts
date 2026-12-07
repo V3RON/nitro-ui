@@ -60,5 +60,7 @@ export interface DeviceRenderer {
    * solve and does not need this.
    */
   readonly relayoutAfterMount?: boolean
+  /** The same, but only for fixtures with a text leaf: only those boxes are changed from a ref. */
+  readonly relayoutForText?: boolean
   box(props: BoxProps): ReactNode
 }

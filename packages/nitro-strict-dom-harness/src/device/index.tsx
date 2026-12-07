@@ -39,6 +39,10 @@ export function fixtureElement(renderer: DeviceRenderer, fixture: Fixture, regis
   })
 }
 
+function hasText(node: FixtureNode): boolean {
+  return node.text !== undefined || (node.children?.some(hasText) ?? false)
+}
+
 function readFrames(registry: Registry): Frames {
   const wrapper = registry.get(wrapperId)
   if (wrapper === undefined) return {}
@@ -77,7 +81,7 @@ export async function measureOnDevice(renderer: DeviceRenderer, fixture: Fixture
   const registry: Registry = new Map()
   const result = await render(fixtureElement(renderer, fixture, registry))
   // A renderer that configures layout nodes from refs (`makeViewRenderer` with options) changed them after the solve of this commit.
-  if (renderer.relayoutAfterMount === true) await result.rerender(fixtureElement(renderer, fixture, registry))
+  if (renderer.relayoutAfterMount === true || (renderer.relayoutForText === true && hasText(fixture.root))) await result.rerender(fixtureElement(renderer, fixture, registry))
   let previous: Frames | null = null
   let first: Frames | null = null
   let polls = 0

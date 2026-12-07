@@ -4,14 +4,15 @@ import { platformTolerance, type Platform } from '../fixture'
 // itself (React, NitroUI) lives under ./renderers and cannot be imported by the host.
 
 /** Every renderer the harness knows. A log that names any other renderer is rejected by `report`. */
-export const rendererNames = ['nitro-view', 'nitro-view-web', 'nitro-view-scaled', 'html-div'] as const
+export const rendererNames = ['nitro-view', 'nitro-view-web', 'nitro-view-scaled', 'nitro-view-dom', 'html-div'] as const
 
 /**
  * Renderers that pass the real display scale to every layout node (spec 07 finding 21), so iOS frames snap to the pixel grid
- * and not to whole points. They are judged at the Android tolerance on iOS too. `html-div` is not in the list until milestone
- * 04 calls `NLSetScale` for its elements.
+ * and not to whole points. They are judged at the Android tolerance on iOS too. `html-div` is one: the runtime calls
+ * `NLSetScale` for every element, and `NLSetWebSizing`, and `nitro-view-dom` is the `View` that gets both, which `html-div`
+ * is judged against.
  */
-export const scaledRenderers: readonly string[] = ['nitro-view-scaled']
+export const scaledRenderers: readonly string[] = ['nitro-view-scaled', 'nitro-view-dom', 'html-div']
 export type RendererName = (typeof rendererNames)[number]
 
 /**

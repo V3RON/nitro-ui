@@ -2,6 +2,7 @@ import { html } from 'nitro-strict-dom'
 import type { ReactNode } from 'react'
 import { createRule, type CompiledRule } from 'nitro-strict-dom/shared'
 import { frameSourceOf, type BoxProps, type DeviceRenderer, type FrameSource } from '../renderer'
+import { viewDomRenderer } from './viewDom'
 import { ruleFromWebStyle } from './webStyle'
 
 // A box as the fixture tests see it with `html.div`: the node's style as a compiled rule, and a ref that is the element
@@ -18,10 +19,17 @@ function frameSourceOfElement(instance: unknown): FrameSource | null {
   return frameSourceOf(() => view.getFrameInWindow())
 }
 
-/** `html.div`, judged side by side with `View`. A fixture style is compiled by the stand-in in `./webStyle` until milestone 03 lands. */
+/**
+ * `html.div`, judged side by side with `nitro-view-dom`. A fixture style is compiled by the stand-in in `./webStyle` until milestone
+ * 03's output is used. Text is milestone 09: a text leaf is the `Text` of `nitro-view-dom`, so those fixtures judge `html.div`
+ * containers around NitroUI's text.
+ */
 export const htmlRenderer: DeviceRenderer = {
   name: 'html-div',
-  box({ id, style, color, nodeRef, rule, children }: BoxProps) {
+  relayoutForText: true,
+  box(props: BoxProps) {
+    if (props.text !== undefined) return viewDomRenderer.box(props)
+    const { id, style, color, nodeRef, rule, children } = props
     const fixtureRule = rule ?? ruleFromWebStyle(style)
     // The background is not compared (paint), it makes a failure visible.
     const paint = backgroundRule(color)

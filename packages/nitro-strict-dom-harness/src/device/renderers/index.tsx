@@ -1,5 +1,6 @@
 import type { DeviceRenderer } from '../renderer'
 import { htmlRenderer } from './html'
+import { viewDomRenderer } from './viewDom'
 import { makeViewRenderer, viewRenderer } from './view'
 
 /** NitroUI `View` with `NLSetWebSizing` on every node: what spec 07 finding 20 changes for `html.*` elements (decided: follow the web). */
@@ -16,5 +17,6 @@ export const renderers: Record<string, DeviceRenderer> = {
   [viewRenderer.name]: viewRenderer,
   [viewWebRenderer.name]: viewWebRenderer,
   [viewScaledRenderer.name]: viewScaledRenderer,
+  [viewDomRenderer.name]: viewDomRenderer,
   [htmlRenderer.name]: htmlRenderer,
 }
