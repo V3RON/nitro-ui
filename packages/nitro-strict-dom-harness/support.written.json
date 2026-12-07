@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "entries": {
+    "property:alignItems": {
+      "web": "supported"
+    },
+    "property:alignSelf": {
+      "web": "supported"
+    },
+    "property:aspectRatio": {
+      "web": "supported"
+    },
+    "property:borderWidth": {
+      "web": "supported"
+    },
+    "property:bottom": {
+      "web": "supported"
+    },
+    "property:columnGap": {
+      "web": "supported"
+    },
+    "property:flexDirection": {
+      "web": "supported"
+    },
+    "property:flexGrow": {
+      "web": "supported"
+    },
+    "property:flexShrink": {
+      "web": "supported"
+    },
+    "property:flexWrap": {
+      "web": "supported"
+    },
+    "property:gap": {
+      "web": "supported"
+    },
+    "property:height": {
+      "web": "supported"
+    },
+    "property:justifyContent": {
+      "web": "supported"
+    },
+    "property:left": {
+      "web": "supported"
+    },
+    "property:margin": {
+      "web": "supported"
+    },
+    "property:marginBlock": {
+      "web": "supported"
+    },
+    "property:marginBottom": {
+      "web": "supported"
+    },
+    "property:marginInline": {
+      "web": "supported"
+    },
+    "property:marginLeft": {
+      "web": "supported"
+    },
+    "property:marginRight": {
+      "web": "supported"
+    },
+    "property:marginTop": {
+      "web": "supported"
+    },
+    "property:maxHeight": {
+      "web": "supported"
+    },
+    "property:maxWidth": {
+      "web": "supported"
+    },
+    "property:minHeight": {
+      "web": "supported"
+    },
+    "property:minWidth": {
+      "web": "supported"
+    },
+    "property:overflow": {
+      "web": "supported"
+    },
+    "property:padding": {
+      "web": "supported"
+    },
+    "property:paddingBottom": {
+      "web": "supported"
+    },
+    "property:paddingInline": {
+      "web": "supported"
+    },
+    "property:paddingLeft": {
+      "web": "supported"
+    },
+    "property:paddingRight": {
+      "web": "supported"
+    },
+    "property:paddingTop": {
+      "web": "supported"
+    },
+    "property:position": {
+      "web": "supported"
+    },
+    "property:right": {
+      "web": "supported"
+    },
+    "property:rowGap": {
+      "web": "supported"
+    },
+    "property:top": {
+      "web": "supported"
+    },
+    "property:width": {
+      "web": "supported"
+    },
+    "value:keyword/auto": {
+      "web": "supported"
+    },
+    "value:unit/%": {
+      "web": "supported"
+    },
+    "value:unit/px": {
+      "web": "supported"
+    }
+  }
+}

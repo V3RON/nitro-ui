@@ -8,26 +8,26 @@
       "spec": "07"
     },
     "property:flexDirection": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:flexWrap": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:justifyContent": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 3: with negative free space, space-between, space-around and space-evenly do not fall back as CSS does. Fork patch not written."
     },
     "property:alignItems": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
@@ -41,20 +41,20 @@
       "notes": "Spec 07 finding 5: space-evenly is not offered until the engine gains it. The layout prop did not expose align-content, so only the default was measured in spike 01."
     },
     "property:alignSelf": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 12: baseline alignment of text needs the baseline callback, not ready (spec 09, open question 7)."
     },
     "property:flexGrow": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:flexShrink": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
@@ -73,90 +73,90 @@
       "spec": "07"
     },
     "property:rowGap": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 06: a percent row-gap in an auto-height wrapping container is browser-dependent (Chromium and WebKit disagree)."
     },
     "property:columnGap": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:width": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 20: an auto size on a main axis is capped at the parent size (fix adopted 2026-12-06, not shipped). Finding 11: a percent size under a shrink-to-fit parent resolves to 0."
     },
     "property:height": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 20: an auto size on a main axis is capped at the parent size (fix adopted 2026-12-06, not shipped). Finding 11: a percent size under a shrink-to-fit parent resolves to 0."
     },
     "property:minWidth": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 17: when min is greater than max the engine applies max (patch tested in spike 01). Finding 11: percent min resolves late or not at all."
     },
     "property:minHeight": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 17: when min is greater than max the engine applies max (patch tested in spike 01). Finding 11: percent min resolves late or not at all."
     },
     "property:maxWidth": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 17 (min greater than max) and finding 11 (a percent max is ignored on a child with its own width)."
     },
     "property:maxHeight": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 17 (min greater than max) and finding 11 (a percent max is ignored on a child with its own width)."
     },
     "property:aspectRatio": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 14: aspect-ratio takes precedence over stretch when it yields a definite cross size."
     },
     "property:marginTop": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:marginRight": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:marginBottom": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:marginLeft": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
@@ -177,25 +177,25 @@
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:paddingTop": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:paddingRight": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:paddingBottom": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:paddingLeft": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
@@ -213,25 +213,25 @@
       "spec": "07"
     },
     "property:top": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:right": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:bottom": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:left": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
@@ -249,7 +249,7 @@
       "spec": "07"
     },
     "property:position": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
@@ -725,34 +725,34 @@
       "spec": "12"
     },
     "property:margin": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:marginInline": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:marginBlock": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
       "notes": "Spec 07 finding 18: auto margins on an absolutely positioned child are ignored (patch decided, not tried). Finding 11 for percent margins."
     },
     "property:padding": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
     },
     "property:paddingInline": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
@@ -782,7 +782,7 @@
       "spec": "07"
     },
     "property:gap": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
@@ -803,7 +803,7 @@
       "notes": "Spec 07 finding 4: shrink is weighted by the border-box base size, not the inner base size. Fork patch decided 2026-12-06, not written."
     },
     "property:overflow": {
-      "web": "planned",
+      "web": "supported",
       "ios": "partial",
       "android": "partial",
       "spec": "07",
@@ -816,7 +816,7 @@
       "spec": "08"
     },
     "property:borderWidth": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
@@ -958,13 +958,13 @@
       "spec": "08"
     },
     "value:unit/px": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "01"
     },
     "value:unit/%": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "01"
@@ -1006,7 +1006,7 @@
       "spec": "01"
     },
     "value:keyword/auto": {
-      "web": "planned",
+      "web": "supported",
       "ios": "planned",
       "android": "planned",
       "spec": "07"
