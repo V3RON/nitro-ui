@@ -24,7 +24,7 @@ let package = Package(
       name: "NitroLayoutStarlight",
       dependencies: [.product(name: "NitroLayout", package: "nitro-ui-layout")],
       path: ".",
-      exclude: excludes(in: ".", keeping: sourceManifest.files),
+      exclude: excludes(in: ".", keeping: sourceManifest.files.filter { !$0.hasPrefix("patches/") }),
       sources: ["Sources"] + upstream,
       publicHeadersPath: "include",
       cSettings: [

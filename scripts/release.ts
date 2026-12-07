@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
+import { applyEnginePatches } from '../packages/nitro-ui-cli/src/enginePatches'
 import { nativePackages } from '../packages/nitro-ui-cli/src/nativePackages'
 import { run } from '../packages/nitro-ui-cli/src/run'
 import { writeDocsMarkdown } from './docsMarkdown'
@@ -52,10 +53,12 @@ for (const name of packageDirectories) {
   const exists = await Bun.file(path).exists()
   if (exists === false) continue
   const contents: unknown = await Bun.file(path).json()
+  // Packages outside the release (private ones) need not satisfy the release schema.
+  const { name: packageName } = manifestSchema.pick({ name: true }).parse(contents)
+  const frameworkPackage = packageName.startsWith('nitro-ui-')
+  const starterPackage = packageName === 'create-nitro-ui'
+  if (frameworkPackage === false && starterPackage === false && sharedPackages.has(packageName) === false) continue
   const manifest = manifestSchema.parse(contents)
-  const frameworkPackage = manifest.name.startsWith('nitro-ui-')
-  const starterPackage = manifest.name === 'create-nitro-ui'
-  if (frameworkPackage === false && starterPackage === false && sharedPackages.has(manifest.name) === false) continue
   if (requestedVersion !== undefined) {
     manifest.version = requestedVersion
     const serialized = JSON.stringify(manifest, undefined, 2)
@@ -129,6 +132,9 @@ for (const item of packages) {
   const nitroConfig = join(source, 'nitro.json')
   const hasNitroConfig = await Bun.file(nitroConfig).exists()
   if (hasNitroConfig) files.push('nitro.json')
+  // A published package has no engine history to patch against, so the sources are patched before they are copied. This
+  // also removes anything an earlier patch set left in the submodule.
+  if (manifest.name === 'nitro-ui-layout-starlight') await applyEnginePatches(source)
   for (const file of files) {
     const sourcePath = join(source, file)
     const destinationPath = join(destination, file)
@@ -171,6 +177,10 @@ for (const item of packages) {
         return true
       },
     })
+  }
+  if (manifest.name === 'nitro-ui-layout-starlight') {
+    const staged = await applyEnginePatches(destination)
+    if (staged.changed.length > 0) throw new Error(`The staged engine sources were missing patches: ${staged.changed.join(', ')}`)
   }
   const license = join(root, 'LICENSE')
   const licenseDestination = join(destination, 'LICENSE')
