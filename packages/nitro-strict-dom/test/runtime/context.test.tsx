@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { useState } from 'react'
-import { UnitTag, VarKind } from '../../src/shared/format'
+import { COLOR_CURRENT, UnitTag, VarKind } from '../../src/shared/format'
 import { Div, View, layoutValue, mount, mountSized, nativeCalls, resetNativeCalls, rt, settle, styleWriteCalls, cleanup } from './harness'
 import * as rules from './rules'
 
@@ -248,4 +248,41 @@ test('the size of the root reaches viewport units at the end of the commit that 
   app.root.frame = { x: 0, y: 0, width: 320, height: 60 }
   app.renderer.requestLayout()
   await settle(5)
+})
+
+test('a variable whose value is em follows the inherited font size and the font scale', () => {
+  const app = mount()
+  const width = rules.defineVar(40, VarKind.Length, 2, UnitTag.Em)
+  const child = <Div style={rules.rule([{ slot: 'width', value: rules.ref(width) }])} />
+  const sized = (fontSize: number) => rules.rule([{ slot: 'fontSize', value: fontSize }])
+  const small = sized(10)
+  const large = sized(30)
+  app.render(<Div style={small}>{child}</Div>)
+  expect(layoutValue(viewAt(app, 0, 0), 'NLSetWidth')).toEqual([20, 0])
+  app.render(<Div style={large}>{child}</Div>)
+  expect(layoutValue(viewAt(app, 0, 0), 'NLSetWidth')).toEqual([60, 0])
+})
+
+test('a variable whose value is rem follows the font scale', () => {
+  const app = mount()
+  const width = rules.defineVar(41, VarKind.Length, 2, UnitTag.Rem)
+  app.render(<Div style={rules.rule([{ slot: 'width', value: rules.ref(width) }])} />)
+  expect(layoutValue(viewAt(app, 0), 'NLSetWidth')).toEqual([32, 0])
+  rt.setFontScale(2)
+  rt.flushNow()
+  expect(layoutValue(viewAt(app, 0), 'NLSetWidth')).toEqual([64, 0])
+  rt.setFontScale(1)
+  rt.flushNow()
+})
+
+test('a variable whose value is currentcolor follows the inherited colour', () => {
+  const app = mount()
+  const accent = rules.colorVar(42, COLOR_CURRENT)
+  const child = <Div style={rules.rule([{ slot: 'backgroundColor', value: rules.ref(accent) }])} />
+  const red = rules.rule([{ slot: 'color', value: 0xff0000ff }])
+  const blue = rules.rule([{ slot: 'color', value: 0x0000ffff }])
+  app.render(<Div style={red}>{child}</Div>)
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0xff0000ff)
+  app.render(<Div style={blue}>{child}</Div>)
+  expect(viewAt(app, 0, 0).backgroundColor).toBe(0x0000ffff)
 })

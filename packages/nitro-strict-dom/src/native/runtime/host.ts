@@ -5,7 +5,7 @@ import { ELEMENT_TABLE } from '../../shared/elements'
 import { HIDDEN_BY_REACT, setHiddenReason } from './apply'
 import { lookups, linkChild, unlinkChild } from './ancestors'
 import { DomElement, type DomView } from './element'
-import { ENVIRONMENT_FLAGS, flushDirty, markDirty, registerEnvironmentUser, setColorScheme, setViewportSize, unregisterEnvironmentUser } from './flush'
+import { ENVIRONMENT_FLAGS, flushDirty, markDirty, registerEnvironmentUser, reviveExpired, setColorScheme, setViewportSize, unregisterEnvironmentUser } from './flush'
 import { declaredFlags, sameStyle, stats, type StyleInput } from './style'
 import { tagRuleOf } from './tags'
 
@@ -113,6 +113,7 @@ const lifecycle: HostLifecycle<DomView> = {
       element.foreignParent = null
       linkChild(parentElement, element)
     }
+    if (element.expired) reviveExpired(element)
   },
   detached(child) {
     const element = child.domElement

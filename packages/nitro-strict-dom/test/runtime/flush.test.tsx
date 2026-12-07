@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { STATE_HOVER, UnitTag } from '../../src/shared/format'
-import { Div, View, cleanup, createByHand, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
+import { Div, FakeView, View, cleanup, createByHand, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls } from './harness'
 import * as rules from './rules'
 
 afterEach(cleanup)
@@ -10,6 +10,13 @@ beforeEach(() => {
   rt.resetStats()
   rt.resetFlushOrder()
 })
+
+const bordered = rules.rule([
+  { slot: 'borderTopWidth', value: 1, shorthand: 'borderWidth' },
+  { slot: 'borderRightWidth', value: 1, shorthand: 'borderWidth' },
+  { slot: 'borderBottomWidth', value: 1, shorthand: 'borderWidth' },
+  { slot: 'borderLeftWidth', value: 1, shorthand: 'borderWidth' },
+])
 
 function capture() {
   const box: { current: unknown; set: (value: unknown) => void } = {
@@ -112,6 +119,63 @@ test('open question 5: elements of a tree that is never inserted are let go of a
   }
   expect(rt.retryCount()).toBe(0)
   expect(rt.pendingCount()).toBe(0)
+})
+
+/** Flushes more often than an element waits for its tree. */
+function outlastTheWait(): void {
+  for (let flushes = 0; flushes < rt.MAX_RETRIES + 2; flushes++) rt.flushNow()
+}
+
+test('a tree inserted after its elements were resolved by expiry is resolved again with its context', () => {
+  const app = mount()
+  app.render(<Div style={rules.rule([{ slot: 'color', value: 0x336699ff }, { slot: 'fontSize', value: 10 }])} />)
+  const parentView = app.root.children[0]
+  if (parentView === undefined) throw new Error('no view')
+  const child = createByHand(bordered)
+  const grandchild = createByHand(rules.rule([{ slot: 'width', value: 2, unit: UnitTag.Em }]))
+  child.attach(grandchild)
+  outlastTheWait()
+  expect(rt.retryCount()).toBe(0)
+  // Resolved without its ancestors: black, and the root's font size.
+  expect(child.view.borderColor).toBe(0x000000ff)
+  expect(layoutValue(grandchild.view, 'NLSetWidth')).toEqual([32, 0])
+  child.attachTo(parentView)
+  rt.flushNow()
+  expect(child.view.borderColor).toBe(0x336699ff)
+  expect(layoutValue(grandchild.view, 'NLSetWidth')).toEqual([20, 0])
+  expect(rt.pendingCount()).toBe(0)
+})
+
+test('the same when the top of the inserted tree had nothing to resolve of its own', () => {
+  const app = mount()
+  app.render(<Div style={rules.rule([{ slot: 'color', value: 0x336699ff }])} />)
+  const parentView = app.root.children[0]
+  if (parentView === undefined) throw new Error('no view')
+  const top = createByHand(undefined)
+  const child = createByHand(bordered)
+  top.attach(child)
+  outlastTheWait()
+  expect(child.view.borderColor).toBe(0x000000ff)
+  top.attachTo(parentView)
+  rt.flushNow()
+  expect(child.view.borderColor).toBe(0x336699ff)
+})
+
+test('an element behind a foreign view that expired takes its context when its ancestor is found', () => {
+  const app = mount()
+  app.render(<Div style={rules.rule([{ slot: 'color', value: 0x336699ff }])} />)
+  const parentView = app.root.children[0]
+  if (parentView === undefined) throw new Error('no view')
+  const foreign = new FakeView('view')
+  const child = createByHand(bordered)
+  child.attachTo(foreign)
+  outlastTheWait()
+  expect(child.view.borderColor).toBe(0x000000ff)
+  // Only the foreign view is inserted, which tells the element nothing: its next flush looks again.
+  parentView.appendChild(foreign)
+  rt.markDirty(child.element)
+  rt.flushNow()
+  expect(child.view.borderColor).toBe(0x336699ff)
 })
 
 test('an element deleted while it waits is dropped', () => {

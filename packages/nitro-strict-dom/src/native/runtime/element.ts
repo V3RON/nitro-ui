@@ -61,6 +61,11 @@ export class DomElement {
   parked = false
   /** Flushes the element waited on the retry list for its tree to be inserted. */
   retries = 0
+  /**
+   * The element, or one below it, was resolved because it waited too long, without the context its
+   * ancestors give it. When its tree turns up after all, it is resolved again (`reviveExpired`).
+   */
+  expired = false
   /** The rules or the theme of the last flush gave the element its own inherited values or scope. */
   ownInherited = false
   ownScope = false

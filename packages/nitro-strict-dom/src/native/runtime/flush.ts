@@ -10,7 +10,7 @@ import {
   FLAG_HAS_VIEWPORT_UNITS,
 } from '../../shared/format'
 import { writeResolved } from './apply'
-import { isFinal, parentOf } from './ancestors'
+import { expiry, isFinal, parentOf } from './ancestors'
 import type { DomElement } from './element'
 import { environment } from './environment'
 import { getRootInherited, inheritedChange, InheritedChange, resetRootInherited, scopeFor } from './scope'
@@ -35,7 +35,9 @@ const retryList: DomElement[] = []
 /**
  * How many flushes an element waits for its tree to be inserted before it is resolved with the
  * context it has. A render React discards never inserts its elements and tells nobody, so
- * something has to end the wait.
+ * something has to end the wait. The count grows with every flush, of any root, so a tree that is
+ * inserted later than this is possible: such an element is marked `expired` and resolved again when
+ * its tree is inserted.
  */
 export const MAX_RETRIES = 16
 let isFlushScheduled = false
@@ -83,8 +85,9 @@ export function resetFlushOrder(): void {
 /** The rule flags that make an element depend on what changed in its inherited values. */
 function dependents(change: number): number {
   let flags = 0
-  if ((change & InheritedChange.FontSize) !== 0) flags |= FLAG_HAS_EM
-  if ((change & InheritedChange.Color) !== 0) flags |= FLAG_USES_CURRENT_COLOR
+  // A variable's value can be `em`, `rem` or `currentcolor`, which the rules that use it cannot know.
+  if ((change & InheritedChange.FontSize) !== 0) flags |= FLAG_HAS_EM | FLAG_HAS_VARS
+  if ((change & InheritedChange.Color) !== 0) flags |= FLAG_USES_CURRENT_COLOR | FLAG_HAS_VARS
   if ((change & InheritedChange.Direction) !== 0) flags |= FLAG_HAS_LOGICAL
   if ((change & InheritedChange.Other) !== 0) flags |= FLAG_HAS_TEXT
   return flags
@@ -117,6 +120,20 @@ function park(element: DomElement): void {
   element.retries = 0
   retryList.push(element)
 }
+
+/**
+ * The tree of an element that was resolved by expiry turned up: it and everything below it takes
+ * its context again. They are not final until the walk up finds the root, as for a new tree.
+ */
+export function reviveExpired(element: DomElement): void {
+  element.expired = false
+  element.final = false
+  element.contextReady = false
+  element.retries = 0
+  markDirty(element)
+  for (let child = element.firstChild; child !== null; child = child.next) reviveExpired(child)
+}
+expiry.revive = reviveExpired
 
 /** Takes the parked elements whose trees are inserted back onto the dirty list; the ones that waited too long are resolved as they are. */
 function processRetries(): void {
@@ -159,6 +176,9 @@ function flushElement(element: DomElement): boolean {
     // Not inserted: nothing to inherit from yet, and writes to a view that may never be shown.
     if (element.retries > MAX_RETRIES) {
       element.final = true
+      // The elements above hear of it too: it is the top of an inserted subtree that is attached
+      // anywhere again, and it may have nothing of its own to resolve.
+      for (let above: DomElement | null = element; above !== null && !above.expired; above = above.parent) above.expired = true
     } else {
       park(element)
       return layoutChanged
@@ -355,7 +375,8 @@ export function setFontScale(scale: number): void {
   if (environment.fontScale === scale) return
   environment.fontScale = scale
   resetRootInherited()
-  environmentChanged(FLAG_HAS_REM | FLAG_HAS_EM)
+  // Variables too: their values can be `rem` or `em`.
+  environmentChanged(FLAG_HAS_REM | FLAG_HAS_EM | FLAG_HAS_VARS)
 }
 
 //#endregion

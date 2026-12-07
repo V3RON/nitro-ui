@@ -57,6 +57,12 @@ function ancestorOfView(view: AnyView): DomElement | null | undefined {
   return found
 }
 
+/**
+ * What a lookup that finds the ancestor of an element resolved by expiry does with it: the flush
+ * sets it (it owns the dirty list, and imports this module).
+ */
+export const expiry: { revive: (element: DomElement) => void } = { revive: () => {} }
+
 /** Appends `child` to the children of `parent`. */
 export function linkChild(parent: DomElement, child: DomElement): void {
   child.parent = parent
@@ -95,6 +101,8 @@ export function lookupParent(element: DomElement): number {
   if (found === undefined) return LOOKUP_UNKNOWN
   element.parentPending = false
   element.foreignParent = null
+  // Before `final` is set: reviving clears it.
+  if (element.expired) expiry.revive(element)
   if (found === null) {
     element.final = true
     return LOOKUP_ROOT
