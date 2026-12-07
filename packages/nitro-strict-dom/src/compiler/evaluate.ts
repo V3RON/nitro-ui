@@ -42,12 +42,32 @@ interface ImportBinding {
 /** What the evaluator reads of another module: its exports, by name. */
 export interface TokenModule {
   readonly id: string
+  /** The path of the file relative to the project root, for messages. */
+  readonly fileKey: string
   /** Every token file this module reads, transitively, for `addWatchFile`. */
   readonly dependencies: ReadonlySet<string>
   exportValue(name: string): unknown
   hasExport(name: string): boolean
   exportedNames(): string[]
+  /** Whether the export is the result of `css.defineVars`, `defineConsts`, `createTheme` or `keyframes`: the only exports StyleX can read. */
+  isDefinitionExport(name: string): boolean
+  /** The file a name is re-exported from (`export { x } from`, `export { x }` of an import, `export * from`), when this file re-exports it. */
+  reExportOf(name: string): ReExport | undefined
 }
+
+export interface ReExport {
+  /** The module specifier as written in the re-exporting file. */
+  readonly source: string
+  /** The name in the original file (`*` for `export * as`). Empty for `export *`. */
+  readonly imported: string
+  /** The resolved file, relative to the project root, once the loader has resolved it. */
+  file: string | undefined
+  /** `export * from`: the name may or may not come from there. */
+  readonly star: boolean
+}
+
+/** Results of these calls are what a `*.css.ts` file may export (StyleX's rule). */
+const DEFINITION_METHODS: readonly CssMethod[] = ['defineVars', 'defineConsts', 'createTheme', 'keyframes']
 
 export interface Position {
   readonly key: number
@@ -103,6 +123,8 @@ export interface EvaluatorOptions {
   readonly tokens: ReadonlyMap<string, TokenModule>
   /** Names of the local `css` bindings. */
   readonly cssNames: ReadonlySet<string>
+  /** Local names of `import * as ns from 'nitro-strict-dom'`: `ns.css.create(...)` is a css call too. */
+  readonly namespaces?: ReadonlySet<string>
 }
 
 export interface ParamInfo {
@@ -129,8 +151,15 @@ export class ModuleEvaluator {
   private readonly bindings = new Map<string, Binding>()
   private readonly typeAliases = new Map<string, Node>()
   private readonly exportLists = new Map<string, string>()
+  /** Re-exports of this file: `export { x } from './a'` by exported name, and the `export *` sources. */
+  private readonly reExports = new Map<string, ReExport>()
+  private readonly starReExports: ReExport[] = []
+  private readonly importReExports = new Map<string, ReExport>()
+  /** Namespace objects made for `import * as`, with the exports they leave out and why. */
+  private readonly importedNamespaces = new WeakMap<object, { readonly local: string; readonly source: string; readonly rejected: ReadonlyMap<string, string> }>()
   private readonly tokens: ReadonlyMap<string, TokenModule>
   private readonly cssNames: ReadonlySet<string>
+  private readonly namespaces: ReadonlySet<string>
   private readonly evaluated = new Map<string, unknown>()
   private readonly evaluating = new Set<string>()
   private readonly callResults = new Map<number, unknown>()
@@ -145,6 +174,7 @@ export class ModuleEvaluator {
     this.dev = options.dev
     this.tokens = options.tokens
     this.cssNames = options.cssNames
+    this.namespaces = options.namespaces ?? new Set()
     this.scanTopLevel()
   }
 
@@ -193,7 +223,21 @@ export class ModuleEvaluator {
               const exported = asNode(specifier.exported)
               this.exportLists.set(str(exported?.name ?? exported?.value), local)
             }
+          } else if (statement.exportKind !== 'type') {
+            const source = str(asNode(statement.source)?.value)
+            for (const specifier of nodes(statement.specifiers)) {
+              const exported = asNode(specifier.exported)
+              const local = asNode(specifier.local)
+              this.reExports.set(str(exported?.name ?? exported?.value), { source: source, imported: str(local?.name ?? local?.value), file: undefined, star: false })
+            }
           }
+          break
+        }
+        case 'ExportAllDeclaration': {
+          const source = str(asNode(statement.source)?.value)
+          const exported = asNode(statement.exported)
+          if (exported !== undefined) this.reExports.set(str(exported.name ?? exported.value), { source: source, imported: '*', file: undefined, star: false })
+          else if (statement.exportKind !== 'type') this.starReExports.push({ source: source, imported: '', file: undefined, star: true })
           break
         }
         default:
@@ -235,6 +279,51 @@ export class ModuleEvaluator {
     const local = this.bindings.get(name)
     if (local?.exportName !== undefined) return true
     return this.exportLists.has(name)
+  }
+
+  /** The re-exports of this file, for the loader to resolve their files. */
+  reExportEntries(): ReExport[] {
+    const entries = [...this.reExports.values(), ...this.starReExports]
+    for (const local of this.exportLists.values()) {
+      const binding = this.imports.get(local)
+      if (binding !== undefined && !this.bindings.has(local)) entries.push(this.importReExport(local, binding))
+    }
+    return entries
+  }
+
+  /**
+   * Whether `name` is the result of a definition call. `export const x = css.defineVars(...)` and
+   * `const x = css.defineVars(...); export { x }` are; so is nothing else, an alias included.
+   */
+  isDefinitionExport(name: string): boolean {
+    const local = this.bindings.get(name)?.exportName !== undefined ? name : this.exportLists.get(name)
+    if (local === undefined) return false
+    const binding = this.bindings.get(local)
+    if (binding === undefined) return false
+    const method = this.cssCallOf(binding.init)
+    return method !== undefined && DEFINITION_METHODS.includes(method)
+  }
+
+  /** The re-export that provides `name`, or the first `export *` when the name is not exported here at all. */
+  reExportOf(name: string): ReExport | undefined {
+    const named = this.reExports.get(name)
+    if (named !== undefined) return named
+    const local = this.exportLists.get(name)
+    if (local !== undefined && !this.bindings.has(local)) {
+      const binding = this.imports.get(local)
+      if (binding !== undefined) return this.importReExport(local, binding)
+    }
+    if (!this.hasExport(name)) return this.starReExports[0]
+    return undefined
+  }
+
+  private importReExport(local: string, binding: ImportBinding): ReExport {
+    let entry = this.importReExports.get(local)
+    if (entry === undefined) {
+      entry = { source: binding.source, imported: binding.imported, file: undefined, star: false }
+      this.importReExports.set(local, entry)
+    }
+    return entry
   }
 
   /** The value of an export, evaluated on first use. */
@@ -305,6 +394,67 @@ export class ModuleEvaluator {
 
   //#region evaluation
 
+  /** `css` (a named import) or `ns.css` (a namespace import). */
+  private isCssObject(object: Node): boolean {
+    if (object.type === 'Identifier') return this.cssNames.has(str(object.name))
+    if (object.type !== 'MemberExpression' || object.computed === true) return false
+    const namespace = asNode(object.object)
+    const member = asNode(object.property)
+    return namespace?.type === 'Identifier' && this.namespaces.has(str(namespace.name)) && member?.type === 'Identifier' && str(member.name) === 'css'
+  }
+
+  /**
+   * A use of `ns.css` the compiler cannot see: anything but `ns.css.<method>(...)`. It would pass
+   * through unvalidated (and, natively, unoptimized), so it is an error. Types are not uses.
+   */
+  namespaceMisuse(): { message: string; offset: number } | undefined {
+    if (this.namespaces.size === 0) return undefined
+    let found: { message: string; offset: number } | undefined
+    const report = (node: Node, name: string): void => {
+      found ??= {
+        message: `\`${this.code.slice(node.start, node.end)}\` is used in a way the style compiler cannot see: with \`import * as ${name}\`, write \`${name}.css.create(...)\` (or another css method) directly, or import \`{ css }\` by name.`,
+        offset: node.start,
+      }
+    }
+    const visit = (value: unknown, parent: Node | undefined): void => {
+      if (found !== undefined) return
+      if (Array.isArray(value)) {
+        for (const entry of value) visit(entry, parent)
+        return
+      }
+      const node = asNode(value)
+      if (node === undefined) return
+      if (node.type === 'MemberExpression') {
+        const namespace = asNode(node.object)
+        const member = asNode(node.property)
+        if (namespace?.type === 'Identifier' && this.namespaces.has(str(namespace.name)) && (node.computed === true ? member?.value === 'css' : str(member?.name) === 'css')) {
+          const calledMethod =
+            node.computed !== true &&
+            parent?.type === 'MemberExpression' &&
+            parent.computed !== true &&
+            asNode(parent.object) === node &&
+            (CSS_METHODS as readonly string[]).includes(str(asNode(parent.property)?.name))
+          if (!calledMethod) report(node, str(namespace.name))
+        }
+      } else if (node.type === 'VariableDeclarator') {
+        const init = asNode(node.init)
+        const pattern = asNode(node.id)
+        if (init?.type === 'Identifier' && this.namespaces.has(str(init.name)) && pattern?.type === 'ObjectPattern') {
+          for (const property of nodes(pattern.properties)) {
+            const key = asNode(property.key)
+            if (str(key?.name ?? key?.value) === 'css') report(node, str(init.name))
+          }
+        }
+      }
+      for (const [key, child] of Object.entries(node)) {
+        if (key === 'typeAnnotation' || key === 'returnType' || key === 'typeParameters' || key === 'typeArguments') continue
+        visit(child, node)
+      }
+    }
+    visit(this.program.body, undefined)
+    return found
+  }
+
   /** The name of a call to `css.<method>(...)`, or `undefined`. */
   cssCallOf(node: Node): CssMethod | undefined {
     const call = unwrap(node)
@@ -313,7 +463,7 @@ export class ModuleEvaluator {
     if (callee?.type !== 'MemberExpression' || callee.computed === true) return undefined
     const object = asNode(callee.object)
     const property = asNode(callee.property)
-    if (object?.type !== 'Identifier' || !this.cssNames.has(str(object.name)) || property?.type !== 'Identifier') return undefined
+    if (property?.type !== 'Identifier' || object === undefined || !this.isCssObject(object)) return undefined
     const name = str(property.name)
     return (CSS_METHODS as readonly string[]).includes(name) ? (name as CssMethod) : undefined
   }
@@ -437,23 +587,52 @@ export class ModuleEvaluator {
     let value: unknown
     if (binding.imported === '*') {
       const namespace: Record<string, unknown> = {}
+      const rejected = new Map<string, string>()
       for (const name of token.exportedNames()) {
+        const problem = this.exportProblem(token, name, binding.source)
+        if (problem !== undefined) {
+          rejected.set(name, problem)
+          continue
+        }
         try {
           namespace[name] = token.exportValue(name)
         } catch {
           // an export that is not static cannot be used through the namespace
         }
       }
+      this.importedNamespaces.set(namespace, { local: local, source: binding.source, rejected: rejected })
       value = namespace
     } else {
+      const problem = this.exportProblem(token, binding.imported, binding.source)
+      if (problem !== undefined) return this.fail(DiagnosticCode.InvalidImport, problem, node)
       if (!token.hasExport(binding.imported)) {
-        return this.fail(DiagnosticCode.InvalidImport, `\`${binding.imported}\` is not exported by '${binding.source}' (${token.id}).`, node)
+        return this.fail(DiagnosticCode.InvalidImport, `\`${binding.imported}\` is not exported by '${binding.source}' (${token.fileKey}).`, node)
       }
       value = token.exportValue(binding.imported)
     }
     this.registerRefs(value, local, 0)
     this.evaluated.set(`import:${local}`, value)
     return value
+  }
+
+  /**
+   * Why an export of a token file cannot be used, or `undefined`. StyleX reads only the results of
+   * `defineVars`, `defineConsts`, `createTheme` and `keyframes` from a `*.css.ts` file, so only
+   * those are accepted: anything else would build on native and be dropped silently on the web.
+   */
+  private exportProblem(token: TokenModule, name: string, source: string): string | undefined {
+    const reExport = token.reExportOf(name)
+    if (reExport !== undefined) {
+      const original = reExport.file ?? `'${reExport.source}'`
+      const imported = reExport.star || reExport.imported === '*' || reExport.imported === '' ? name : reExport.imported
+      return reExport.star
+        ? `\`${name}\` is not exported by ${token.fileKey}, which has \`export * from '${reExport.source}'\`. Re-exports are not followed: if \`${name}\` comes from there, import it from ${original} directly.`
+        : `\`${name}\` is re-exported by ${token.fileKey} from ${original}. Re-exports are not followed: import \`${imported}\` from ${original} directly.`
+    }
+    if (token.hasExport(name) && !token.isDefinitionExport(name)) {
+      return `\`${name}\` imported from '${source}' is not a css.defineVars, css.defineConsts, css.createTheme or css.keyframes result; StyleX cannot read it. Anything else exported from a *.css.ts file is dropped on the web but would still apply natively.`
+    }
+    return undefined
   }
 
   /** Names compiled objects reachable from an imported binding, so emitted code can refer to them instead of copying them. */
@@ -523,6 +702,10 @@ export class ModuleEvaluator {
     const object = this.evaluate(objectNode, params)
     const propertyNode = asNode(node.property) as Node
     const key = node.computed === true ? this.evaluate(propertyNode, params) : str(propertyNode.name)
+    if (typeof object === 'object' && object !== null && (typeof key === 'string' || typeof key === 'number')) {
+      const reason = this.importedNamespaces.get(object)?.rejected.get(String(key))
+      if (reason !== undefined && !Object.hasOwn(object, key)) return this.fail(DiagnosticCode.InvalidImport, reason, node)
+    }
     if (typeof object !== 'object' || object === null || (typeof key !== 'string' && typeof key !== 'number') || !Object.hasOwn(object, key)) {
       return this.fail(DiagnosticCode.NotStatic, `\`${this.code.slice(node.start, node.end)}\` is not a static value: ${typeof object === 'object' && object !== null ? `\`${String(key)}\` is not defined there` : 'the object is not static'}.`, node)
     }
@@ -712,6 +895,11 @@ export class ModuleEvaluator {
         return { kind: 'string' }
       case 'TSTypeReference': {
         const typeName = asNode(annotation.typeName)
+        if (typeName?.type === 'TSQualifiedName') {
+          const left = asNode(typeName.left)
+          if (left?.type === 'Identifier' && this.namespaces.has(str(left.name)) && str(asNode(typeName.right)?.name) === 'Color') return { kind: 'color' }
+          return missing()
+        }
         const reference = str(typeName?.name)
         const alias = this.typeAliases.get(reference)
         if (alias !== undefined) return this.parameterType(name, alias, at, depth + 1)

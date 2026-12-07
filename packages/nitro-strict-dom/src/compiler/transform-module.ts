@@ -71,15 +71,22 @@ export class CompilerState {
     if (entry !== undefined && (await this.isFresh(host, entry, id, hash))) return entry.module
     const program = host.parse(code, id)
     const fileKey = relativeTo(options.root, id)
-    const cssNames = cssNamesOf(program)
-    if (cssNames.size === 0) {
+    const { names: cssNames, namespaces } = cssNamesOf(program)
+    const tokens = new Map<string, TokenModule>()
+    const evaluator = new ModuleEvaluator({ id: id, fileKey: fileKey, code: code, program: program, dev: options.mode === 'development', tokens: tokens, cssNames: cssNames, namespaces: namespaces })
+    const reExports = evaluator.reExportEntries()
+    // a file that only re-exports has no `css` import; it is reported at the import that uses it
+    if (cssNames.size === 0 && namespaces.size === 0 && reExports.length === 0) {
       throw new StyleDiagnostic(
         DiagnosticCode.InvalidTokenFile,
         `${fileKey} is imported from ${relativeTo(options.root, importedFrom)} as a token file, but it does not import \`css\` from '${PACKAGE}', so it defines no variables or constants.`,
       )
     }
-    const tokens = new Map<string, TokenModule>()
-    const evaluator = new ModuleEvaluator({ id: id, fileKey: fileKey, code: code, program: program, dev: options.mode === 'development', tokens: tokens, cssNames: cssNames })
+    // name the original file of each re-export, for the message that says it is not followed
+    for (const reExport of reExports) {
+      const resolved = await host.resolve(reExport.source, id)
+      reExport.file = resolved === null || resolved.external === true ? undefined : relativeTo(options.root, resolved.id)
+    }
     const dependencies = new Set<string>([id])
     const hashes = new Map<string, number>([[id, hash]])
     const roots = evaluator.allBindingInits()
@@ -97,10 +104,13 @@ export class CompilerState {
     }
     const module: TokenModule = {
       id: id,
+      fileKey: fileKey,
       dependencies: dependencies,
       exportValue: (name) => withSource(id, code, () => evaluator.exportValue(name)),
       hasExport: (name) => evaluator.hasExport(name),
       exportedNames: () => evaluator.exportedNames(),
+      isDefinitionExport: (name) => evaluator.isDefinitionExport(name),
+      reExportOf: (name) => evaluator.reExportOf(name),
     }
     this.tokenEntries.set(id, { module: module, hashes: hashes })
     return module
@@ -150,17 +160,20 @@ function relativeTo(root: string, id: string): string {
   return (relativePath === '' ? path : relativePath).split(sep).join('/')
 }
 
-function cssNamesOf(program: Node): Set<string> {
+/** The local names of `css` (`import { css }`) and of namespace imports of the package (`import * as nsd`, used as `nsd.css.create`). */
+function cssNamesOf(program: Node): { names: Set<string>; namespaces: Set<string> } {
   const names = new Set<string>()
+  const namespaces = new Set<string>()
   for (const statement of nodes(program.body)) {
     if (statement.type !== 'ImportDeclaration' || str(asNode(statement.source)?.value) !== PACKAGE || statement.importKind === 'type') continue
     for (const specifier of nodes(statement.specifiers)) {
+      if (specifier.type === 'ImportNamespaceSpecifier') namespaces.add(str(asNode(specifier.local)?.name))
       if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') continue
       const imported = asNode(specifier.imported)
       if (str(imported?.name ?? imported?.value) === 'css') names.add(str(asNode(specifier.local)?.name))
     }
   }
-  return names
+  return { names: names, namespaces: namespaces }
 }
 
 /** The `css.*` calls of a file, outermost only, in source order, and whether each is at the top level of the module. */
@@ -231,12 +244,14 @@ export async function transformModule(host: CompilerHost, state: CompilerState, 
   // two string tests before the parse: the package and a `css` identifier
   if (!code.includes(PACKAGE) || !/\bcss\b/.test(code)) return null
   const program = host.parse(code, id)
-  const cssNames = cssNamesOf(program)
-  if (cssNames.size === 0) return null
+  const { names: cssNames, namespaces } = cssNamesOf(program)
+  if (cssNames.size === 0 && namespaces.size === 0) return null
   const dev = options.mode === 'development'
   const fileKey = relativeTo(options.root, id)
   const tokens = new Map<string, TokenModule>()
-  const evaluator = new ModuleEvaluator({ id: id, fileKey: fileKey, code: code, program: program, dev: dev, tokens: tokens, cssNames: cssNames })
+  const evaluator = new ModuleEvaluator({ id: id, fileKey: fileKey, code: code, program: program, dev: dev, tokens: tokens, cssNames: cssNames, namespaces: namespaces })
+  const misuse = evaluator.namespaceMisuse()
+  if (misuse !== undefined) throw new StyleDiagnostic(DiagnosticCode.InvalidCall, misuse.message, { offset: misuse.offset })
   const found = findCssCalls(evaluator, program)
   if (found.length === 0) return null
   const calls = found.map((entry) => entry.node)

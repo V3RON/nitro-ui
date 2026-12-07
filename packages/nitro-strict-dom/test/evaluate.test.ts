@@ -159,15 +159,15 @@ describe('token files', () => {
   const TOKENS = `import { css } from 'nitro-strict-dom'
 export const colors = css.defineVars({ accent: 'royalblue', bg: { default: 'white', '@media (prefers-color-scheme: dark)': '#111' } })
 export const bp = css.defineConsts({ wide: '@media (min-width: 768px)' })
-export const SIZE = 4
+export const sizes = css.defineConsts({ base: 4 })
 `
-  const USE = "import { colors, bp, SIZE } from './tokens.css'\nexport const s = css.create({ a: { backgroundColor: colors.accent, width: SIZE, flexDirection: { default: 'column', [bp.wide]: 'row' } } })\n"
+  const USE = "import { colors, bp, sizes } from './tokens.css'\nexport const s = css.create({ a: { backgroundColor: colors.accent, width: sizes.base, flexDirection: { default: 'column', [bp.wide]: 'row' } } })\n"
 
   test('imports are resolved, evaluated and watched', async () => {
     const result = await compileFile({ 'entry.ts': HEAD + USE, 'tokens.css.ts': TOKENS }, 'entry.ts')
     expect(result.watched).toEqual(['tokens.css.ts'])
     expect(result.code).toContain('def:colors.accent')
-    expect(result.code).toContain('import { colors, bp, SIZE }')
+    expect(result.code).toContain('import { colors, bp, sizes }')
   })
 
   test('an alias of the import and a namespace import', async () => {
@@ -177,7 +177,7 @@ export const SIZE = 4
     )
     expect(aliased.code).toContain('def:c.accent')
     const namespace = await compileFile(
-      { 'entry.ts': HEAD + "import * as t from './tokens.css'\nexport const s = css.create({ a: { color: t.colors.accent, width: t.SIZE } })\n", 'tokens.css.ts': TOKENS },
+      { 'entry.ts': HEAD + "import * as t from './tokens.css'\nexport const s = css.create({ a: { color: t.colors.accent, width: t.sizes.base } })\n", 'tokens.css.ts': TOKENS },
       'entry.ts',
     )
     expect(namespace.code).toContain('def:t.colors.accent')
@@ -186,9 +186,9 @@ export const SIZE = 4
   test('a chain of token files is watched through to its far end', async () => {
     const result = await compileFile(
       {
-        'entry.ts': HEAD + "import { space } from './b.css'\nexport const s = css.create({ a: { marginInline: space } })\n",
-        'b.css.ts': "import { css } from 'nitro-strict-dom'\nimport { unit } from './a.css'\nexport const space = unit * 2\nexport const c = css.defineConsts({ x: 1 })\n",
-        'a.css.ts': "import { css } from 'nitro-strict-dom'\nexport const unit = 4\nexport const k = css.defineConsts({ y: 1 })\n",
+        'entry.ts': HEAD + "import { gaps } from './b.css'\nexport const s = css.create({ a: { marginInline: gaps.space } })\n",
+        'b.css.ts': "import { css } from 'nitro-strict-dom'\nimport { units } from './a.css'\nexport const gaps = css.defineConsts({ space: units.unit * 2 })\n",
+        'a.css.ts': "import { css } from 'nitro-strict-dom'\nexport const units = css.defineConsts({ unit: 4 })\n",
       },
       'entry.ts',
     )
@@ -203,7 +203,7 @@ export const SIZE = 4
     const host = memoryHost(files)
     const run = () => transformModule(host, host.state, host.files.get('/project/entry.ts') as string, '/project/entry.ts', { root: '/project', mode: 'production', target: 'native' })
     const before = await run()
-    host.files.set('/project/tokens.css.ts', TOKENS.replace('SIZE = 4', 'SIZE = 5'))
+    host.files.set('/project/tokens.css.ts', TOKENS.replace('base: 4', 'base: 5'))
     const after = await run()
     expect(before?.code).toContain('values:Object.freeze([')
     expect(before?.code).not.toBe(after?.code)
@@ -260,5 +260,151 @@ describe('validate mode (the web build): the same checks, no rewrite', () => {
     const native = await errorOfFile({ 'entry.ts': HEAD + "export const s = css.create({ a: { display: 'grid' } })\n" }, 'entry.ts', { target: 'native' })
     const web = await errorOfFile({ 'entry.ts': HEAD + "export const s = css.create({ a: { display: 'grid' } })\n" }, 'entry.ts', { target: 'validate' })
     expect(web).toBe(native)
+  })
+})
+
+describe('what a token file may export (review of M03, items 1 and 2)', () => {
+  const TOKENS = `import { css } from 'nitro-strict-dom'
+export const colors = css.defineVars({ accent: 'royalblue' })
+export const sizes = css.defineConsts({ base: 4 })
+export const brand = css.createTheme(colors, { accent: 'crimson' })
+export const fade = css.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+export const base = { color: 'red', opacity: 0.5 }
+export const SIZE = 4
+export const alias = colors
+`
+  const files = (entry: string, extra: Record<string, string> = {}): Record<string, string> => ({ 'entry.ts': HEAD + entry, 'tokens.css.ts': TOKENS, ...extra })
+  const NOT_A_DEFINITION = 'is not a css.defineVars, css.defineConsts, css.createTheme or css.keyframes result; StyleX cannot read it.'
+
+  test('the results of defineVars, defineConsts, createTheme and keyframes are accepted', async () => {
+    const code = await compileFile(
+      files("import { colors, sizes, brand, fade } from './tokens.css'\nvoid brand\nexport const s = css.create({ a: { color: colors.accent, width: sizes.base, animationName: fade, animationDuration: '1s' } })\n"),
+      'entry.ts',
+    )
+    expect(code.code).toContain('def:colors.accent')
+  })
+
+  test('a spread of an imported plain object is NSD2003: StyleX drops it on the web, native would render it', async () => {
+    const entry = "import { base } from './tokens.css'\nexport const s = css.create({ a: { ...base, width: 1 } })\n"
+    const message = await errorOfFile(files(entry), 'entry.ts')
+    expect(message).toStartWith(`[NSD2003] \`base\` imported from './tokens.css' ${NOT_A_DEFINITION} Anything else exported from a *.css.ts file is dropped on the web but would still apply natively.\n  at entry.ts:3:39\n`)
+    expect(message).toContain('  3 | export const s = css.create({ a: { ...base, width: 1 } })\n    |                                       ^')
+    // the web build sees the same error before StyleX can drop the spread
+    expect(await errorOfFile(files(entry), 'entry.ts', { target: 'validate' })).toBe(message)
+  })
+
+  test('a plain imported constant is NSD2003', async () => {
+    const message = await errorOfFile(files("import { SIZE } from './tokens.css'\nexport const s = css.create({ a: { width: SIZE } })\n"), 'entry.ts')
+    expect(message).toStartWith(`[NSD2003] \`SIZE\` imported from './tokens.css' ${NOT_A_DEFINITION}`)
+    expect(message).toContain('at entry.ts:3:')
+  })
+
+  test('an alias of a definition is not a definition either', async () => {
+    const message = await errorOfFile(files("import { alias } from './tokens.css'\nexport const s = css.create({ a: { color: alias.accent } })\n"), 'entry.ts')
+    expect(message).toStartWith(`[NSD2003] \`alias\` imported from './tokens.css' ${NOT_A_DEFINITION}`)
+  })
+
+  test('the same rule holds for a namespace import, and for one token file importing another', async () => {
+    const used = await errorOfFile(files("import * as t from './tokens.css'\nexport const s = css.create({ a: { width: t.SIZE } })\n"), 'entry.ts')
+    expect(used).toStartWith(`[NSD2003] \`SIZE\` imported from './tokens.css' ${NOT_A_DEFINITION}`)
+    const ok = await compileFile(files("import * as t from './tokens.css'\nexport const s = css.create({ a: { color: t.colors.accent, width: t.sizes.base } })\n"), 'entry.ts')
+    expect(ok.code).toContain('def:t.colors.accent')
+    const chained = await errorOfFile(
+      files("import { gaps } from './b.css'\nexport const s = css.create({ a: { marginInline: gaps.space } })\n", {
+        'b.css.ts': "import { css } from 'nitro-strict-dom'\nimport { SIZE } from './tokens.css'\nexport const gaps = css.defineConsts({ space: SIZE })\n",
+      }),
+      'entry.ts',
+    )
+    expect(chained).toStartWith(`[NSD2003] \`SIZE\` imported from './tokens.css' ${NOT_A_DEFINITION}`)
+    expect(chained).toContain('at b.css.ts:3:')
+  })
+
+  test('a plain export nobody imports does not matter', async () => {
+    const code = await compileFile(files("import { sizes } from './tokens.css'\nexport const s = css.create({ a: { width: sizes.base } })\n"), 'entry.ts')
+    expect(code.code).not.toBeNull()
+  })
+
+  test('a re-export is not followed: NSD2003 names the original file', async () => {
+    const reexports: Record<string, string> = {
+      'named.css.ts': "export { colors } from './tokens.css'\n",
+      'listed.css.ts': "import { css } from 'nitro-strict-dom'\nimport { colors } from './tokens.css'\nexport { colors }\nexport const own = css.defineConsts({ x: 1 })\n",
+      'renamed.css.ts': "export { colors as palette } from './tokens.css'\n",
+    }
+    const use = (file: string, name = 'colors') => files(`import { ${name} } from './${file}'\nexport const s = css.create({ a: { color: ${name}.accent } })\n`, reexports)
+    expect(await errorOfFile(use('named.css'), 'entry.ts')).toStartWith(
+      "[NSD2003] `colors` is re-exported by named.css.ts from tokens.css.ts. Re-exports are not followed: import `colors` from tokens.css.ts directly.\n  at entry.ts:3:",
+    )
+    expect(await errorOfFile(use('listed.css'), 'entry.ts')).toStartWith(
+      '[NSD2003] `colors` is re-exported by listed.css.ts from tokens.css.ts. Re-exports are not followed: import `colors` from tokens.css.ts directly.',
+    )
+    // the name in the original file, not the alias
+    expect(await errorOfFile(use('renamed.css', 'palette'), 'entry.ts')).toStartWith(
+      '[NSD2003] `palette` is re-exported by renamed.css.ts from tokens.css.ts. Re-exports are not followed: import `colors` from tokens.css.ts directly.',
+    )
+  })
+
+  test('export * is not followed either', async () => {
+    const message = await errorOfFile(
+      files("import { colors } from './all.css'\nexport const s = css.create({ a: { color: colors.accent } })\n", { 'all.css.ts': "export * from './tokens.css'\n" }),
+      'entry.ts',
+    )
+    expect(message).toStartWith(
+      "[NSD2003] `colors` is not exported by all.css.ts, which has `export * from './tokens.css'`. Re-exports are not followed: if `colors` comes from there, import it from tokens.css.ts directly.",
+    )
+  })
+
+  test('a name the file really exports is still found when it also has export *', async () => {
+    const code = await compileFile(
+      files("import { own } from './all.css'\nexport const s = css.create({ a: { width: own.x } })\n", {
+        'all.css.ts': "import { css } from 'nitro-strict-dom'\nexport * from './tokens.css'\nexport const own = css.defineConsts({ x: 3 })\n",
+      }),
+      'entry.ts',
+    )
+    expect(code.code).not.toBeNull()
+  })
+})
+
+describe('a namespace import of the package (review of M03, item 4)', () => {
+  const NS = "import * as nsd from 'nitro-strict-dom'\n"
+
+  test('nsd.css.create is compiled, to the same rules as css.create', async () => {
+    const body = "export const s = NAME.create({ a: { width: 10, color: { default: 'red', ':hover': 'blue' } }, b: (w: number) => ({ height: w }) })\n"
+    const named = await compileFile({ 'entry.ts': HEAD + body.replace('NAME', 'css') }, 'entry.ts')
+    const namespaced = await compileFile({ 'entry.ts': NS + body.replace('NAME', 'nsd.css') }, 'entry.ts')
+    expect(namespaced.code).not.toContain('nsd.css')
+    expect(namespaced.code?.split('\n').slice(1).join('\n')).toBe(named.code?.split('\n').slice(1).join('\n'))
+  })
+
+  test('validate mode checks it: an unsupported property is an error, a valid file passes', async () => {
+    const bad = NS + "export const s = nsd.css.create({ a: { display: 'grid' } })\n"
+    const message = await errorOfFile({ 'entry.ts': bad }, 'entry.ts', { target: 'validate' })
+    expect(message).toStartWith("[NSD1002] `display: 'grid'` is not supported.")
+    expect(message).toContain('at entry.ts:2:')
+    expect((await compileFile({ 'entry.ts': NS + 'export const s = nsd.css.create({ a: { width: 1 } })\n' }, 'entry.ts', { target: 'validate' })).code).toBeNull()
+  })
+
+  test('definitions, a dynamic rule typed nsd.Color, and a token file that uses the namespace', async () => {
+    const result = await compileFile(
+      {
+        'entry.ts': NS + "import { colors } from './tokens.css'\nexport const s = nsd.css.create({ a: { color: colors.accent }, b: (c: nsd.Color) => ({ color: c }) })\n",
+        'tokens.css.ts': NS + "export const colors = nsd.css.defineVars({ accent: 'royalblue' })\n",
+      },
+      'entry.ts',
+    )
+    expect(result.code).toContain('def:colors.accent')
+    expect(result.code).toContain('compileColorArgument')
+    expect(result.watched).toEqual(['tokens.css.ts'])
+  })
+
+  test('other uses of nsd.css are NSD2002: they would pass without a check', async () => {
+    const aliased = await errorOfFile({ 'entry.ts': NS + "const c = nsd.css\nexport const s = c.create({ a: { display: 'grid' } })\n" }, 'entry.ts', { target: 'validate' })
+    expect(aliased).toStartWith('[NSD2002] `nsd.css` is used in a way the style compiler cannot see: with `import * as nsd`, write `nsd.css.create(...)` (or another css method) directly, or import `{ css }` by name.\n  at entry.ts:2:11')
+    expect(await errorOfFile({ 'entry.ts': NS + "const { css } = nsd\nexport const s = css.create({ a: { display: 'grid' } })\n" }, 'entry.ts', { target: 'validate' })).toContain('[NSD2002]')
+    expect(await errorOfFile({ 'entry.ts': NS + "export const s = nsd['css'].create({ a: { display: 'grid' } })\n" }, 'entry.ts', { target: 'native' })).toContain('[NSD2002]')
+  })
+
+  test('the rest of the namespace is not touched', async () => {
+    const code = await compileFile({ 'entry.ts': NS + "export const Box = nsd.html.div\nexport const s = nsd.css.create({ a: { width: 1 } })\n" }, 'entry.ts')
+    expect(code.code).toContain('nsd.html.div')
   })
 })
