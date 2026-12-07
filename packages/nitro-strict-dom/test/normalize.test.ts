@@ -459,3 +459,24 @@ describe('unknown properties and values', () => {
     expect(rows(compile({ margin: null })).map((row) => row.value).every(Number.isNaN)).toBe(true)
   })
 })
+
+describe('elliptical radii (review of M03, item 6)', () => {
+  const MESSAGE = (property: string, value: string) =>
+    `[NSD1002] \`${property}: '${value}'\` is not supported. Elliptical radii (a horizontal and a vertical radius per corner) are not supported; give each corner one radius, as in \`'10px'\`.`
+
+  test("borderRadius: '10px / 20px' says elliptical radii are not supported", () => {
+    expect(errorOf({ borderRadius: '10px / 20px' })).toBe(MESSAGE('borderRadius', '10px / 20px'))
+    expect(errorOf({ borderRadius: '10px/20px' })).toBe(MESSAGE('borderRadius', '10px/20px'))
+    expect(errorOf({ borderRadius: '1px 2px 3px 4px / 5px 6px 7px 8px' })).toBe(MESSAGE('borderRadius', '1px 2px 3px 4px / 5px 6px 7px 8px'))
+  })
+
+  test('a longhand with two radii says the same', () => {
+    expect(errorOf({ borderTopLeftRadius: '10px 20px' })).toBe(MESSAGE('borderTopLeftRadius', '10px 20px'))
+    expect(errorOf({ borderStartEndRadius: '10px / 20px' })).toBe(MESSAGE('borderStartEndRadius', '10px / 20px'))
+  })
+
+  test('one radius per corner still works', () => {
+    expect(rows(compile({ borderRadius: '10px 20px' })).map((row) => row.value)).toEqual([10, 20, 10, 20])
+    expect(only({ borderTopLeftRadius: '10px' }).value).toBe(10)
+  })
+})

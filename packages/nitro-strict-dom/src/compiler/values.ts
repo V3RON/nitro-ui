@@ -70,6 +70,15 @@ function parseCalc(context: Context, text: string, inner: string): EncodedValue 
   return enc(calc)
 }
 
+/** `borderRadius: '10px / 20px'` and `borderTopLeftRadius: '10px 20px'`: the web draws an ellipse, the renderer has one radius per corner. */
+export function ellipticalRadius(property: string, value: unknown): never {
+  throw new StyleDiagnostic(
+    DiagnosticCode.UnsupportedValue,
+    `\`${property}: ${show(value)}\` is not supported. Elliptical radii (a horizontal and a vertical radius per corner) are not supported; give each corner one radius, as in \`'10px'\`.`,
+    { property: property },
+  )
+}
+
 function supportedLengths(spec: LengthSpec): string {
   const units = `Supported units: ${spec.units.join(', ')}.`
   const keywords = spec.keywords.length > 0 ? ` Supported keywords: ${spec.keywords.join(', ')}.` : ''
@@ -93,6 +102,7 @@ function normalizeLength(context: Context, spec: LengthSpec, value: unknown, len
     if (!spec.calc) return unsupported(context, value, `calc() is not supported for ${context.property}. ${supportedLengths(spec)}`)
     return parseCalc(context, value, calc[1] ?? '')
   }
+  if (/Radius$/.test(context.entry.name) && (text.includes('/') || splitTopLevel(text, ' ').length > 1)) return ellipticalRadius(context.property, value)
   const dimension = parseDimension(text)
   if (dimension === undefined) {
     return unsupported(context, value, supportedLengths(spec))

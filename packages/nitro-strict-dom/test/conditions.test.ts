@@ -128,10 +128,24 @@ describe('conditions to variants', () => {
     expect(errorOf({ color: { default: 'red', ':visited': 'blue' } })).toBe(
       '[NSD1004] `:visited` is not a supported condition of `color`. Supported: :hover, :active, :focus, :focus-visible, :focus-within, :disabled, ::placeholder, @media <query>.',
     )
-    expect(errorOf({ color: { ':hover': 'blue' } })).toBe('[NSD1003] `color` has conditions but no `default`. Write `{ default: ..., :hover: ... }`.')
+    expect(errorOf({ color: { ':hover': 'blue' } })).toBe("[NSD1004] `color` has conditions but no `default`. Write `{ default: ..., ':hover': ... }`.")
+    expect(errorOf({ color: { '@media (min-width: 768px)': 'blue' } })).toBe("[NSD1004] `color` has conditions but no `default`. Write `{ default: ..., '@media (min-width: 768px)': ... }`.")
     expect(errorOf({ color: { default: 'red', '@media (min-width: 1px': 'blue' } })).toContain('[NSD1005]')
     expect(errorOf({ color: { default: 'red', ':hover': 'banana' } })).toStartWith("[NSD1003] `color: 'banana'` is invalid.")
     expect(errorOf({ width: { a: 1 } })).toBe('[NSD1003] `width: {"a":1}` is not a value. Use a number, a string, a variable, or a condition object with a `default` key.')
+  })
+})
+
+describe('a condition written as a key of the rule (review of M03, item 3)', () => {
+  test('::placeholder at the top level says to write it inside color', () => {
+    expect(errorOf({ '::placeholder': { color: 'gray' } })).toBe(
+      "[NSD1004] `::placeholder` cannot be a key of a rule: conditions go inside the property they change. Write `color: { default: ..., '::placeholder': ... }`.",
+    )
+  })
+
+  test('so do the pseudo-classes and media queries', () => {
+    expect(errorOf({ ':hover': { color: 'red' } })).toContain("[NSD1004] `:hover` cannot be a key of a rule")
+    expect(errorOf({ '@media (min-width: 768px)': { width: 1 } })).toContain("Write `color: { default: ..., '@media (min-width: 768px)': ... }`")
   })
 })
 

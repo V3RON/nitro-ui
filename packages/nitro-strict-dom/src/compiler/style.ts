@@ -22,7 +22,7 @@ import { DiagnosticCode, StyleDiagnostic, closest, show } from './diagnostics'
 import { HOLE_END, HOLE_START } from './transform'
 import { parseNumberToken, splitTopLevel } from './lexical'
 import { andMediaQueries, parseMediaQuery } from './media'
-import { normalizeValue, splitShorthand, templateText } from './values'
+import { ellipticalRadius, normalizeValue, splitShorthand, templateText } from './values'
 
 /**
  * An authored style object (the value of one key of `css.create`) to a `CompiledRule`:
@@ -97,10 +97,11 @@ function collectLeaves(property: string, node: unknown, container: object, key: 
     if (isRecord(node) && !('k' in node) && !(node instanceof DynamicValue) && !(node instanceof DynamicTemplate) && !(node instanceof FirstThatWorks)) {
       const keys = Object.keys(node)
       const conditions = keys.some((candidate) => candidate in PSEUDO_KEYS || candidate.startsWith('@media'))
+      const conditionKey = keys.find((candidate) => candidate in PSEUDO_KEYS || candidate.startsWith('@media'))
       throw new StyleDiagnostic(
-        DiagnosticCode.InvalidValue,
+        conditions ? DiagnosticCode.UnsupportedCondition : DiagnosticCode.InvalidValue,
         conditions
-          ? `\`${property}\` has conditions but no \`default\`. Write \`{ default: ..., ${keys.find((candidate) => candidate !== 'default') ?? ':hover'}: ... }\`.`
+          ? `\`${property}\` has conditions but no \`default\`. Write \`{ default: ..., '${conditionKey ?? ':hover'}': ... }\`.`
           : `\`${property}: ${show(node)}\` is not a value. Use a number, a string, a variable, or a condition object with a \`default\` key.`,
         { property: property },
       ).locate(options.locate?.(container, key, 'value'))
@@ -289,6 +290,7 @@ function expandShorthand(shorthand: ShorthandDef, property: string, value: unkno
   }
   const slots = shorthand.slots
   if (isVarDefinition(value) || value instanceof FirstThatWorks) return slots.map((slot) => targetsOfValue(slot, property, value, options))
+  if (shorthand.name === 'borderRadius' && typeof value === 'string' && value.includes('/')) return ellipticalRadius(property, value)
   const terms = termsOf(value)
   const most = shorthand.form === 'pair' ? 2 : 4
   if (terms.length < 1 || terms.length > most) return shorthandCountError(shorthand, property, value, most)
@@ -314,6 +316,14 @@ function compileProperty(
 ): void {
   const resolved = resolveProperty(name)
   if (resolved === undefined) {
+    if (name.startsWith(':') || name.startsWith('@media')) {
+      const example = name.startsWith(':') ? name : '@media (min-width: 768px)'
+      throw new StyleDiagnostic(
+        DiagnosticCode.UnsupportedCondition,
+        `\`${name}\` cannot be a key of a rule: conditions go inside the property they change. Write \`color: { default: ..., '${example}': ... }\`.`,
+        { property: name },
+      ).locate(options.locate?.(container, name, 'key'))
+    }
     const near = closest(name, [...ALL_PROPERTY_NAMES, 'transition', 'animation', 'border', 'outline', 'font', 'background', 'textDecoration'])
     const extra =
       near === 'transition' || near === 'animation' || near === 'border' || near === 'outline' || near === 'font' || near === 'background' || near === 'textDecoration'
