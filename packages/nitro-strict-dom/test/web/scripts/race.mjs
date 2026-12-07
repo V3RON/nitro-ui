@@ -12,7 +12,7 @@ const server = await createServer({
   root: root,
   configFile: false,
   logLevel: 'silent',
-  plugins: [createDomPlugins({ loadTokenFiles: hook === 'with' }), react()],
+  plugins: [createDomPlugins({ raceWorkarounds: hook === 'with' }), react()],
   // Vite pre-transforms the static imports of a module it served, which is a second racer: off, so the request order is the only variable.
   server: { port: 0, host: '127.0.0.1', preTransformRequests: false },
 })
@@ -31,7 +31,7 @@ const record = (result) => {
   if (result.name === 'css') {
     entry.invalid = /var\(--x[0-9a-z]+\)\s*\{/.test(result.text)
     if (result.status === 200) css = result.text
-    else entry.error = result.text.slice(0, 160)
+    else entry.error = result.text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 600)
   }
   steps.push(entry)
 }

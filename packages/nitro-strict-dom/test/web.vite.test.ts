@@ -60,17 +60,18 @@ async function buildInNode(root: string, entry?: string): Promise<BuildRun & { e
 describe('dom() returns the plugins in the order that matters (spec 06)', () => {
   const names = (plugins: unknown[]) => (plugins as { name: string }[]).map((plugin) => plugin.name)
 
-  test('validation, ssr.noExternal, the token file hook, the layer statement, then StyleX', () => {
+  test('validation, ssr.noExternal, the token file hook, the dev stylesheet retry, the layer statement, then StyleX', () => {
     const list = names(createDomPlugins())
-    expect(list.slice(0, 4)).toEqual(['nitro-strict-dom:validate', 'nitro-strict-dom:ssr', 'nitro-strict-dom:token-files', 'nitro-strict-dom:layer-order'])
-    expect(list).toHaveLength(5)
-    expect(list[4]).toMatch(/stylex/i)
+    expect(list.slice(0, 5)).toEqual(['nitro-strict-dom:validate', 'nitro-strict-dom:ssr', 'nitro-strict-dom:token-files', 'nitro-strict-dom:dev-css', 'nitro-strict-dom:layer-order'])
+    expect(list).toHaveLength(6)
+    expect(list[5]).toMatch(/stylex/i)
   })
 
-  test('the hook for token files can be left out (to reproduce the dev race) and nothing else changes', () => {
-    const list = names(createDomPlugins({ loadTokenFiles: false }))
+  test('the two workarounds of the dev race can be left out (to reproduce it) and nothing else changes', () => {
+    const list = names(createDomPlugins({ raceWorkarounds: false }))
     expect(list).toHaveLength(4)
     expect(list).not.toContain('nitro-strict-dom:token-files')
+    expect(list).not.toContain('nitro-strict-dom:dev-css')
   })
 
   test('StyleX is the last plugin and the validator first, whatever else the app lists', () => {
@@ -196,7 +197,7 @@ describe('what the package needs so that an installed copy works (spec 06, "Styl
     const run = Bun.spawnSync(['node', '--input-type=module', '-e', script], { cwd: '/' })
     expect(run.exitCode, run.stderr.toString()).toBe(0)
     const result = JSON.parse(run.stdout.toString()) as { type: string; count: number; layer: string; names: string[] }
-    expect(result).toMatchObject({ type: 'function', count: 5, layer: '@layer nitro-strict-dom.reset;' })
+    expect(result).toMatchObject({ type: 'function', count: 6, layer: '@layer nitro-strict-dom.reset;' })
     expect(result.names[0]).toBe('nitro-strict-dom:validate')
   })
 })
