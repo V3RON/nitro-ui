@@ -19,6 +19,7 @@ declare module '../src/types/ViewPropsUpdater' {
     'test.scroll': { view: NativeView; props: TestProps }
     'test.run': { view: NativeView; props: TestProps }
     'test.para': { view: NativeView; props: TestProps }
+    'test.reused': { view: NativeView; props: TestProps & { instance: NativeView } }
   }
 }
 
@@ -57,6 +58,8 @@ function recordingLifecycle(extra: Partial<HostLifecycle<NativeView>> = {}): Hos
 }
 
 const Box = registerView('test.box', () => hybrids.Application.createView(), setters, recordingLifecycle())
+/** A factory that hands out a view made outside React, as the navigation host types do with `props.screen`. */
+const Reused = registerView('test.reused', (props: { instance: NativeView }) => props.instance, setters, recordingLifecycle())
 
 beforeEach(() => {
   log.length = 0
@@ -173,6 +176,62 @@ test('an instance of a discarded render never gets mounted, and its retry does',
   await settle(100)
   expect(mountedCount.get('late')).toBe(1)
   expect(mountedCount.get('later')).toBe(1)
+})
+
+test('a factory that reuses a view does not carry the mount list of a discarded render, or an earlier deletion', async () => {
+  const app = mount()
+  const instance = new FakeView('view') as unknown as NativeView
+  let resolved = false
+  let release: () => void = () => {}
+  const promise = new Promise<void>((resolve) => {
+    release = () => {
+      resolved = true
+      resolve()
+    }
+  })
+  function Suspender(): ReactNode {
+    if (!resolved) throw promise
+    return null
+  }
+  let show: (value: 'nothing' | 'held' | 'plain') => void = () => {}
+  function App() {
+    const [shown, setShown] = useState<'nothing' | 'held' | 'plain'>('nothing')
+    show = setShown
+    return (
+      <Box name="root">
+        {shown === 'nothing' ? null : (
+          <Box name="wrapper">
+            <Reused name="screen" instance={instance}>
+              <Box name="content" />
+            </Reused>
+            {shown === 'held' ? <Suspender /> : null}
+          </Box>
+        )}
+      </Box>
+    )
+  }
+  const count = (prefix: string) => log.filter((entry) => entry === prefix).length
+  app.render(<App />)
+  // A transition that suspends: React builds the screen and its content, and then discards the render.
+  startTransition(() => show('held'))
+  await settle()
+  expect(mountedCount.get('screen')).toBeUndefined()
+  app.render(<App />)
+  app.reconciler.flushSyncFromReconciler(() => show('plain'))
+  await settle()
+  expect(mountedCount.get('screen')).toBe(1)
+  expect(mountedCount.get('content')).toBe(1)
+  // And again after a removal: every mount of the reused view has its deletion.
+  app.reconciler.flushSyncFromReconciler(() => show('nothing'))
+  app.reconciler.flushPassiveEffects()
+  app.reconciler.flushSyncFromReconciler(() => show('plain'))
+  app.reconciler.flushSyncFromReconciler(() => show('nothing'))
+  app.reconciler.flushPassiveEffects()
+  release()
+  expect(mountedCount.get('screen')).toBe(2)
+  expect(mountedCount.get('content')).toBe(2)
+  expect(count('deleted screen')).toBe(2)
+  expect(count('deleted content')).toBe(2)
 })
 
 test('an error boundary that discards a render leaves nothing mounted', () => {

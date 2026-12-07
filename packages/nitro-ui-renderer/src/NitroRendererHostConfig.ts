@@ -89,6 +89,11 @@ export function createNitroRenderer(rootView: View) {
       // Before the prop setters: whether `afterUpdate` is left to the type is decided from it.
       const lifecycle = reconcilerViewRegistry.lifecycles[type];
       if (lifecycle !== undefined) viewInstance.hostLifecycle = lifecycle;
+      // A factory may hand out a view that exists already (a navigator's screen). What an earlier
+      // instance of it left behind is not this instance's: the list of a render that was thrown
+      // away, and the note that a type heard about a deletion.
+      if (viewInstance.pendingMount !== undefined) viewInstance.pendingMount = undefined;
+      if (lifecycle !== undefined && viewInstance.hostDeleted === true) viewInstance.hostDeleted = false;
 
       updatePropsOnView(viewInstance, type, props);
       if (textRendererHint !== undefined && type === "Text") {
