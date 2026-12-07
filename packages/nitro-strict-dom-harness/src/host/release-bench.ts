@@ -62,6 +62,8 @@ export type ReleaseBenchOptions = {
   settleEvery?: number
   /** Android: rounds between pauses inside a comparison (0 for none). */
   settleRounds?: number
+  /** `weakrefs` only: the shape of the loop, plain mounts (`simple`) or the benchmark's mount workload with plain views (`harness`). */
+  weakVariant?: 'simple' | 'harness'
   /** Android: what the host does when the app asks for a collection: `trim` (the default, `am send-trim-memory`) or `none` (the pause alone). */
   forceGc?: 'trim' | 'none'
 }
@@ -78,9 +80,9 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   // The leaf counts are baked into the bundle: stage the config like the entry, and restore it afterwards.
   const configPath = resolve(repoRoot, 'packages/nitro-strict-dom-harness/src/perf/benchConfig.ts')
   const configBackup = readFileSync(configPath, 'utf8')
-  if (options.counts !== undefined || options.suite !== undefined || options.rounds !== undefined || options.warmup !== undefined || options.settleMs !== undefined || options.mounts !== undefined || options.settleRounds !== undefined) {
-    const config = { suite: options.suite ?? 'mount', counts: options.counts ?? [1000], rounds: options.rounds ?? 30, warmup: options.warmup ?? 3, settleMs: options.settleMs ?? 0, mounts: options.mounts ?? 0, settleEvery: options.settleEvery ?? 0, settleRounds: options.settleRounds ?? 0 }
-    writeFileSync(configPath, `export type BenchSuite = 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'\nexport const benchConfig: { suite: BenchSuite; counts: number[]; rounds: number; warmup: number; settleMs: number; mounts: number; settleEvery: number; settleRounds: number } = ${JSON.stringify(config)}\n`)
+  if (options.counts !== undefined || options.suite !== undefined || options.rounds !== undefined || options.warmup !== undefined || options.settleMs !== undefined || options.mounts !== undefined || options.settleRounds !== undefined || options.weakVariant !== undefined) {
+    const config = { suite: options.suite ?? 'mount', counts: options.counts ?? [1000], rounds: options.rounds ?? 30, warmup: options.warmup ?? 3, settleMs: options.settleMs ?? 0, mounts: options.mounts ?? 0, settleEvery: options.settleEvery ?? 0, settleRounds: options.settleRounds ?? 0, weakVariant: options.weakVariant ?? 'simple' }
+    writeFileSync(configPath, `export type BenchSuite = 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'\nexport const benchConfig: { suite: BenchSuite; counts: number[]; rounds: number; warmup: number; settleMs: number; mounts: number; settleEvery: number; settleRounds: number; weakVariant: 'simple' | 'harness' } = ${JSON.stringify(config)}\n`)
   }
   try {
     if (options.platform === 'ios') {
