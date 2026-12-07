@@ -81,7 +81,8 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
       const listing = JSON.parse(readFileSync(resolve(app, '.nitro/android/apks/release.json'), 'utf8')) as { elements: { outputFile: string }[] }
       let apk = listing.elements[0]!.outputFile
       if (!apk.startsWith('/')) apk = resolve(app, '.nitro/android/apks', apk)
-      const installed = await sh([adbPath(), '-s', options.device, 'install', '-r', apk])
+      // The emulator is shared: an install while another milestone's run is on it kills that run (the lock of RULES.md).
+      const installed = await withDirLock(options.emulatorLock, options.owner, () => sh([adbPath(), '-s', options.device, 'install', '-r', apk]))
       if (installed.code !== 0) throw new Error(`Install failed:\n${installed.out}`)
     }
   } finally {
