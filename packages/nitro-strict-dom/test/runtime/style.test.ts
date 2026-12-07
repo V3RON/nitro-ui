@@ -120,7 +120,8 @@ test('the runtime resolves any sequence of rules to what the reference does', ()
         expect(Object.fromEntries(actual), JSON.stringify({ round: round, state: state, rtl: rtl })).toEqual(Object.fromEntries(expected))
         // The shared resolution (a style that depends only on state, with a fast path for one without variants) gives the same.
         if (merged.shared && !rtl) {
-          const shared = merged.resolveShared(state & merged.stateMask)
+          // A shared style gives up its entries once resolved, so it is resolved from a merge of its own.
+          const shared = style.buildMerged(list, []).resolveShared(state & merged.stateMask)
           style.canonical(shared)
           style.canonical(resolved)
           expect({ slots: shared.slots, values: shared.values }, JSON.stringify({ shared: round, state: state })).toEqual({ slots: resolved.slots, values: resolved.values })

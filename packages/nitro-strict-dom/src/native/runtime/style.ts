@@ -274,8 +274,12 @@ export function cachedDiff(from: Resolved, to: Resolved): Resolved {
  * Nothing in it depends on the element, so one object serves every element with the same rules.
  */
 export class Merged {
-  readonly words: number[]
-  readonly values: unknown[]
+  /**
+   * The entries. A shared style with no variant that nothing inherits (the common static style) lets them go once it has resolved:
+   * they are not needed again, and a mount of distinct styles keeps one fewer pair of arrays per element alive for the collector to copy.
+   */
+  words: number[]
+  values: unknown[]
   /** Variants by entry index, or null when no entry has any. */
   readonly variants: (Variant[] | undefined)[] | null
   /** Union of the flags of the rules, plus the runtime's own bits. */
@@ -340,6 +344,10 @@ export class Merged {
         base = resolveEntries(this, 0, false)
         base.shared = true
         this.base = base
+        if (this.variants === null && (this.flags & FLAG_HAS_INHERITED) === 0) {
+          this.words = NO_WORDS
+          this.values = NO_VALUES
+        }
       }
       return base
     }
@@ -357,6 +365,9 @@ export class Merged {
     return resolved
   }
 }
+
+const NO_WORDS: number[] = []
+const NO_VALUES: unknown[] = []
 
 export const EMPTY_MERGED = new Merged([], [], null, 0, null, 0)
 
