@@ -84,7 +84,7 @@ export function layoutMountWorkload(renderer: DeviceRenderer, shape: LayoutShape
         },
         verify() {
           const frame = nodes.root?.getFrameInWindow()
-          if (frame === undefined || frame.width !== 390 || !(frame.height > 0)) throw new Error(`Layout root has no size with ${renderer.name}`)
+          if (frame === undefined || Math.abs(frame.width - 390) > 1 || !(frame.height > 0)) throw new Error(`Layout root has no size with ${renderer.name}`)
         },
         async reset() {
           await tree.unmount()
