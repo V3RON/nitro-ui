@@ -74,14 +74,14 @@ describe('support.json', () => {
       const statuses = [entry.web, entry.ios, entry.android]
       if (entry.notes === undefined) {
         // the web column is written by the harness's web run (milestone 06): `supported` where fixtures cover the feature
-        expect(['planned', 'supported'], key).toContain(statuses[0])
+        expect(['planned', 'supported']).toContain(statuses[0] as string)
         expect(statuses.slice(1), key).toEqual(['planned', 'planned'])
         continue
       }
       expect(entry.notes, key).toMatch(/Spec \d\d/)
     }
     expect(entries['property:justifyContent']).toMatchObject({ ios: 'partial', android: 'partial' })
-    expect(['planned', 'supported']).toContain(entries['property:justifyContent']?.web)
+    expect(['planned', 'supported']).toContain(entries['property:justifyContent']?.web as string)
     expect(entries['property:justifyContent']?.notes).toContain('finding 3')
     expect(entries['property:flexShrink']?.notes).toContain('finding 4')
     expect(entries['property:width']?.notes).toContain('finding 20')
