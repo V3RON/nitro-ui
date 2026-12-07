@@ -31,7 +31,7 @@ Sizes, min/max sizes, margins, padding, edge offsets, and gaps accept points or 
 
 Set `flexWrap: 'wrap'` on a container to move children onto a new line when they run out of space. The default is `'nowrap'`. Use `'wrap-reverse'` to stack lines in reverse order. Set `gap` to space both rows and columns. An explicit `rowGap` or `columnGap` overrides `gap` on that axis.
 
-To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space layout reserved, set `translateX` or `translateY` in `style`. `scale` and `rotate` (clockwise, in degrees) work the same way.
+To overlay content, use `position: 'absolute'` with edge offsets in `layout`. Offsets are measured from inside the parent's border, ignoring its padding. On an axis without an offset, the view starts inside the parent's padding and follows `justifyContent` and `alignItems`, as in CSS. With both offsets of an axis set, `'auto'` margins on that axis share the space left over, which centres a view of a set size. To move a view visually while keeping the space layout reserved, set `translateX` or `translateY` in `style`. `scale` and `rotate` (clockwise, in degrees) work the same way.
 
 ## Read where a view is on screen
 
