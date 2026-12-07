@@ -41,7 +41,9 @@ const styles = css.create({
 
 ## Tokens
 
-Put `css.defineVars`, `css.defineConsts` and `css.createTheme` in a file that ends in `.css.ts` (or `.css.js`, `.css.tsx`) and export them by name. A file with that name must import `css`.
+Put `css.defineVars`, `css.defineConsts`, `css.createTheme` and `css.keyframes` in a file that ends in `.css.ts` (or `.css.js`, `.css.tsx`) and export them by name. A file with that name must import `css`.
+
+Those four are the only things another file can import from a `*.css.ts` file. A plain constant or object exported there is a build error where it is imported, because the web build would drop it silently. A re-export (`export { colors } from './tokens.css'`, `export * from ...`) is not followed either: import from the file that defines the token.
 
 ```ts
 // tokens.css.ts
@@ -89,17 +91,17 @@ A build error has a code, the property and the reason, the file, line and column
 | Code | Meaning |
 |---|---|
 | `NSD1001` | A property that nitro-strict-dom does not have. |
-| `NSD1002` | A value the property does not support: a keyword, a unit, a function. |
+| `NSD1002` | A value the property does not support: a keyword, a unit, a function, an elliptical `borderRadius` such as `'10px / 20px'`. |
 | `NSD1003` | A value that is malformed: not a colour, out of range, the wrong number of terms. |
-| `NSD1004` | A condition key that is not supported, or a condition object without `default`. |
+| `NSD1004` | A condition key that is not supported, a condition object without `default`, or a condition (`':hover'`, `'::placeholder'`, `'@media ...'`) written as a key of the rule instead of inside the property it changes. |
 | `NSD1005` | A media query that does not parse or uses a feature outside the supported set. |
 | `NSD1006` | A variable used where it cannot work. |
 | `NSD1007` | A variable, theme or constant that is defined wrongly. |
 | `NSD1008` | A dynamic rule that uses a parameter in a way the compiler cannot compile. |
 | `NSD1009` | `css.keyframes` that is defined wrongly. |
 | `NSD2001` | An expression the compiler cannot evaluate at build time. |
-| `NSD2002` | A `css.*` call with the wrong shape or in the wrong place. |
-| `NSD2003` | An import that css.* cannot use, a missing export, or token files that import each other in a cycle. |
+| `NSD2002` | A `css.*` call with the wrong shape or in the wrong place, or `import * as ns` of the package with `ns.css` used in any way but `ns.css.create(...)` and the other `css` methods. |
+| `NSD2003` | An import that css.* cannot use: a file that is not a `*.css.ts` file, a missing export, an export that is not a `defineVars`, `defineConsts`, `createTheme` or `keyframes` result, a re-export, or token files that import each other in a cycle. |
 | `NSD2004` | A `*.css.ts` file that does not import `css`, or `css.defineVars` outside a `*.css.ts` file. |
 | `NSD3001` | A plugin that rewrites `css` calls runs before nitro-strict-dom's. |
 
