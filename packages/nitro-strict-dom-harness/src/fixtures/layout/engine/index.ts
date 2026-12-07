@@ -55,6 +55,15 @@ const absolute: Fixture[] = [
   fixture('v3-absolute', 'auto-margins-negative-free-space', n('root', { width: 317, height: 251 }, [
     abs('a', { top: 10, left: 0, right: 0, width: 400, height: 40, marginInline: 'auto' }),
   ]), { note: 'Browsers: the start margin is 0 and a overflows to the right.' }),
+  fixture('v3-absolute', 'auto-margins-negative-free-space-row-reverse', n('root', { width: 317, height: 251, flexDirection: 'row-reverse' }, [
+    abs('a', { top: 10, left: 0, right: 0, width: 400, height: 40, marginInline: 'auto' }),
+  ]), { note: 'The text direction is left to right, so the start margin is 0 although the row runs right to left.' }),
+  fixture('v3-absolute', 'auto-margins-negative-free-space-vertical', n('root', { width: 317, height: 251 }, [
+    abs('a', { top: 0, bottom: 0, left: 10, width: 40, height: 400, marginTop: 'auto', marginBottom: 'auto' }),
+  ]), { note: 'The vertical axis with more height than space: browsers give both margins the same negative value, unlike the horizontal axis.' }),
+  fixture('v3-absolute', 'auto-margins-negative-free-space-column-reverse', n('root', { width: 317, height: 251, flexDirection: 'column-reverse' }, [
+    abs('a', { top: 0, bottom: 0, left: 0, right: 0, width: 400, height: 300, margin: 'auto' }),
+  ]), { note: 'Both axes at once in a reversed column.' }),
   fixture('v3-absolute', 'auto-margin-right-only', n('root', { width: 317, height: 251 }, [
     abs('a', { top: 10, left: 20, right: 0, width: 101, height: 40, marginRight: 'auto' }),
   ]), { note: 'Browsers: the right margin takes the rest, a stays at 20.' }),

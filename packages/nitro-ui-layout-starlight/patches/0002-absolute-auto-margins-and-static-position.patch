@@ -1,5 +1,5 @@
 diff --git a/core/renderer/starlight/layout/position_layout_utils.cc b/core/renderer/starlight/layout/position_layout_utils.cc
-index ee799f81..a0ec8cbe 100644
+index ee799f81..06039b87 100644
 --- a/core/renderer/starlight/layout/position_layout_utils.cc
 +++ b/core/renderer/starlight/layout/position_layout_utils.cc
 @@ -192,10 +192,6 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
@@ -13,7 +13,7 @@ index ee799f81..a0ec8cbe 100644
    const LayoutComputedStyle* item_style = absolute_or_fixed_item->GetCSSStyle();
    const auto start_offset = NLengthToLayoutUnit(
        dimension == Dimension::kHorizontal ? item_style->GetLeft()
-@@ -206,10 +202,36 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
+@@ -206,10 +202,41 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
                                            : item_style->GetBottom(),
        containing_block[dimension].ToPercentBase());
    if (start_offset.IsDefinite()) {
@@ -33,11 +33,16 @@ index ee799f81..a0ec8cbe 100644
 +                               start_offset.ToFloat() - end_offset.ToFloat() -
 +                               margin_bound_size;
 +      if (start_auto && end_auto) {
-+        // With negative free space the start margin is 0, except when the
-+        // axis runs right to left, where the end margin is.
-+        auto_margin_offset = free_space > 0.f ? free_space / 2
-+                             : direction == Direction::kRight ? free_space
-+                                                              : 0.f;
++        // Both margins share the free space, also a negative one on the
++        // vertical axis. Horizontally a negative margin goes to the end of the
++        // containing block's text direction, whatever way its flex row runs.
++        const LayoutObject* parent =
++            absolute_or_fixed_item->ParentLayoutObject();
++        const bool rtl =
++            parent != nullptr && parent->GetCSSStyle()->IsAnyRtl();
++        auto_margin_offset = !horizontal || free_space > 0.f ? free_space / 2
++                             : rtl                           ? free_space
++                                                             : 0.f;
 +      } else if (start_auto) {
 +        auto_margin_offset = free_space;
 +      }
@@ -51,7 +56,7 @@ index ee799f81..a0ec8cbe 100644
    } else if (end_offset.IsDefinite()) {
      logic_direction_utils::SetBoundOffsetFrom(
          absolute_or_fixed_item,
-@@ -217,9 +239,30 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
+@@ -217,9 +244,30 @@ void CalcStartOffset(LayoutObject* absolute_or_fixed_item,
          BoundType::kMargin, container_bound_type,
          end_offset.ToFloat() + offset);
    } else {
