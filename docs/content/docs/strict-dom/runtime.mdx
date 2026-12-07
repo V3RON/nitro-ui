@@ -15,7 +15,11 @@ A style is compiled to a rule when you build. The runtime keeps one resolved cop
 
 - A parent that renders again with the same styles makes no native call for its children, also with a nested array of rules or a dynamic rule called with the same arguments.
 - A hover, press or focus change, a theme switch and a change of the colour scheme or of the window size are applied to the elements that read them, without a React render. One native call is made for each value that changed.
-- A theme on an element gives that element and everything below it the theme's values, also through NitroUI views and list rows between them.
+- A theme on an element gives that element and everything below it the theme's values, also through NitroUI views and list rows between them. As on the web, a theme applies to its whole variable group: what it does not set is the variable's default, not the value of an outer theme of the same group.
+
+## Layout follows the browser
+
+Elements size themselves as in a browser, which differs from `View` in two ways: an automatic size along the parent's main axis is the size of the content, even when that is larger than the parent, and frames snap to the screen's pixels instead of whole points.
 
 ## Mixing with NitroUI
 
