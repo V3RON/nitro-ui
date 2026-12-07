@@ -96,5 +96,48 @@ export function runStages(options: { count: number; reps: number }): void {
   time('mergedFor cold + resolveShared, three-rule arrays', () => {
     for (let index = 0; index < count; index++) sink += mergedFor(arrays[index] ?? null, null).resolveShared(0).slots.length
   }, resetMergeCache)
+  // The cost of the access forms the runtime's hot loops use: a typed array and a plain array, 7 reads and 7 writes per element.
+  const typed = new Int32Array(0x7100)
+  const plain: number[] = new Array<number>(0x7100).fill(0)
+  time('typed array, 7 reads + 7 writes per element', () => {
+    for (let index = 0; index < count; index++) {
+      for (let at = 0; at < 7; at++) {
+        const key = (index * 7 + at) & 0x3fff
+        if (typed[key] === index) sink++
+        typed[key] = index
+      }
+    }
+  })
+  time('plain array, 7 reads + 7 writes per element', () => {
+    for (let index = 0; index < count; index++) {
+      for (let at = 0; at < 7; at++) {
+        const key = (index * 7 + at) & 0x3fff
+        if (plain[key] === index) sink++
+        plain[key] = index
+      }
+    }
+  })
+  time('array push, 7 pushes into two fresh arrays per element', () => {
+    for (let index = 0; index < count; index++) {
+      const a: number[] = []
+      const b: number[] = []
+      for (let at = 0; at < 7; at++) {
+        a.push(at)
+        b.push(at)
+      }
+      sink += a.length + b.length
+    }
+  })
+  time('array fill by index, 7 stores into two preallocated arrays per element', () => {
+    for (let index = 0; index < count; index++) {
+      const a: number[] = new Array<number>(7)
+      const b: number[] = new Array<number>(7)
+      for (let at = 0; at < 7; at++) {
+        a[at] = at
+        b[at] = at
+      }
+      sink += a.length + b.length
+    }
+  })
   console.log(`${perfTags.done} ${JSON.stringify({ suite: 'stages', sink: sink })}`)
 }

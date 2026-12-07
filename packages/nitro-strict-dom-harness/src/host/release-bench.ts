@@ -69,7 +69,10 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   const backup = resolve(repoRoot, '.build/index.tsx.nsd-perf-backup')
   mkdirSync(resolve(repoRoot, '.build'), { recursive: true })
   if (!existsSync(backup)) copyFileSync(entry, backup)
-  writeFileSync(entry, "import 'nitro-strict-dom-harness/perf/bench-entry'\n")
+  // A comment that changes on every build: the Android bundle task lists the app's own files and the sources of NitroUI's packages
+  // as inputs, not the sources of the workspace packages this entry imports, so without it Gradle finds the bundle up to date and
+  // installs a stale JavaScript bundle.
+  writeFileSync(entry, `import 'nitro-strict-dom-harness/perf/bench-entry'\n// build ${new Date().toISOString()}\n`)
   // The leaf counts are baked into the bundle: stage the config like the entry, and restore it afterwards.
   const configPath = resolve(repoRoot, 'packages/nitro-strict-dom-harness/src/perf/benchConfig.ts')
   const configBackup = readFileSync(configPath, 'utf8')
