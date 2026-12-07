@@ -46,9 +46,11 @@ export interface NodeRun<T> {
 
 /** Runs `test/web/scripts/<script>` in Node (not Bun), the runtime a Vite config is loaded by. */
 export async function runNode<T = unknown>(script: string, args: readonly string[], env: Record<string, string> = {}): Promise<NodeRun<T>> {
+  // `bun test` sets NODE_ENV=test, which would make Vite build React in development mode.
+  const { NODE_ENV: _ignored, ...inherited } = process.env
   const child = Bun.spawn(['node', join(scripts, script), ...args], {
     cwd: packageRoot,
-    env: { ...process.env, ...env },
+    env: { ...inherited, ...env },
     stdout: 'pipe',
     stderr: 'pipe',
   })
