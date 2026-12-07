@@ -21,6 +21,7 @@ import { loadRuns as loadRunsOf } from './runs'
 import { pinExclusions, seedExpectations } from './seed'
 import { runSabotage } from './sabotage-logs'
 import { writeStyleModules } from './styles'
+import { runWeb, writeWebRun } from './web-run'
 
 const argv = process.argv.slice(2)
 const command = argv[0] ?? 'help'
@@ -215,6 +216,16 @@ switch (command) {
     for (const file of files) console.log(`dpr ${file.meta.dpr}: ${file.meta.fixtureCount} fixtures, Chromium ${file.meta.chromium}, WebKit ${file.meta.webkit}, ${file.excluded.length} excluded where the browsers disagree: ${file.excluded.join(', ')}`)
     const stale = checkExclusions(loadExpectations(), Object.fromEntries(files.map((file) => [dprKey(file.meta.dpr), file.excluded])), allFixtures.length)
     if (stale.length > 0) console.log(`Exclusions to review in expectations.json (\`expectations pin\`):\n- ${stale.join('\n- ')}`)
+    break
+  }
+  case 'web': {
+    // The web column: the fixtures through nitro-strict-dom's web target (react-dom, StyleX), compared with the plain-DOM frames.
+    const file = await runWeb({ shots: option('shots'), commit: git('rev-parse', 'HEAD') })
+    const different = Object.entries(file.fixtures).filter(([, result]) => !result.ok)
+    writeWebRun(resolve(outDir, 'web.json'), file)
+    console.log(`web target: ${file.meta.fixtureCount} fixtures in Chromium ${file.meta.chromium} and WebKit ${file.meta.webkit} at ${file.meta.dprs.join('x, ')}x: ${file.meta.fixtureCount - different.length} equal to plain DOM, ${different.length} differ (largest difference ${Math.max(...Object.values(file.fixtures).map((result) => result.maxDelta))} px). Wrote ${resolve(outDir, 'web.json')}`)
+    for (const [name, result] of different.slice(0, 20)) console.log(`- ${name}: ${result.differences.slice(0, 3).join(' | ')}`)
+    if (different.length > 0) process.exitCode = 1
     break
   }
   case 'density': {

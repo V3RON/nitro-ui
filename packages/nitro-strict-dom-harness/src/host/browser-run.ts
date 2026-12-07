@@ -19,7 +19,7 @@ export function expectedPath(dpr: number): string {
   return resolve(packageRoot, 'expected', `dpr-${dpr}.json`)
 }
 
-async function runBrowser(type: BrowserType, url: string, dpr: number, names: string[], shots: string | undefined) {
+export async function runBrowser(type: BrowserType, url: string, dpr: number, names: string[], shots: string | undefined) {
   const browser = await type.launch()
   const context = await browser.newContext({ viewport: defaultViewport, deviceScaleFactor: dpr })
   const page = await context.newPage()

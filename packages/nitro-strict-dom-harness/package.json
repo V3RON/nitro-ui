@@ -44,7 +44,8 @@
     "nitro-ui-renderer": "workspace:*",
     "react": "19.3.0",
     "nitro-ui-core": "workspace:*",
-    "nitro-ui-runtime": "workspace:*"
+    "nitro-ui-runtime": "workspace:*",
+    "nitro-strict-dom": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",

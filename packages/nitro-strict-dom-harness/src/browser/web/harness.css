@@ -1,0 +1,12 @@
+/*
+ * Not part of the product reset. The page margin of the browser, and the switch that drops `min-width: 0; min-height: 0` for the
+ * controls of spec 01 (fixtures with `webResetWithoutMinSize`), which show what the reset buys. Same layer as the reset.
+ */
+@font-face { font-family: Ahem; src: url('../../../assets/Ahem.ttf') format('truetype'); }
+
+@layer nitro-strict-dom.reset {
+  html, body { margin: 0; padding: 0; }
+  [data-reset='auto-min'] .nud-box { min-width: auto; min-height: auto; }
+  /* A text leaf of a fixture (`textFont`): a block with the text in it, as in `../render.tsx`. */
+  .nud-box[data-text] { font-family: Ahem; font-size: 10px; line-height: 12px; display: block; }
+}
