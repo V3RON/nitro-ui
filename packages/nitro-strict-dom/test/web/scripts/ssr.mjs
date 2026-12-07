@@ -39,7 +39,7 @@ if (mode === 'dev') {
 const http = createHttp((req, res) => handler(req, res).catch((error) => { res.statusCode = 500; res.end(String(error?.stack ?? error)) }))
 await new Promise((done) => http.listen(0, '127.0.0.1', done))
 const base = `http://127.0.0.1:${http.address().port}`
-const browser = await (browserName === 'webkit' ? webkit : chromium).launch()
+const browser = await (browserName === 'webkit' ? webkit : chromium).launch({ timeout: 40_000 })
 const page = await browser.newPage({ viewport: { width: 800, height: 600 } })
 const messages = []
 page.on('console', (message) => messages.push({ type: message.type(), text: message.text() }))

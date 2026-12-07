@@ -1,0 +1,49 @@
+---
+title: The web target
+description: Set up nitro-strict-dom in a Vite app, what the reset does, and what differs from a plain react-dom app.
+---
+
+On the web, `html.*` are react-dom elements and `css.*` is compiled by StyleX. The same source renders on iOS and Android through NitroUI.
+
+## Set up
+
+```ts
+// vite.config.ts
+import react from '@vitejs/plugin-react'
+import dom from 'nitro-strict-dom/vite'
+
+export default { plugins: [dom(), react()] }
+```
+
+That is all. Your `package.json` does not list StyleX, and you import no CSS file. `dom()` is a list of plugins, in an order that matters:
+
+1. **Validation.** Every `css.*` call is checked by the compiler NitroUI's bundler uses, so a property that native cannot express fails the web build with the same message (`[NSD1002] display: 'grid' is not supported ...`).
+2. **`ssr.noExternal`** for `nitro-strict-dom`, so server rendering works.
+3. **Token files.** `*.css.ts` files are handed to StyleX before the files that import them. Without this, a constant from `defineConsts` used as a media key (`[bp.wide]`) fails the dev server now and then.
+4. **The layer statement**, `<style>@layer nitro-strict-dom.reset;</style>`, first in `<head>`.
+5. **StyleX**, configured for `property-specificity` and cascade layers. These settings are fixed and not options.
+
+If you render your own HTML shell (server rendering without `transformIndexHtml`), put the layer statement first in `<head>` yourself: `import { RESET_LAYER_STATEMENT } from 'nitro-strict-dom/vite'`. Without it the reset can win over your styles in the dev server and `display: 'none'` computes to `flex`.
+
+Next.js and other bundlers are not supported yet.
+
+## What the web gives you
+
+- Every element is a `div`, `p`, `button` and so on, with a class for the reset. Refs are the DOM elements, events are React's.
+- `for` is `htmlFor`, `role="none"` is `presentation`, buttons are `type="button"` and inputs are `dir="auto"` unless you say otherwise. `nativeProps` is dropped.
+- `onFocus` and `onBlur` fire for the element itself only, as on a device; `onFocusIn` and `onFocusOut` also fire for the subtree.
+- In development a prop an element does not accept is reported once. Production builds contain no check.
+
+## The reset
+
+A box is a column flex container that does not shrink, with `min-width: 0` and `border-box` sizing. This is how NitroUI lays out, so the same tree has the same frames on both. The reset lives in a cascade layer below your styles: any style you write wins over it. Tag defaults (headings at `1.5rem`, bold `strong`, a one pixel border on `button`) are the ones the device applies.
+
+`hidden` hides an element; a `display` in `style` wins over it, as on the web.
+
+## Things that differ from plain CSS
+
+- A nested theme resets the variables of its own group to their defaults; it does not keep the values of an outer theme of the same group. Themes of different groups compose.
+- `:focus-visible` has a low priority: `:hover` wins over it when both match.
+- A later `@media` key wins over an earlier one when both match, however narrow it is.
+
+These are StyleX's rules, and devices follow them.

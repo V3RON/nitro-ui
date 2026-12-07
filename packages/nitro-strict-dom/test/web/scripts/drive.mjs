@@ -22,7 +22,7 @@ if (mode === 'build') {
   url = server.resolvedUrls.local[0]
 }
 
-const browser = await (browserName === 'webkit' ? webkit : chromium).launch()
+const browser = await (browserName === 'webkit' ? webkit : chromium).launch({ timeout: 40_000 })
 const page = await browser.newPage({ viewport: { width: 800, height: 600 } })
 const messages = []
 page.on('console', (message) => messages.push({ type: message.type(), text: message.text() }))

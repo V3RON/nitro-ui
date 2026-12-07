@@ -2,6 +2,7 @@
   "title": "Strict DOM",
   "pages": [
     "contract",
-    "style-compiler"
+    "style-compiler",
+    "web-target"
   ]
 }

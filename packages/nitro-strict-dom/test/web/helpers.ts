@@ -44,18 +44,28 @@ export interface NodeRun<T> {
   readonly result: T | undefined
 }
 
-/** Runs `test/web/scripts/<script>` in Node (not Bun), the runtime a Vite config is loaded by. */
+/** Runs `test/web/scripts/<script>` in Node (not Bun), the runtime a Vite config is loaded by. A browser that does not start in 40 s is tried once more. */
 export async function runNode<T = unknown>(script: string, args: readonly string[], env: Record<string, string> = {}): Promise<NodeRun<T>> {
+  const first = await runNodeOnce<T>(script, args, env)
+  if (first.result === undefined && /browserType\.launch/.test(first.stderr)) return runNodeOnce<T>(script, args, env)
+  return first
+}
+
+async function runNodeOnce<T>(script: string, args: readonly string[], env: Record<string, string>): Promise<NodeRun<T>> {
   // `bun test` sets NODE_ENV=test, which would make Vite build React in development mode.
   const { NODE_ENV: _ignored, ...inherited } = process.env
   const child = Bun.spawn(['node', join(scripts, script), ...args], {
     cwd: packageRoot,
     env: { ...inherited, ...env },
+    stdin: 'ignore',
     stdout: 'pipe',
     stderr: 'pipe',
   })
+  // A script that hangs must not hold the test run: kill it.
+  const killer = setTimeout(() => child.kill('SIGKILL'), 100_000)
   const [stdout, stderr] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text()])
   const exitCode = await child.exited
+  clearTimeout(killer)
   const lines = stdout.trim().split('\n')
   let result: T | undefined
   for (let index = lines.length - 1; index >= 0; index--) {

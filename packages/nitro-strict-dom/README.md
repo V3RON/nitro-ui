@@ -10,4 +10,7 @@ Web-shaped `html.*` elements and `css.*` styles that render with react-dom on th
 - `test/fixtures/`: `slot-ids.json` and `contract-tables.json` pin every number and index of compiled output. If `contract-tables.test.ts` fails you changed the format: read the comment of `scripts/contract-tables.ts`, then `bun scripts/update-contract-tables.ts`.
 - Tests: `bun run test` (runtime and resolution checks) and `bun run typecheck` (includes the `*.test-d.ts` type tests; an unused `@ts-expect-error` fails the build).
 
-In the web entry and in `html.*` on native, the stubs throw "not implemented yet in nitro-strict-dom (milestone NN)" when called. Importing never throws.
+- `src/web/` (milestone 06): the web target. `elements.tsx` is `html.*` over react-dom, `css.ts` the uncompiled `css` (StyleX compiles the calls), `dev.ts` the development check of props, `reset.css` the generated reset. `src/vite.ts` is `nitro-strict-dom/vite` (`dom()`), built to `dist/vite.js` like the other Node entries. Documented in `docs/content/docs/strict-dom/web-target.mdx`.
+- Web tests (`test/web*.test.*`, `example.test.ts`, `test/web/`): markup, the production build and the dev server in Chromium and WebKit through Playwright. The Vite and Playwright scripts run in Node (`test/web/scripts/*.mjs`), the runtime a Vite config is loaded by; samples are scratch projects under the package (`.web-sample-*`, git-ignored).
+
+In `html.*` on native the stubs throw "not implemented yet in nitro-strict-dom (milestone NN)" when called. Importing never throws.
