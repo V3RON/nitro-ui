@@ -1,6 +1,6 @@
 # dom-web
 
-The web side of the Phase 1 example: `html.*` and `css.*` from `nitro-strict-dom` rendered by react-dom, from the source the native example renders (`apps/example/src/dom/Example.tsx`).
+The web side of the Phase 1 example: `html.*` and `css.*` from `nitro-strict-dom` rendered by react-dom, from sources the native example can render (`apps/example/src/dom`). `Phase1Example.tsx` uses box elements only, which is what native renders today; `Example.tsx`, below it on the page, adds text and a button that counts.
 
 ```sh
 source <root>/tools/env.sh

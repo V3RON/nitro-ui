@@ -3,8 +3,8 @@ import { css, html } from 'nitro-strict-dom'
 import { bp, palette } from './tokens.css'
 
 /**
- * The Phase 1 example (spec 00, "Exit"): one styled `html.div` tree, written once. The web app in `apps/dom-web` renders it with
- * react-dom; the native example renders it with NitroUI. Nothing in this file knows which.
+ * The full example: one tree with text and events, written once. The web app in `apps/dom-web` renders it with react-dom; native
+ * renders it when it has text elements and events. Until then `Phase1Example.tsx` is the one both render. Nothing here knows which.
  */
 const styles = css.create({
   page: {
