@@ -49,8 +49,19 @@ export type ReleaseBenchOptions = {
   timeoutSeconds: number
   /** Leaf counts to run, one comparison each (default 1000). More than one is the scaling check: time should grow with the count. */
   counts?: number[]
-  /** `mount` (View against the candidate renderer, the default), `layout` (NLSetWebSizing off against on, spec 07 finding 20; CLI `--scenario layout`) or `runtime` (the pairs of spec 04: mount variants, re-render, state bits). */
-  suite?: 'mount' | 'layout' | 'runtime'
+  /** `mount` (View against the candidate renderer, the default), `runtime` (the pairs of spec 04: mount variants, re-render, state bits), `stages` (JavaScript stage costs of a cold mount) or `weakrefs` (the Android limit, plain views). */
+  /** `layout` runs the layout scenario (NLSetWebSizing off against on, spec 07 finding 20; CLI `--scenario layout`). */
+  suite?: 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'
+  /** Rounds and warm-up rounds per comparison (default 30 and 3). */
+  rounds?: number
+  warmup?: number
+  /** Android: pause between comparisons, in ms, during which the host forces a collection (default 0, none). */
+  settleMs?: number
+  /** `weakrefs` only: how many mounts, and a pause every that many (0 for none). */
+  mounts?: number
+  settleEvery?: number
+  /** Android: what the host does when the app asks for a collection: `trim` (the default, `am send-trim-memory`) or `none` (the pause alone). */
+  forceGc?: 'trim' | 'none'
 }
 
 /** Builds the Release app with the benchmark entry staged, installs it on the device. The entry is restored afterwards, also on failure. */
@@ -62,8 +73,9 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   // The leaf counts are baked into the bundle: stage the config like the entry, and restore it afterwards.
   const configPath = resolve(repoRoot, 'packages/nitro-strict-dom-harness/src/perf/benchConfig.ts')
   const configBackup = readFileSync(configPath, 'utf8')
-  if (options.counts !== undefined || options.suite !== undefined) {
-    writeFileSync(configPath, `export const benchConfig: { suite: 'mount' | 'layout' | 'runtime'; counts: number[]; rounds: number; warmup: number } = { suite: ${JSON.stringify(options.suite ?? 'mount')}, counts: ${JSON.stringify(options.counts ?? [1000])}, rounds: 30, warmup: 3 }\n`)
+  if (options.counts !== undefined || options.suite !== undefined || options.rounds !== undefined || options.warmup !== undefined || options.settleMs !== undefined || options.mounts !== undefined) {
+    const config = { suite: options.suite ?? 'mount', counts: options.counts ?? [1000], rounds: options.rounds ?? 30, warmup: options.warmup ?? 3, settleMs: options.settleMs ?? 0, mounts: options.mounts ?? 0, settleEvery: options.settleEvery ?? 0 }
+    writeFileSync(configPath, `export type BenchSuite = 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'\nexport const benchConfig: { suite: BenchSuite; counts: number[]; rounds: number; warmup: number; settleMs: number; mounts: number; settleEvery: number } = ${JSON.stringify(config)}\n`)
   }
   try {
     if (options.platform === 'ios') {
@@ -91,16 +103,63 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   }
 }
 
+/**
+ * Sends the app a memory pressure signal (the activity turns it into a Hermes collection, which drops the wrappers of the
+ * unmounted views), waits, and records the app's live `View` count from `dumpsys meminfo` before and after, as evidence that
+ * the collection did something. Appends `NSD_PERF_HOST_SETTLE` lines to the log. Never throws: a failed adb call is logged.
+ */
+async function noteOnly(logPath: string): Promise<void> {
+  appendFileSync(logPath, `\nNSD_PERF_HOST_SETTLE ${JSON.stringify({ forced: false })}\n`)
+}
+
+async function forceCollection(options: ReleaseBenchOptions, logPath: string): Promise<void> {
+  const adb = adbPath()
+  const pkg = 'com.margelo.nitroui.example'
+  const views = async () => {
+    const result = await sh([adb, '-s', options.device, 'shell', 'dumpsys', 'meminfo', pkg], { cwd: repoRoot })
+    const match = /Views:\s+(\d+)/.exec(result.out)
+    const heap = /Java Heap:\s+(\d+)/.exec(result.out)
+    return { views: match === null ? -1 : Number(match[1]), javaHeapKb: heap === null ? -1 : Number(heap[1]) }
+  }
+  const note = (value: Record<string, unknown>) => appendFileSync(logPath, `\nNSD_PERF_HOST_SETTLE ${JSON.stringify(value)}\n`)
+  try {
+    const before = await views()
+    const sent = await sh([adb, '-s', options.device, 'shell', 'am', 'send-trim-memory', pkg, 'RUNNING_CRITICAL'], { cwd: repoRoot })
+    await new Promise((done) => setTimeout(done, 3000))
+    const middle = await views()
+    const again = await sh([adb, '-s', options.device, 'shell', 'am', 'send-trim-memory', pkg, 'RUNNING_CRITICAL'], { cwd: repoRoot })
+    await new Promise((done) => setTimeout(done, 2000))
+    const after = await views()
+    note({ before: before, afterFirstTrim: middle, afterSecondTrim: after, trimExit: [sent.code, again.code], trimOutput: `${sent.out}${again.out}`.trim().slice(0, 200) })
+  } catch (error) {
+    note({ error: String(error) })
+  }
+}
+
 async function runOnDevice(options: ReleaseBenchOptions, logPath: string): Promise<void> {
   const deadline = Date.now() + options.timeoutSeconds * 1000
   const log = (text: string) => appendFileSync(logPath, text)
   let finished = false
+  let crashed: string | undefined
+  // Android: the app asks for a collection between comparisons (`settle.ts`). The host answers one request at a time, in order.
+  let settling: Promise<void> = Promise.resolve()
   const pump = async (stream: ReadableStream<Uint8Array>) => {
     const decoder = new TextDecoder()
+    let carry = ''
     for await (const chunk of stream) {
-      const text = decoder.decode(chunk, { stream: true })
-      log(text)
+      const fresh = decoder.decode(chunk, { stream: true })
+      log(fresh)
+      // A tag can be split across two chunks: look at the end of the last one too, but count a request only once.
+      const text = carry + fresh
+      const counted = carry.split(`${perfTags.settle} {`).length - 1
+      carry = fresh.slice(-(perfTags.settle.length + 2))
       if (text.includes(`${perfTags.done} `)) finished = true
+      if (options.platform === 'android') {
+        if (text.includes('weak global reference table overflow')) crashed = 'JNI weak global reference table overflow'
+        else if (text.includes('Fatal signal') && text.includes('nitroui.example')) crashed ??= 'fatal signal in the app'
+        const requests = text.split(`${perfTags.settle} {`).length - 1 - counted
+        for (let request = 0; request < requests; request++) settling = settling.then(() => (options.forceGc === 'none' ? noteOnly(logPath) : forceCollection(options, logPath)))
+      }
     }
   }
   let reader: Bun.Subprocess<'ignore', 'pipe', 'pipe'>
@@ -122,12 +181,14 @@ async function runOnDevice(options: ReleaseBenchOptions, logPath: string): Promi
     await sh([adb, '-s', options.device, 'shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1'])
   }
   try {
-    while (!finished && Date.now() < deadline) await new Promise((done) => setTimeout(done, 2000))
+    while (!finished && crashed === undefined && Date.now() < deadline) await new Promise((done) => setTimeout(done, 2000))
+    await settling
   } finally {
     reader.kill()
     if (options.platform === 'ios') await sh(['xcrun', 'simctl', 'terminate', options.device, 'com.margelo.NitroUI-Example'])
     else await sh([adbPath(), '-s', options.device, 'shell', 'am', 'force-stop', 'com.margelo.nitroui.example'])
   }
+  if (crashed !== undefined && !finished) throw new Error(`The app died: ${crashed}. See ${logPath}`)
   if (!finished) throw new Error(`The benchmark did not finish within ${options.timeoutSeconds} s. See ${logPath}`)
 }
 

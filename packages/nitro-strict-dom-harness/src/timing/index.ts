@@ -184,6 +184,11 @@ export async function runPairedSuite(options: {
   emitDone?: boolean
   /** Called after each comparison, for example to post it to a collector. */
   onResult?(comparison: Comparison): void | Promise<void>
+  /**
+   * Called between comparisons, outside any timed window, with the label of the comparison that just ended. A platform that
+   * collects garbage on its own schedule uses it to pause and force a collection (the Android Release run: see `settle.ts`).
+   */
+  settle?(afterLabel: string): void | Promise<void>
 }): Promise<Comparison[]> {
   const rounds = options.rounds ?? 30
   const warmup = options.warmup ?? 3
@@ -201,6 +206,7 @@ export async function runPairedSuite(options: {
       }
     }
     await options.onResult?.(comparison)
+    await options.settle?.(comparison.label)
   }
   const control = (label: string) => compare(options.controlWorkload, options.controlWorkload, { rounds: rounds, warmup: warmup, label: label, control: true })
   await emit(await control('A/A control before the pairs'))

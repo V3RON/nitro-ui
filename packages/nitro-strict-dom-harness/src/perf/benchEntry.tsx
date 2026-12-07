@@ -13,13 +13,27 @@ import { benchConfig } from './benchConfig'
 import { runLayoutSuite } from './layout'
 import { runRuntimeSuite } from './runtime'
 import { runMountSuite } from './suite'
+import { runStages } from './stages'
+import { runWeakRefRepro } from './weakrefs'
 
 async function run() {
   // Let the first frame and launch work settle before timing anything.
   await new Promise<void>((resolve) => setTimeout(resolve, 1500))
+  // The reproduction of the Android limit runs first when asked for (`mounts` > 0), then the suite. It is plain views.
+  if (benchConfig.mounts > 0) {
+    await runWeakRefRepro({ count: benchConfig.counts[0] ?? 1000, mounts: benchConfig.mounts, settleEvery: benchConfig.settleEvery })
+    if (benchConfig.suite === 'weakrefs') {
+      console.log(`${perfTags.done} ${JSON.stringify({ suite: 'weakrefs', mounts: benchConfig.mounts })}`)
+      return
+    }
+  }
   if (benchConfig.suite === 'layout') {
     await runLayoutSuite({ baseline: viewRenderer, candidate: viewWebRenderer, rounds: benchConfig.rounds, warmup: benchConfig.warmup })
     console.log(`${perfTags.done} ${JSON.stringify({ counts: benchConfig.counts, suite: 'layout' })}`)
+    return
+  }
+  if (benchConfig.suite === 'stages') {
+    runStages({ count: benchConfig.counts[0] ?? 1000, reps: benchConfig.rounds })
     return
   }
   if (benchConfig.suite === 'runtime') {

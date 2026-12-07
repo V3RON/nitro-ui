@@ -32,6 +32,7 @@ export {
   diffResolved,
   mergedFor,
   resetMergeCache,
+  resolveEntries,
   resetStats,
   sameStyle,
   stats,
