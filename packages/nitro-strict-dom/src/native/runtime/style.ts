@@ -354,6 +354,15 @@ export function buildMerged(rules: readonly CompiledRule[], themes: CompiledThem
     // arrays are shared and nothing is copied.
     if (only !== undefined && (only.variants === undefined || only.variants.length === 0)) return singleRuleMerged(only)
   }
+  let total = 0
+  let plain = true
+  for (let index = 0; index < rules.length; index++) {
+    const rule = rules[index]
+    if (rule === undefined) continue
+    total += rule.slots.length
+    if (rule.variants !== undefined && rule.variants.length > 0) plain = false
+  }
+  if (plain) return buildPlainMerged(rules, themes, total)
   const stamp = ++mergeStamp
   const words: number[] = []
   const values: unknown[] = []
@@ -437,6 +446,81 @@ export function buildMerged(rules: readonly CompiledRule[], themes: CompiledThem
   }
   if (themes.length > 0) flags |= FLAG_HAS_THEME
   return new Merged(words, values, variants, flags, themes.length === 0 ? null : themes.slice(), stateMask)
+}
+
+// The slot priority of an entry key, computed once per key: `slotPriority` is a function with branches and two table reads, and a
+// merge asks for it once per entry. 0 means not computed yet (no priority is 0).
+const priorityOfKey = new Int16Array(KEY_SPACE)
+
+/**
+ * The merge of rules that have no variants, which is every rule of a plain style: the same result as the general path below, with
+ * the arrays allocated at their final size and filled from the end (so there is no reversal), and the priority of an entry read
+ * from a table. Entries of one rule are sorted already, so only the order between rules is left to fix.
+ */
+function buildPlainMerged(rules: readonly CompiledRule[], themes: CompiledTheme[], total: number): Merged {
+  const stamp = ++mergeStamp
+  let words: number[] = new Array<number>(total)
+  let values: unknown[] = new Array<unknown>(total)
+  let position = total
+  let flags = 0
+  for (let ruleIndex = rules.length - 1; ruleIndex >= 0; ruleIndex--) {
+    const rule = rules[ruleIndex]
+    if (rule === undefined) continue
+    flags |= rule.flags
+    const ruleSlots = rule.slots
+    const ruleValues = rule.values
+    for (let index = ruleSlots.length - 1; index >= 0; index--) {
+      const word = ruleSlots[index] ?? 0
+      const key = word & ENTRY_KEY_MASK
+      if (keyStamp[key] === stamp) continue
+      keyStamp[key] = stamp
+      position--
+      words[position] = word
+      const value = ruleValues[index]
+      values[position] = value
+      const id = word & SLOT_ID_MASK
+      if (value === COLOR_CURRENT || (id >= BORDER_WIDTH_FIRST && id <= BORDER_WIDTH_LAST)) flags |= FLAG_USES_CURRENT_COLOR
+    }
+  }
+  if (position > 0) {
+    // Entries lost to later rules: the arrays start at `position`.
+    words = words.slice(position)
+    values = values.slice(position)
+  }
+  const count = words.length
+  const priorities = scratchPriorities
+  priorities.length = count
+  let sorted = true
+  for (let index = 0; index < count; index++) {
+    const word = words[index] ?? 0
+    const key = word & ENTRY_KEY_MASK
+    let priority = priorityOfKey[key] ?? 0
+    if (priority === 0) {
+      priority = slotPriority(word)
+      priorityOfKey[key] = priority
+    }
+    priorities[index] = priority
+    if (index > 0 && priority < (priorities[index - 1] ?? 0)) sorted = false
+  }
+  if (!sorted) {
+    for (let index = 1; index < count; index++) {
+      const word = words[index] ?? 0
+      const value = values[index]
+      const priority = priorities[index] ?? 0
+      let at = index - 1
+      while (at >= 0 && (priorities[at] ?? 0) > priority) {
+        words[at + 1] = words[at] ?? 0
+        values[at + 1] = values[at]
+        priorities[at + 1] = priorities[at] ?? 0
+        at--
+      }
+      words[at + 1] = word
+      values[at + 1] = value
+      priorities[at + 1] = priority
+    }
+  }
+  if (themes.length > 0) flags |= FLAG_HAS_THEME
+  return new Merged(words, values, null, flags, themes.length === 0 ? null : themes.slice(), 0)
 }
 
 function singleRuleMerged(rule: CompiledRule): Merged {
@@ -715,6 +799,10 @@ let resolveStamp = 0
  */
 export function resolveEntries(merged: Merged, state: number, withContext: boolean): Resolved {
   stats.resolves += 1
+  if (!withContext && merged.variants === null) {
+    const fast = resolveSimple(merged)
+    if (fast !== null) return fast
+  }
   const stamp = ++resolveStamp
   touched.length = 0
   const words = merged.words
@@ -771,6 +859,59 @@ export function resolveEntries(merged: Merged, state: number, withContext: boole
     if (word === -1) continue
     slots.push(word)
     values.push(resultValue[id] ?? 0)
+  }
+  return new Resolved(slots, values)
+}
+
+/**
+ * `resolveEntries` for a shared style with no variant, where every value is a finished number: the entries are collected as they
+ * are, sorted by slot id, and checked for two entries of one physical slot (a longhand and a shorthand, a logical and a physical
+ * slot), which is the only case that needs the priority walk of the general path. Returns null for that case, and the caller
+ * takes the general path.
+ */
+function resolveSimple(merged: Merged): Resolved | null {
+  const words = merged.words
+  const entries = merged.values
+  const count = words.length
+  const slots: number[] = []
+  const values: number[] = []
+  let ordered = true
+  let previous = -1
+  for (let index = 0; index < count; index++) {
+    const word = words[index] ?? 0
+    const entrySlot = word & SLOT_ID_MASK
+    const target = PHYSICAL_LTR[entrySlot] ?? entrySlot
+    if (APPLIED[target] === 0) continue
+    const plain = entries[index]
+    if (typeof plain !== 'number' || plain !== plain) continue
+    if (target <= previous) ordered = false
+    previous = target
+    if (ENC[target] === Encoding.Length) {
+      slots.push(target | (word & UNIT_MASK))
+      values.push(((word >> UNIT_SHIFT) & 0xf) >= UnitTag.Auto ? 0 : plain)
+    } else {
+      slots.push(target)
+      values.push(plain)
+    }
+  }
+  if (!ordered) {
+    const size = slots.length
+    for (let index = 1; index < size; index++) {
+      const word = slots[index] ?? 0
+      const value = values[index] ?? 0
+      const id = word & SLOT_ID_MASK
+      let at = index - 1
+      while (at >= 0 && ((slots[at] ?? 0) & SLOT_ID_MASK) > id) {
+        slots[at + 1] = slots[at] ?? 0
+        values[at + 1] = values[at] ?? 0
+        at--
+      }
+      slots[at + 1] = word
+      values[at + 1] = value
+    }
+    for (let index = 1; index < size; index++) {
+      if (((slots[index] ?? 0) & SLOT_ID_MASK) === ((slots[index - 1] ?? 0) & SLOT_ID_MASK)) return null
+    }
   }
   return new Resolved(slots, values)
 }
