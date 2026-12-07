@@ -48,7 +48,7 @@ export function App() {
       <html.div data-testid="hidden" hidden />
       <html.div data-testid="hidden-flex" hidden style={styles.flex} />
       <html.div data-testid="outer" tabIndex={0} onFocus={() => log('outer-focus')} onFocusIn={() => log('outer-focusin')} onBlur={() => log('outer-blur')} onFocusOut={() => log('outer-focusout')}>
-        <html.input data-testid="field" value={value} onChange={(event) => { log('change'); setValue(event.target.value) }} onFocus={() => log('field-focus')} onBlur={() => log('field-blur')} />
+        <html.input data-testid="field" value={value} onChange={(event) => { log('change'); setValue(event.target.value) }} onFocus={() => log('field-focus')} onFocusIn={() => log('field-focusin')} onBlur={() => log('field-blur')} onFocusOut={() => log('field-focusout')} />
       </html.div>
       <html.div data-testid="ref" ref={keep('div')} />
       <html.input data-testid="ref-input" ref={keep('input')} />
@@ -102,6 +102,11 @@ async function run(mode: (typeof MODES)[number], browser: (typeof BROWSERS)[numb
     { op: 'type', selector: box('field'), text: 'abc' },
     { op: 'eval', expr: 'window.__log.slice()', as: 'log' },
     { op: 'eval', expr: 'document.querySelector(\'[data-testid="field"]\').value', as: 'fieldValue' },
+    // leave the field for an element outside, then focus the outer element itself and leave it again
+    { op: 'focus', selector: box('ref-input') },
+    { op: 'focus', selector: box('outer') },
+    { op: 'focus', selector: box('ref-input') },
+    { op: 'eval', expr: 'window.__log.filter((entry) => /focus|blur/.test(entry))', as: 'focusLog' },
     { op: 'eval', expr: `(() => { const refs = window.__refs; return { div: refs.div instanceof HTMLDivElement, input: refs.input instanceof HTMLInputElement, tag: refs.div && refs.div.tagName } })()`, as: 'refs' },
     {
       op: 'eval',
@@ -189,6 +194,19 @@ describe.each(MODES)('the sample app in a %s', (mode) => {
       expect(results.log).not.toContain('outer-focus')
       expect(results.log.filter((entry: string) => entry === 'change')).toHaveLength(3)
       expect(results.fieldValue).toBe('abc')
+    })
+
+    test('events: focus before focusin and blur before focusout, on the field and on the outer element itself', async () => {
+      const { results } = await run(mode, browser)
+      expect(results.focusLog).toEqual([
+        // into the field: the outer element hears focusin only
+        'field-focus', 'field-focusin', 'outer-focusin',
+        // out of the field, to an element outside the outer one
+        'field-blur', 'field-focusout', 'outer-focusout',
+        // the outer element is the target, then loses focus
+        'outer-focus', 'outer-focusin',
+        'outer-blur', 'outer-focusout',
+      ])
     })
 
     test('refs are DOM elements with every member of StrictElement (and of the input element)', async () => {

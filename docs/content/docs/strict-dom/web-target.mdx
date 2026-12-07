@@ -31,8 +31,21 @@ Next.js and other bundlers are not supported yet.
 
 - Every element is a `div`, `p`, `button` and so on, with a class for the reset. Refs are the DOM elements, events are React's.
 - `for` is `htmlFor`, `role="none"` is `presentation`, buttons are `type="button"` and inputs are `dir="auto"` unless you say otherwise. `nativeProps` is dropped.
-- `onFocus` and `onBlur` fire for the element itself only, as on a device; `onFocusIn` and `onFocusOut` also fire for the subtree.
-- In development a prop an element does not accept is reported once. Production builds contain no check.
+- `onFocus` and `onBlur` fire for the element itself only, as on a device; `onFocusIn` and `onFocusOut` also fire for the subtree. See [Focus events](#focus-events).
+- In development a prop an element does not accept is reported once, and still goes to react-dom as written. Production builds contain no check.
+
+## Focus events
+
+`onFocus` and `onBlur` do not bubble. This is a difference from React and from react-strict-dom's web build, where a handler on a container also runs when something inside it takes or loses focus. Here these two follow the DOM's `focus` and `blur` events, as devices do.
+
+If you move code from React and a container watches its content, rename its handlers:
+
+| You want | Use |
+| --- | --- |
+| The element itself takes or loses focus | `onFocus`, `onBlur` |
+| The element or anything inside it takes or loses focus | `onFocusIn`, `onFocusOut` |
+
+On the focused element the order is the DOM's: `onFocus` before `onFocusIn`, and `onBlur` before `onFocusOut`.
 
 ## The reset
 

@@ -40,7 +40,8 @@ function atTarget(handler: Handler): Handler {
  * - `nativeProps` is dropped (native only).
  * - `onFocusIn` and `onFocusOut` are React's `onFocus` and `onBlur` (React's focus events are the
  *   bubbling `focusin` and `focusout`); `onFocus` and `onBlur` fire only for the element itself,
- *   as the DOM's `focus` and `blur` do (spec 10, which says these two do not bubble).
+ *   as the DOM's `focus` and `blur` do (spec 10, which says these two do not bubble), and run
+ *   before `onFocusIn` and `onFocusOut` of the same element.
  * - `ref` is the DOM element.
  */
 function createElementComponent(tag: ElementTag, resetClass: string): ComponentType<HostProps> {
@@ -72,9 +73,10 @@ function createElementComponent(tag: ElementTag, resetClass: string): ComponentT
     if (role !== undefined) host.role = role === 'none' ? 'presentation' : role
     if (isButton && host.type === undefined) host.type = 'button'
     if (isField && host.dir === undefined) host.dir = 'auto'
-    const focus = both(onFocusIn as Handler, atTarget(onFocus as Handler))
+    // The DOM's order on the focused element: `focus` before `focusin`, `blur` before `focusout`.
+    const focus = both(atTarget(onFocus as Handler), onFocusIn as Handler)
     if (focus !== undefined) host.onFocus = focus
-    const blur = both(onFocusOut as Handler, atTarget(onBlur as Handler))
+    const blur = both(atTarget(onBlur as Handler), onFocusOut as Handler)
     if (blur !== undefined) host.onBlur = blur
     const focusCapture = both(onFocusCapture as Handler, onFocusInCapture as Handler)
     if (focusCapture !== undefined) host.onFocusCapture = focusCapture
