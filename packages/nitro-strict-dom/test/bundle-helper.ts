@@ -7,6 +7,7 @@ const packageRoot = resolve(import.meta.dir, '..')
 /** Samples live inside the example app so `nitro-strict-dom` resolves through its node_modules, as in a real app. */
 const exampleRoot = resolve(packageRoot, '../../apps/example')
 export const pluginPath = resolve(packageRoot, 'src/compiler/plugin.ts')
+const noRuntimePath = resolve(packageRoot, 'test/no-runtime-plugin.ts')
 
 export interface Sample {
   readonly root: string
@@ -43,7 +44,7 @@ export async function bundleSample(sample: Sample, entry: string, options: { mod
       assetCatalog: assets,
       mode: options.mode ?? 'development',
       reactCompiler: options.reactCompiler ?? false,
-      appPlugins: { root: sample.root, entries: entries },
+      appPlugins: { root: sample.root, entries: [...entries, noRuntimePath] },
     })
     const chunks = result.output.filter((output) => output.type === 'chunk')
     const first = chunks[0]

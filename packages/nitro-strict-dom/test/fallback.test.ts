@@ -2,10 +2,13 @@
  * Acceptance 5 of spec 03: a build without the plugin still renders correctly and warns once.
  * The fallback's equality with the plugin is in `equivalence.test.ts`.
  */
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { FLAG_IS_DYNAMIC, ValueKind, checkRule, sameDynamicRule, type CompiledRule, type DynamicRule } from '../src/shared'
-import { css as nativeCss } from '../src/native'
 import { fallbackCss, resetFallbackState } from '../src/compiler/fallback'
+
+// The native entry also registers the runtime's host types, which needs a device.
+mock.module('../src/native/runtime/host', () => ({ boxHostTypes: {} }))
+const { css: nativeCss } = await import('../src/native')
 
 let warn: ReturnType<typeof spyOn<Console, 'warn'>>
 beforeEach(() => {
