@@ -28,6 +28,7 @@ export {
   EMPTY_RESOLVED,
   Resolved,
   buildMerged,
+  canonical,
   declaredFlags,
   diffResolved,
   mergedFor,

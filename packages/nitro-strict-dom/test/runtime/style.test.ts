@@ -121,6 +121,8 @@ test('the runtime resolves any sequence of rules to what the reference does', ()
         // The shared resolution (a style that depends only on state, with a fast path for one without variants) gives the same.
         if (merged.shared && !rtl) {
           const shared = merged.resolveShared(state & merged.stateMask)
+          style.canonical(shared)
+          style.canonical(resolved)
           expect({ slots: shared.slots, values: shared.values }, JSON.stringify({ shared: round, state: state })).toEqual({ slots: resolved.slots, values: resolved.values })
         }
         compared++
@@ -225,6 +227,51 @@ test('the tag rules are the contract defaults, and only the tags that have some 
     borderLeftColor: 0x112233ff,
   })
   expect(entries('hr')).toEqual({ height: 1, backgroundColor: 0x000000ff })
+})
+
+//#endregion
+
+//#region styles resolved for a first mount are not sorted
+
+test('a shared style resolved without a sort diffs against another as if both were sorted', () => {
+  const margin = { shorthand: 'margin' } as const
+  // Priority order is not slot id order (shorthand entries come first), so the first resolution is out of order.
+  const first = createRule(900, [
+    { slot: 'marginTop', value: 2, ...margin },
+    { slot: 'marginLeft', value: 2, ...margin },
+    { slot: 'width', value: 40 },
+    { slot: 'height', value: 16 },
+    { slot: 'backgroundColor', value: 0x112233ff },
+  ])
+  const second = createRule(901, [
+    { slot: 'marginTop', value: 2, ...margin },
+    { slot: 'marginLeft', value: 4, ...margin },
+    { slot: 'width', value: 40 },
+    { slot: 'opacity', value: 0.5 },
+  ])
+  const from = style.buildMerged([first, createRule(902, [{ slot: 'flexGrow', value: 1 }])], []).resolveShared(0)
+  const to = style.buildMerged([second, createRule(902, [{ slot: 'flexGrow', value: 1 }])], []).resolveShared(0)
+  expect(from.sorted).toBe(false)
+  const operations = style.diffResolved(from, to)
+  const names = Object.fromEntries(operations.slots.map((word, index) => [SLOT_TABLE[word & 0xff]?.name, operations.values[index]]))
+  // marginLeft changed, opacity is new, height and backgroundColor go back to their initial values, the rest is unchanged.
+  expect(Object.keys(names).sort()).toEqual(['backgroundColor', 'height', 'marginLeft', 'opacity'])
+  expect(names.marginLeft).toBe(4)
+  expect(names.opacity).toBe(0.5)
+  expect(from.sorted).toBe(true)
+})
+
+test('two entries for one physical slot take the priority walk, whichever way they were written', () => {
+  const margin = { shorthand: 'margin' } as const
+  // A shorthand margin and a longhand margin-top: the longhand wins whatever the order.
+  const rule = createRule(903, [
+    { slot: 'marginTop', value: 9 },
+    { slot: 'marginTop', value: 2, ...margin },
+    { slot: 'marginLeft', value: 2, ...margin },
+  ])
+  const resolved = style.buildMerged([rule], []).resolveShared(0)
+  const result = Object.fromEntries(resolved.slots.map((word, index) => [SLOT_TABLE[word & 0xff]?.name, resolved.values[index]]))
+  expect(result).toEqual({ marginTop: 9, marginLeft: 2 })
 })
 
 //#endregion
