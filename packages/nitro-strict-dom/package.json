@@ -45,7 +45,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.dom.json",
-    "test": "bun test",
+    "test": "bun test --isolate",
     "generate": "bun scripts/generate.ts",
     "build": "bun scripts/build.ts",
     "prepack": "bun scripts/build.ts"
