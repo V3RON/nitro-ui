@@ -60,6 +60,8 @@ export type ReleaseBenchOptions = {
   /** `weakrefs` only: how many mounts, and a pause every that many (0 for none). */
   mounts?: number
   settleEvery?: number
+  /** Android: rounds between pauses inside a comparison (0 for none). */
+  settleRounds?: number
   /** Android: what the host does when the app asks for a collection: `trim` (the default, `am send-trim-memory`) or `none` (the pause alone). */
   forceGc?: 'trim' | 'none'
 }
@@ -76,9 +78,9 @@ async function buildAndInstall(options: ReleaseBenchOptions): Promise<void> {
   // The leaf counts are baked into the bundle: stage the config like the entry, and restore it afterwards.
   const configPath = resolve(repoRoot, 'packages/nitro-strict-dom-harness/src/perf/benchConfig.ts')
   const configBackup = readFileSync(configPath, 'utf8')
-  if (options.counts !== undefined || options.suite !== undefined || options.rounds !== undefined || options.warmup !== undefined || options.settleMs !== undefined || options.mounts !== undefined) {
-    const config = { suite: options.suite ?? 'mount', counts: options.counts ?? [1000], rounds: options.rounds ?? 30, warmup: options.warmup ?? 3, settleMs: options.settleMs ?? 0, mounts: options.mounts ?? 0, settleEvery: options.settleEvery ?? 0 }
-    writeFileSync(configPath, `export type BenchSuite = 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'\nexport const benchConfig: { suite: BenchSuite; counts: number[]; rounds: number; warmup: number; settleMs: number; mounts: number; settleEvery: number } = ${JSON.stringify(config)}\n`)
+  if (options.counts !== undefined || options.suite !== undefined || options.rounds !== undefined || options.warmup !== undefined || options.settleMs !== undefined || options.mounts !== undefined || options.settleRounds !== undefined) {
+    const config = { suite: options.suite ?? 'mount', counts: options.counts ?? [1000], rounds: options.rounds ?? 30, warmup: options.warmup ?? 3, settleMs: options.settleMs ?? 0, mounts: options.mounts ?? 0, settleEvery: options.settleEvery ?? 0, settleRounds: options.settleRounds ?? 0 }
+    writeFileSync(configPath, `export type BenchSuite = 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'\nexport const benchConfig: { suite: BenchSuite; counts: number[]; rounds: number; warmup: number; settleMs: number; mounts: number; settleEvery: number; settleRounds: number } = ${JSON.stringify(config)}\n`)
   }
   try {
     if (options.platform === 'ios') {
@@ -127,13 +129,22 @@ async function forceCollection(options: ReleaseBenchOptions, logPath: string): P
   const note = (value: Record<string, unknown>) => appendFileSync(logPath, `\nNSD_PERF_HOST_SETTLE ${JSON.stringify(value)}\n`)
   try {
     const before = await views()
-    const sent = await sh([adb, '-s', options.device, 'shell', 'am', 'send-trim-memory', pkg, 'RUNNING_CRITICAL'], { cwd: repoRoot })
+    // The activity collects Hermes garbage for a trim level of RUNNING_LOW or higher. Android refuses a level higher than the one
+    // it last gave the process ("Unable to set a higher trim level than current level"), so the levels are tried from the highest
+    // down and the first that is accepted stands. What each did is in the note.
+    const attempts: Record<string, number> = {}
+    let accepted = ''
+    for (const level of ['COMPLETE', 'MODERATE', 'BACKGROUND', 'UI_HIDDEN', 'RUNNING_CRITICAL', 'RUNNING_LOW']) {
+      const sent = await sh([adb, '-s', options.device, 'shell', 'am', 'send-trim-memory', pkg, level], { cwd: repoRoot })
+      attempts[level] = sent.code
+      if (sent.code === 0) {
+        accepted = level
+        break
+      }
+    }
     await new Promise((done) => setTimeout(done, 3000))
-    const middle = await views()
-    const again = await sh([adb, '-s', options.device, 'shell', 'am', 'send-trim-memory', pkg, 'RUNNING_CRITICAL'], { cwd: repoRoot })
-    await new Promise((done) => setTimeout(done, 2000))
     const after = await views()
-    note({ before: before, afterFirstTrim: middle, afterSecondTrim: after, trimExit: [sent.code, again.code], trimOutput: `${sent.out}${again.out}`.trim().slice(0, 200) })
+    note({ before: before, after: after, accepted: accepted, attempts: attempts })
   } catch (error) {
     note({ error: String(error) })
   }

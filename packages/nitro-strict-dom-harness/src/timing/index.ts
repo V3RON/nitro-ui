@@ -112,7 +112,14 @@ async function timeRound(workload: Workload): Promise<number> {
   return elapsed
 }
 
-export type CompareOptions = { rounds?: number; warmup?: number; label?: string }
+export type CompareOptions = {
+  rounds?: number
+  warmup?: number
+  label?: string
+  /** Called between rounds (outside every timed window, after both sides ran) every `settleEvery` rounds, warm-up included. */
+  settle?: (label: string) => void | Promise<void>
+  settleEvery?: number
+}
 
 /**
  * Runs `a` and `b` for `rounds` rounds each, swapping which goes first every round. `control` is set when both sides are
@@ -121,9 +128,15 @@ export type CompareOptions = { rounds?: number; warmup?: number; label?: string 
 export async function compare(a: Workload, b: Workload, options: CompareOptions & { control?: boolean } = {}): Promise<Comparison> {
   const rounds = options.rounds ?? 30
   const warmup = options.warmup ?? 3
+  let roundsRun = 0
+  const settle = async () => {
+    roundsRun++
+    if (options.settle !== undefined && options.settleEvery !== undefined && options.settleEvery > 0 && roundsRun % options.settleEvery === 0) await options.settle(`${options.label ?? a.name} round ${roundsRun}`)
+  }
   for (let index = 0; index < warmup; index++) {
     await timeRound(a)
     await timeRound(b)
+    await settle()
   }
   const aMs: number[] = []
   const bMs: number[] = []
@@ -135,6 +148,7 @@ export async function compare(a: Workload, b: Workload, options: CompareOptions 
       bMs.push(await timeRound(b))
       aMs.push(await timeRound(a))
     }
+    await settle()
   }
   const differences = aMs.map((value, index) => (bMs[index] ?? 0) - value).sort((left, right) => left - right)
   const aMedianMs = median(aMs)
@@ -189,6 +203,8 @@ export async function runPairedSuite(options: {
    * collects garbage on its own schedule uses it to pause and force a collection (the Android Release run: see `settle.ts`).
    */
   settle?(afterLabel: string): void | Promise<void>
+  /** Also pause inside a comparison, between rounds, every this many rounds (default: only between comparisons). */
+  settleEveryRounds?: number
 }): Promise<Comparison[]> {
   const rounds = options.rounds ?? 30
   const warmup = options.warmup ?? 3
@@ -208,10 +224,10 @@ export async function runPairedSuite(options: {
     await options.onResult?.(comparison)
     await options.settle?.(comparison.label)
   }
-  const control = (label: string) => compare(options.controlWorkload, options.controlWorkload, { rounds: rounds, warmup: warmup, label: label, control: true })
+  const control = (label: string) => compare(options.controlWorkload, options.controlWorkload, { rounds: rounds, warmup: warmup, label: label, control: true, settle: options.settle, settleEvery: options.settleEveryRounds })
   await emit(await control('A/A control before the pairs'))
   for (const pair of options.pairs) {
-    await emit(await compare(pair.a, pair.b, { rounds: rounds, warmup: warmup, label: pair.label, control: pair.control ?? false }))
+    await emit(await compare(pair.a, pair.b, { rounds: rounds, warmup: warmup, label: pair.label, control: pair.control ?? false, settle: options.settle, settleEvery: options.settleEveryRounds }))
   }
   await emit(await control('A/A control after the pairs'))
   if (options.emitDone !== false) console.log(`${perfTags.done} ${JSON.stringify({ comparisons: results.length })}`)

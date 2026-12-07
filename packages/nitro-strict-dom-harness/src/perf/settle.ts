@@ -31,6 +31,12 @@ export function settleHeader(): Record<string, string | number> {
   if (benchConfig.settleMs <= 0 || Platform.OS !== 'android') return {}
   return {
     settleMs: benchConfig.settleMs,
+    settleEveryRounds: benchConfig.settleRounds,
     settle: 'android weak global reference table: fewer rounds per comparison, and a pause with a host-forced Hermes collection (am send-trim-memory) between comparisons',
   }
+}
+
+/** Rounds between pauses inside a comparison (0 for none): the config says it, only on Android. */
+export function settleEveryRounds(): number {
+  return benchConfig.settleMs <= 0 || Platform.OS !== 'android' ? 0 : benchConfig.settleRounds
 }

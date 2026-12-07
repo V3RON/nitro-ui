@@ -6,7 +6,7 @@ import { STATE_HOVER, createDynamicRule, createRule, type CompiledRule } from 'n
 import { DomElement, flushNow, resetMergeCache, setElementState } from 'nitro-strict-dom/runtime'
 import { runPairedSuite, type Comparison, type Pair, type PreparedRound, type Workload } from '../timing'
 import { perfHeader } from './suite'
-import { settleBetweenComparisons, settleHeader } from './settle'
+import { settleBetweenComparisons, settleEveryRounds, settleHeader } from './settle'
 
 // The pairs of spec 04, "Performance": the runtime's mount, re-render and state bit scenarios against `View` given its best case
 // (constant `layout` and `style` objects, which is the cheapest a `View` can be), on a device, with A/A controls around the pairs.
@@ -275,5 +275,6 @@ export function runRuntimeSuite(options: { count?: number; rounds?: number; warm
     warmup: options.warmup,
     emitDone: options.emitDone,
     settle: settleBetweenComparisons(),
+    settleEveryRounds: settleEveryRounds(),
   })
 }
