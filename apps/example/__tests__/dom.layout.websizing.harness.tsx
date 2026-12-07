@@ -12,7 +12,8 @@ type Node = ReturnType<typeof getViewLayoutNode>
 const nodeOf = (source: Source) => getViewLayoutNode(source as unknown as Parameters<typeof getViewLayoutNode>[0])
 const size = (source: Source) => {
   const frame = source.getFrameInWindow()
-  return { width: frame.width, height: frame.height }
+  // Rounded: Android snaps frames to the pixel grid (a 300 point box is 300.19 at 2.625x).
+  return { width: Math.round(frame.width), height: Math.round(frame.height) }
 }
 
 /**
