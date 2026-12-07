@@ -1,7 +1,7 @@
 /**
- * Builds the entries that must be plain JavaScript: `nitro-strict-dom/bundler-plugin` and
- * `nitro-strict-dom/validator`. Node (a Vite config) does not strip TypeScript under
- * `node_modules`, and the web plugin of milestone 06 is loaded by Node. NitroUI's bundler (Bun)
+ * Builds the entries that must be plain JavaScript: `nitro-strict-dom/bundler-plugin`,
+ * `nitro-strict-dom/validator` and `nitro-strict-dom/vite`. Node (a Vite config) does not strip
+ * TypeScript under `node_modules`, and these are loaded by Node. NitroUI's bundler (Bun)
  * resolves the same names to the source through the `bun` export condition.
  *
  *   bun scripts/build.ts [outdir]
@@ -12,12 +12,13 @@ const root = resolve(import.meta.dir, '..')
 const outdir = resolve(process.argv[2] ?? resolve(root, 'dist'))
 
 const result = await Bun.build({
-  entrypoints: [resolve(root, 'src/compiler/plugin.ts'), resolve(root, 'src/compiler/validator.ts')],
+  entrypoints: [resolve(root, 'src/compiler/plugin.ts'), resolve(root, 'src/compiler/validator.ts'), resolve(root, 'src/vite.ts')],
   outdir: outdir,
   target: 'node',
   format: 'esm',
   naming: { entry: '[name].js' },
-  external: ['node:*'],
+  // Dependencies stay imports: StyleX's plugin pulls in Babel, and `vite` is only types here.
+  external: ['node:*', '@stylexjs/unplugin', 'unplugin', 'vite'],
   sourcemap: 'none',
   minify: false,
 })

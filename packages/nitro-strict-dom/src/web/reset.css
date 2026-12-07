@@ -80,6 +80,9 @@
     text-shadow: inherit;
     text-align: inherit;
   }
+  .nud-box[hidden], .nud-text[hidden], .nud-replaced[hidden] {
+    display: none;
+  }
   h1.nud-text {
     font-size: 1.5rem;
     font-weight: bold;

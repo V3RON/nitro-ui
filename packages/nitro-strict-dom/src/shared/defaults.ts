@@ -135,6 +135,9 @@ export const WEB_ONLY_RESETS = [
   { selector: '.nud-box', declarations: ['font: inherit', 'color: inherit', 'text-align: inherit'] },
   { selector: 'button.nud-box', declarations: ['background-color: transparent', 'appearance: none', ...INHERIT_TEXT_PROPERTIES] },
   { selector: '.nud-replaced', declarations: ['font: inherit', 'color: inherit', 'background-color: transparent', ...INHERIT_TEXT_PROPERTIES] },
+  // Last of the display rules: the reset's `display: flex` is an author rule and would beat the
+  // browser's `[hidden] { display: none }`. A `display` in `style` still wins (spec 05, `hidden`).
+  { selector: '.nud-box[hidden], .nud-text[hidden], .nud-replaced[hidden]', declarations: ['display: none'] },
 ] as const
 
 /** The classes the web element wrapper puts on elements (06). */

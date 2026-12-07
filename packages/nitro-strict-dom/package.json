@@ -4,9 +4,10 @@
   "private": true,
   "description": "Web-shaped primitives (html.*, css.*) that render with react-dom on the web and natively through NitroUI.",
   "type": "module",
-  "//": "The ./shared export is internal: the contract between the compiler, the runtime and the harness. It is not public API and may change in any release (FORMAT_VERSION says when compiled output and runtime stop matching). sideEffects lists the CSS because importing nitro-strict-dom/reset.css must survive tree shaking.",
+  "//": "The ./shared export is internal: the contract between the compiler, the runtime and the harness. It is not public API and may change in any release (FORMAT_VERSION says when compiled output and runtime stop matching). sideEffects lists the CSS because importing nitro-strict-dom/reset.css must survive tree shaking, and the web entry because it imports the reset: Rolldown drops a CSS import of a module that is marked free of side effects (measured, Vite 8.4, milestone 06).",
   "sideEffects": [
-    "*.css"
+    "**/*.css",
+    "./src/web/index.ts"
   ],
   "exports": {
     ".": {
@@ -23,6 +24,11 @@
       "types": "./src/compiler/validator.ts",
       "bun": "./src/compiler/validator.ts",
       "default": "./dist/validator.js"
+    },
+    "./vite": {
+      "types": "./src/vite.ts",
+      "bun": "./src/vite.ts",
+      "default": "./dist/vite.js"
     },
     "./native": {
       "nitro-ui": "./src/native/interop.ts"
@@ -41,20 +47,35 @@
     "prepack": "bun scripts/build.ts"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "vite": ">=8"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",
     "@types/react": "19.3.0",
-    "react": "19.3.0",
-    "zod": "4.6.7",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "nitro-ui-bundler": "workspace:*",
-    "vite": "8.4.0"
+    "playwright": "1.65.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "vite": "8.4.0",
+    "zod": "4.6.7"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/V3RON/nitro-ui.git",
     "directory": "packages/nitro-strict-dom"
+  },
+  "dependencies": {
+    "@stylexjs/stylex": "0.19.2",
+    "@stylexjs/unplugin": "0.19.2",
+    "unplugin": "^2.3.11"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   }
 }
