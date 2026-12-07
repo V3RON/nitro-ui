@@ -28,6 +28,8 @@ export function totalNativeCalls(): number {
 export function styleWriteCalls(): number {
   let total = 0
   for (const [name, value] of nativeCalls) {
+    // How a node lays out at all, set once when it is created, is not a style write.
+    if (name === 'layout.NLSetWebSizing' || name === 'layout.NLSetScale') continue
     if (name.startsWith('layout.NLSet') || name === 'view.setBackgroundColor' || name === 'view.setBorderColor' || name === 'view.opacity=' || name === 'view.cornerRadius=' || name === 'view.borderWidth=') total += value
   }
   return total
@@ -271,6 +273,7 @@ Object.defineProperty(globalThis, 'nitroLayout', { value: layoutMock, configurab
 
 export const hybrids = {
   Application: {
+    displayScale: 3,
     createView: () => {
       count('Application.createView')
       return new FakeView('view')

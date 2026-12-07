@@ -49,10 +49,27 @@ function connectEnvironment(): void {
   }
 }
 
+/** Pixels per point of the screen, read once. 0 until it could be read. */
+let displayScale = 0
+
+function readDisplayScale(): number {
+  try {
+    displayScale = Application.displayScale || 0
+  } catch {
+    // Not available yet: the next element asks again.
+  }
+  return displayScale
+}
+
 function createElementView(tag: number): DomView {
   connectEnvironment()
   const view: DomView = Application.createView()
   const node = nitroLayout.NLNodeFromHandle(view.layoutNodePtr)
+  // What makes a DOM node lay out as in a browser (spec 07, findings 20 and 21), both per node: an
+  // auto size on the parent's main axis is the content's, and layout rounds to the screen's pixels.
+  nitroLayout.NLSetWebSizing(node, true)
+  const scale = displayScale !== 0 ? displayScale : readDisplayScale()
+  if (scale !== 0) nitroLayout.NLSetScale(node, scale)
   const element = new DomElement(view, node, tag)
   view.domElement = element
   element.flags = tagRuleOf(tag)?.flags ?? 0

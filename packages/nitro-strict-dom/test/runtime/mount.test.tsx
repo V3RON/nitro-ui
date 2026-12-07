@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { Div, FakeView, View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls, cleanup } from './harness'
+import { Button, Div, FakeView, View, html, layoutValue, mount, nativeCalls, resetNativeCalls, rt, styleWriteCalls, cleanup } from './harness'
 import * as rules from './rules'
 
 afterEach(cleanup)
@@ -35,6 +35,28 @@ test('mounting writes the declared slots to the view and the layout node, once',
   expect(nativeCalls.get('layout.NLSetWidth')).toBe(1)
   expect(nativeCalls.get('view.setBackgroundColor')).toBe(1)
   expect(nativeCalls.get('view.afterUpdate')).toBe(1)
+})
+
+test('every DOM layout node gets web sizing and the display scale, once, when it is created; a View gets neither', () => {
+  const app = mount()
+  const tree = (style: unknown) => (
+    <Div style={style}>
+      <Div style={rules.card} />
+      <View />
+      <Button />
+    </Div>
+  )
+  app.render(tree(undefined))
+  expect(nativeCalls.get('layout.NLSetWebSizing')).toBe(3)
+  expect(nativeCalls.get('layout.NLSetScale')).toBe(3)
+  const view = app.root.children[0]
+  if (view === undefined) throw new Error('no view')
+  expect(layoutValue(view, 'NLSetWebSizing')).toEqual([true])
+  expect(layoutValue(view, 'NLSetScale')).toEqual([3])
+  resetNativeCalls()
+  app.render(tree(rules.row))
+  expect(nativeCalls.get('layout.NLSetWebSizing') ?? 0).toBe(0)
+  expect(nativeCalls.get('layout.NLSetScale') ?? 0).toBe(0)
 })
 
 test('an element with no style makes no native call beyond the tree operations', () => {
