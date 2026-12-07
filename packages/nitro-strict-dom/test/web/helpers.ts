@@ -66,3 +66,36 @@ export async function runNode<T = unknown>(script: string, args: readonly string
   }
   return { exitCode: exitCode, stdout: stdout, stderr: stderr, result: result }
 }
+
+export type Step =
+  | { op: 'goto'; path?: string }
+  | { op: 'viewport'; width: number; height?: number }
+  | { op: 'scheme'; value: 'light' | 'dark' }
+  | { op: 'hover' | 'mousedown' | 'click' | 'focus'; selector: string }
+  | { op: 'unhover' | 'mouseup' }
+  | { op: 'press'; key: string }
+  | { op: 'type'; selector: string; text: string }
+  | { op: 'wait'; ms: number }
+  | { op: 'computed'; selector: string; props: readonly string[]; as: string }
+  | { op: 'eval'; expr: string; as: string }
+  | { op: 'count'; selector: string; as: string }
+
+export interface DriveResult {
+  readonly results: Record<string, any>
+  readonly messages: readonly { type: string; text: string }[]
+  /** Console messages of type error or warning, page errors and failed or erroring requests: what a clean page does not have. */
+  readonly problems: readonly string[]
+}
+
+/** Serves the sample (`build`: production build behind `vite preview`, `dev`: the dev server) and drives it in a browser. */
+export async function drive(sample: WebSample, mode: 'build' | 'dev', browser: 'chromium' | 'webkit', steps: readonly Step[]): Promise<DriveResult> {
+  await sample.write('.steps.json', JSON.stringify(steps))
+  const run = await runNode<{ results: Record<string, any>; messages: { type: string; text: string }[] }>('drive.mjs', [sample.root, mode, browser, join(sample.root, '.steps.json')])
+  if (run.result === undefined) throw new Error(`drive.mjs printed no result (exit ${run.exitCode}):\n${run.stdout}\n${run.stderr}`)
+  const problems = run.result.messages
+    .filter((message) => ['error', 'warning', 'pageerror', 'requestfailed', 'http', 'driver-error'].includes(message.type))
+    // The favicon is requested by every page.
+    .filter((message) => !message.text.includes('favicon'))
+    .map((message) => `${message.type}: ${message.text}`)
+  return { results: run.result.results, messages: run.result.messages, problems: problems }
+}

@@ -64,6 +64,11 @@ export type SupportInput = {
   known: Record<string, Known>
   /** Fixtures the browsers disagree on, per fixture name, at either pixel ratio. */
   browserExcluded: Set<string>
+  /**
+   * The web run of `nitro-strict-dom`'s web target (react-dom and StyleX, `parity web`): per fixture, whether its frames equal the
+   * plain-DOM frames. The `web` column comes from here and from nowhere else. Absent: the column stays `planned` (or the previous one).
+   */
+  web?: { fixtures: Record<string, { ok: boolean }> }
   /** A previous generated file, for platforms that were not run. */
   previous?: SupportFile
   fixtures?: Fixture[]
@@ -76,21 +81,28 @@ export function buildSupport(input: SupportInput): SupportFile {
     const rows = input.rows[platform]
     if (rows !== undefined) tallies[platform] = tallyPlatform(rows, input.known)
   }
-  const webTally = new Map<FeatureKey, { total: number; excluded: number }>()
+  // Per feature: how many fixtures speak for it, and how many of those differ in the web run.
+  const webTally = new Map<FeatureKey, { total: number; failing: number }>()
   for (const fixture of fixtures) {
+    const result = input.web?.fixtures[fixture.name]
     for (const key of featuresOf(fixture)) {
-      const entry = webTally.get(key) ?? { total: 0, excluded: 0 }
+      const entry = webTally.get(key) ?? { total: 0, failing: 0 }
       entry.total++
-      if (input.browserExcluded.has(fixture.name)) entry.excluded++
+      if (result !== undefined && !result.ok) entry.failing++
       webTally.set(key, entry)
     }
   }
   const entries: Record<string, SupportEntry> = {}
   for (const key of [...webTally.keys()].sort()) {
     const notes: string[] = []
-    // The web column stays `planned`. What the harness compares with the devices is plain DOM, not the web output of
-    // `nitro-strict-dom` (which does not exist yet), so nothing here can say that `nitro-strict-dom` is supported on the web.
+    // The `web` column is the web output of `nitro-strict-dom` (react-dom, StyleX), compared with plain DOM: only `parity web` can
+    // say it. Without a web run it stays `planned`, or what the file had.
     const entry: SupportEntry = { web: 'planned', ios: 'planned', android: 'planned', spec: layoutSpec }
+    const web = webTally.get(key)
+    if (input.web !== undefined && web !== undefined) {
+      entry.web = web.failing > 0 ? 'partial' : 'supported'
+      if (web.failing > 0) notes.push(`web: ${web.failing} fixture${web.failing === 1 ? '' : 's'} differ from plain DOM`)
+    } else if (input.previous?.entries[key] !== undefined) entry.web = input.previous.entries[key].web
     // Where Chromium and WebKit disagree is listed in the report's Excluded section, not in support.json.
     for (const platform of ['ios', 'android'] as const) {
       const tally = tallies[platform]

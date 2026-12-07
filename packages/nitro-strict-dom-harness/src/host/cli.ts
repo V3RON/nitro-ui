@@ -21,7 +21,7 @@ import { loadRuns as loadRunsOf } from './runs'
 import { pinExclusions, seedExpectations } from './seed'
 import { runSabotage } from './sabotage-logs'
 import { writeStyleModules } from './styles'
-import { runWeb, writeWebRun } from './web-run'
+import { runWeb, writeWebRun, type WebRunFile } from './web-run'
 
 const argv = process.argv.slice(2)
 const command = argv[0] ?? 'help'
@@ -79,6 +79,12 @@ function logPathFor(platform: Platform, renderer: string, many: boolean): string
   return resolve(outDir, `${platform}.${renderer}.log`)
 }
 
+/** The web column of this run: `parity web` writes `web.json` next to the device logs. */
+function readWeb(): WebRunFile | undefined {
+  const path = resolve(outDir, 'web.json')
+  return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as WebRunFile) : undefined
+}
+
 function readSupport(path: string): SupportFile | undefined {
   return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as SupportFile) : undefined
 }
@@ -99,6 +105,7 @@ function report(): boolean {
   const strict = flag('strict')
   const expectations = loadExpectations()
   const loaded = loadRuns(renderers, platforms)
+  const web = flag('no-web') ? undefined : readWeb()
   const supportRenderer = renderers.includes(supportRendererName) ? supportRendererName : renderers[0]!
   const result = buildReport({
     runs: loaded.runs,
@@ -109,6 +116,7 @@ function report(): boolean {
     supportRenderer: supportRenderer,
     problems: loaded.problems,
     fixtureCount: allFixtures.length,
+    ...(web === undefined ? {} : { web: web }),
   })
   mkdirSync(outDir, { recursive: true })
   writeFileSync(resolve(outDir, 'report.md'), result.text)
@@ -290,6 +298,16 @@ switch (command) {
         failed = true
         console.log(`WEB CHECK FAILED: ${problems.length} problems: ${problems.slice(0, 20).join('; ')}`)
       }
+      // The web column: the fixtures through the web target of nitro-strict-dom, compared with the plain DOM frames just checked.
+      const file = await runWeb({ commit: git('rev-parse', 'HEAD') })
+      writeWebRun(resolve(outDir, 'web.json'), file)
+      const different = Object.values(file.fixtures).filter((result) => !result.ok).length
+      const line = `web target: ${file.meta.fixtureCount} fixtures through nitro-strict-dom in Chromium ${file.meta.chromium} and WebKit ${file.meta.webkit}: ${file.meta.fixtureCount - different} equal to plain DOM, ${different} differ`
+      console.log(line)
+      extra.push(line)
+    } else {
+      // Do not judge a device run against the web run of an earlier run.
+      argv.push('--no-web')
     }
     const platforms = wanted.filter((name) => name === 'ios' || name === 'android') as Platform[]
     for (const platform of platforms) {
@@ -301,7 +319,9 @@ switch (command) {
     }
     // `report` reads --platforms as device platforms only.
     if (platforms.length > 0) {
-      argv.splice(argv.indexOf('--platforms'), 2, '--platforms', platforms.join(','))
+      const at = argv.indexOf('--platforms')
+      if (at >= 0) argv.splice(at, 2, '--platforms', platforms.join(','))
+      else argv.push('--platforms', platforms.join(','))
       failed = report() || failed
     }
     process.exitCode = failed ? 1 : 0

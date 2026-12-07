@@ -5,6 +5,7 @@ import { platformDpr, type Platform } from '../fixture'
 import { buildSupport, type SupportFile } from '../support'
 import type { DeviceLog } from './results'
 import { dprKey, loadExpected } from './results'
+import type { WebRunFile } from './web-run'
 
 const verdicts: Verdict[] = ['pass', 'known', 'regression', 'fixed', 'excluded', 'missing']
 
@@ -52,6 +53,8 @@ export type ReportInput = {
   /** Problems found before judging (a missing or inconsistent log). Each one fails the run. */
   problems?: string[]
   fixtureCount: number
+  /** The web column: the fixtures through nitro-strict-dom's web target (`parity web`). Any fixture that differs from plain DOM fails the run. */
+  web?: WebRunFile
 }
 
 export function buildReport(input: ReportInput): Report {
@@ -144,14 +147,38 @@ export function buildReport(input: ReportInput): Report {
     }
   }
 
+  if (input.web !== undefined) {
+    const entries = Object.entries(input.web.fixtures)
+    const different = entries.filter(([, result]) => !result.ok)
+    const largest = Math.max(0, ...entries.map(([, result]) => result.maxDelta))
+    out.push(
+      '## Web column (nitro-strict-dom, react-dom, StyleX)',
+      '',
+      `Every fixture rendered as \`html.div\` with the compiled rule of its generated style module, in Chromium ${input.web.meta.chromium} and WebKit ${input.web.meta.webkit} at ${input.web.meta.dprs.join('x, ')}x, and compared with the plain-DOM frames (the reference of the devices) at 0.01 px.`,
+      '',
+      `- Fixtures: ${entries.length} (${input.web.meta.fixtureCount} expected)`,
+      `- Equal to plain DOM: ${entries.length - different.length}`,
+      `- Different: ${different.length}`,
+      `- Largest difference: ${round(largest)} px`,
+      ...(input.web.meta.commit === undefined ? [] : [`- Run at commit ${input.web.meta.commit.slice(0, 8)} on ${input.web.meta.generatedAt}`]),
+      '',
+    )
+    if (entries.length !== input.fixtureCount) reasons.push(`web: ${entries.length} fixtures in the web run, ${input.fixtureCount} in the harness (rerun \`parity web\`)`)
+    if (different.length > 0) {
+      reasons.push(`web: ${different.length} fixtures differ from plain DOM`)
+      lists.push(`### WEB DIFFERENCES (${different.length}): the web target of nitro-strict-dom renders these differently from plain DOM`, '')
+      for (const [name, result] of different) lists.push(`#### ${name} (max ${round(result.maxDelta)})`, '', '```', ...result.differences.slice(0, 12), '```', '')
+    }
+  }
+
   // The support table is generated from one renderer.
   const supportRun = input.runs.find((run) => run.renderer === input.supportRenderer)
   let support: SupportFile | undefined
   if (supportRun !== undefined) {
     const browserExcluded = new Set(Object.values(excludedByDpr).flat())
-    support = buildSupport({ rows: supportRun.rows, known: knownFor(input.expectations, supportRun.renderer), browserExcluded: browserExcluded })
+    support = buildSupport({ rows: supportRun.rows, known: knownFor(input.expectations, supportRun.renderer), browserExcluded: browserExcluded, ...(input.web === undefined ? {} : { web: input.web }) })
     const entries = Object.entries(support.entries).filter(([key]) => input.values === true || key.startsWith('property:'))
-    out.push(`## Per feature (from ${supportRun.renderer}; ${input.values === true ? 'properties and values' : 'properties; pass --values for values'})`, '', 'Status from the fixtures that speak for the feature: supported = all match, partial = some differ, planned = nothing measured. The web column stays planned: the harness compares plain DOM, not the web output of nitro-strict-dom.', '')
+    out.push(`## Per feature (from ${supportRun.renderer}; ${input.values === true ? 'properties and values' : 'properties; pass --values for values'})`, '', 'Status from the fixtures that speak for the feature: supported = all match, partial = some differ, planned = nothing measured. The web column comes from the web run (`parity web`: the web output of nitro-strict-dom compared with plain DOM) and stays planned without one.', '')
     out.push(table(['feature', 'web', 'ios', 'android', 'notes'], entries.map(([key, entry]) => [key, entry.web, entry.ios, entry.android, entry.notes ?? ''])), '')
   }
 
