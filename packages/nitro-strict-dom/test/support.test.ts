@@ -73,12 +73,15 @@ describe('support.json', () => {
     for (const [key, entry] of Object.entries(entries)) {
       const statuses = [entry.web, entry.ios, entry.android]
       if (entry.notes === undefined) {
-        expect(statuses, key).toEqual(['planned', 'planned', 'planned'])
+        // the web column is written by the harness's web run (milestone 06): `supported` where fixtures cover the feature
+        expect(['planned', 'supported'], key).toContain(statuses[0])
+        expect(statuses.slice(1), key).toEqual(['planned', 'planned'])
         continue
       }
       expect(entry.notes, key).toMatch(/Spec \d\d/)
     }
-    expect(entries['property:justifyContent']).toMatchObject({ web: 'planned', ios: 'partial', android: 'partial' })
+    expect(entries['property:justifyContent']).toMatchObject({ ios: 'partial', android: 'partial' })
+    expect(['planned', 'supported']).toContain(entries['property:justifyContent']?.web)
     expect(entries['property:justifyContent']?.notes).toContain('finding 3')
     expect(entries['property:flexShrink']?.notes).toContain('finding 4')
     expect(entries['property:width']?.notes).toContain('finding 20')
@@ -89,7 +92,7 @@ describe('support.json', () => {
     expect(entries['attribute:aria-controls']).toMatchObject({ ios: 'partial', android: 'partial' })
     expect(entries['member:nativeView']).toMatchObject({ web: 'unsupported' })
     const statuses = new Set(Object.values(entries).flatMap((entry) => [entry.web, entry.ios, entry.android]))
-    expect([...statuses].sort()).toEqual(['partial', 'planned', 'unsupported'])
+    expect([...statuses].sort()).toEqual(['partial', 'planned', 'supported', 'unsupported'])
   })
 
   test('a merge keeps statuses the harness wrote, adds new keys and drops removed ones', () => {
