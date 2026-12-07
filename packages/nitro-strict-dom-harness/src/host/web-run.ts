@@ -3,7 +3,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium, webkit } from 'playwright'
-import { build, preview } from 'vite'
+import { build, preview, type PluginOption } from 'vite'
 import dom from 'nitro-strict-dom/vite'
 import { compareFrames, formatDiffs, type Comparison } from '../compare'
 import { allFixtures } from '../fixtures'
@@ -36,7 +36,8 @@ export type WebRunFile = {
 }
 
 /** Builds the web page with the plugin an app uses (`dom()`), the way `vite build` does. */
-export async function buildWebPage(): Promise<string> {
+/** `plugins` are extra Vite plugins after `dom()`: the control test of the harness uses one to break the reset. */
+export async function buildWebPage(plugins: PluginOption[] = []): Promise<string> {
   writeStyleModules(webStylesDir, false)
   rmSync(webDist, { recursive: true, force: true })
   await build({
@@ -44,7 +45,7 @@ export async function buildWebPage(): Promise<string> {
     root: resolve(packageRoot, 'src/browser/web'),
     logLevel: 'warn',
     // The plugin of the web target: validation, the layer statement, StyleX. The page needs no React plugin.
-    plugins: [dom({ root: packageRoot })],
+    plugins: [dom({ root: packageRoot }), ...plugins],
     resolve: { alias: { 'parity-fixtures': resolve(packageRoot, 'src/browser/fixtures-entry.ts'), 'parity-styles': resolve(webStylesDir, 'table.ts') } },
     server: { fs: { strict: false } },
     build: { outDir: webDist, emptyOutDir: true, minify: false },
@@ -63,10 +64,10 @@ function compareBrowser(reference: Record<string, Frames>, frames: Record<string
   return { maxDelta: maxDelta, differences: [], byName: byName }
 }
 
-export async function runWeb(options: { dprs?: readonly number[]; shots?: string; commit?: string } = {}): Promise<WebRunFile> {
+export async function runWeb(options: { dprs?: readonly number[]; shots?: string; commit?: string; plugins?: PluginOption[] } = {}): Promise<WebRunFile> {
   const dprs = options.dprs ?? browserDprs
   const names = allFixtures.map((fixture) => fixture.name)
-  await buildWebPage()
+  await buildWebPage(options.plugins)
   const server = await preview({ configFile: false, root: resolve(packageRoot, 'src/browser/web'), logLevel: 'warn', build: { outDir: webDist }, preview: { port: 0, host: '127.0.0.1' } })
   const url = server.resolvedUrls?.local[0]
   if (url === undefined) throw new Error('the preview server of the web page has no URL')

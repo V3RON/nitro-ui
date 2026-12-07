@@ -21,6 +21,7 @@ import { loadRuns as loadRunsOf } from './runs'
 import { pinExclusions, seedExpectations } from './seed'
 import { runSabotage } from './sabotage-logs'
 import { writeStyleModules } from './styles'
+import { describeFailure, runPrecedence } from './precedence-run'
 import { runWeb, writeWebRun, type WebRunFile } from './web-run'
 
 const argv = process.argv.slice(2)
@@ -236,6 +237,15 @@ switch (command) {
     if (different.length > 0) process.exitCode = 1
     break
   }
+  case 'precedence': {
+    // The precedence fixtures on the web: conditions, combined conditions, merging, themes and tag defaults, in both browsers.
+    const run = await runPrecedence()
+    writeJson(resolve(outDir, 'precedence.json'), run)
+    console.log(`precedence: ${run.meta.cases} cases, ${run.meta.checks} checks, in Chromium ${run.meta.chromium} and WebKit ${run.meta.webkit}: ${run.results.length - run.failures.length} of ${run.results.length} results as the specs say, ${run.failures.length} differ`)
+    for (const failure of run.failures.slice(0, 40)) console.log(`- ${describeFailure(failure)}`)
+    if (run.failures.length > 0) process.exitCode = 1
+    break
+  }
   case 'density': {
     // Checks that the device has the pixel ratio the browser frames of its platform were rendered at (Android 420 dpi = 2.625x, iOS 3x).
     const platform = option('platform') as Platform | undefined
@@ -305,6 +315,14 @@ switch (command) {
       const line = `web target: ${file.meta.fixtureCount} fixtures through nitro-strict-dom in Chromium ${file.meta.chromium} and WebKit ${file.meta.webkit}: ${file.meta.fixtureCount - different} equal to plain DOM, ${different} differ`
       console.log(line)
       extra.push(line)
+      if (different > 0) failed = true
+      // The precedence fixtures (conditions, merging, themes, tag defaults) through the same web target.
+      const precedence = await runPrecedence()
+      writeJson(resolve(outDir, 'precedence.json'), precedence)
+      const precedenceLine = `precedence: ${precedence.meta.checks} checks in ${precedence.meta.cases} cases, both browsers: ${precedence.results.length - precedence.failures.length} of ${precedence.results.length} as the specs say`
+      console.log(precedenceLine)
+      for (const failure of precedence.failures.slice(0, 20)) console.log(`- ${describeFailure(failure)}`)
+      if (precedence.failures.length > 0) failed = true
     } else {
       // Do not judge a device run against the web run of an earlier run.
       argv.push('--no-web')

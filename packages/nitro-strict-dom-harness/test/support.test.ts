@@ -33,7 +33,7 @@ describe('buildSupport', () => {
     expect(support.entries['property:flexWrap']!.ios).toBe('supported')
   })
 
-  test('a platform that was not run is planned, and web stays planned: the harness compares plain DOM, not the web output of nitro-strict-dom', () => {
+  test('a platform that was not run is planned, and without a web run the web column stays planned (only `parity web` can fill it)', () => {
     expect(support.entries['property:flexWrap']!.android).toBe('planned')
     expect(support.entries['property:flexWrap']!.web).toBe('planned')
     expect(support.version).toBe(1)
