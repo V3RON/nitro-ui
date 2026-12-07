@@ -49,13 +49,33 @@ describe('the example of spec 03', () => {
       expect(Object.isFrozen(root)).toBe(true)
       expect(Object.isFrozen(root.slots)).toBe(true)
       expect(typeof (styles.width as (w: number) => unknown)(10)).toBe('object')
-      const theme = exported.brand as { k: number }
+      const theme = exported.brand as { k: number; group: unknown[] }
       expect(theme.k).toBe(ValueKind.Theme)
+      // The whole variable group, as the definitions the token module exports (not copies).
+      const colors = Object.values(exported.colors as Record<string, unknown>)
+      expect(theme.group.length).toBe(colors.length)
+      for (const [index, definition] of colors.entries()) expect(theme.group[index]).toBe(definition)
       // no strings that mean a colour, a length or a keyword
       for (const literal of ['royalblue', 'navy', 'midnightblue', '16px', '150ms', 'background-color', "'column'", '"column"', "'row'", '"row"', 'crimson']) {
         expect(output.code.includes(literal), `${mode} bundle contains ${literal}`).toBe(false)
       }
     }
+  })
+})
+
+describe('a theme in another file than its variables', () => {
+  test('carries the definitions of the group it imports', async () => {
+    sample = await createSample({
+      'tokens.css.ts': "import { css } from 'nitro-strict-dom'\nexport const colors = css.defineVars({ bg: 'white', accent: 'royalblue' })\n",
+      'themes.css.ts': "import { css } from 'nitro-strict-dom'\nimport { colors } from './tokens.css'\nexport const gold = css.createTheme(colors, { accent: 'gold' })\n",
+      'entry.ts': "export { colors } from './tokens.css'\nexport { gold } from './themes.css'\n",
+    })
+    const exported = runBundle((await bundleSample(sample, 'entry.ts', { mode: 'production' })).code)
+    const colors = exported.colors as { bg: unknown; accent: unknown }
+    const gold = exported.gold as { group: unknown[]; overrides: unknown[] }
+    expect(gold.overrides.length).toBe(1)
+    expect(gold.group[0]).toBe(colors.bg)
+    expect(gold.group[1]).toBe(colors.accent)
   })
 })
 

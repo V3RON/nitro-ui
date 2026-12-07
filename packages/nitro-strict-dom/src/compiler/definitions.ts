@@ -42,6 +42,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function isVarDefinition(value: unknown): value is VarDefinition {
+  return isRecord(value) && value.k === ValueKind.VarDefinition
+}
+
 function definitionError(message: string, offset?: number): StyleDiagnostic {
   return new StyleDiagnostic(DiagnosticCode.InvalidDefinition, message, { offset: offset })
 }
@@ -175,7 +179,10 @@ export function compileConsts(input: unknown, options: DefinitionOptions): Reado
   return Object.freeze(out)
 }
 
-/** `css.createTheme(vars, overrides)`: a `CompiledTheme`. Each override is checked against its variable's kind. */
+/**
+ * `css.createTheme(vars, overrides)`: a `CompiledTheme`. Each override is checked against its variable's kind. The theme carries
+ * every variable of `vars`, because applying it resets the whole group (format.ts, "Variables and themes").
+ */
 export function compileTheme(vars: unknown, overrides: unknown, options: DefinitionOptions): CompiledTheme {
   if (!isRecord(vars)) throw definitionError('css.createTheme takes the variables of a css.defineVars call as its first argument.')
   if (!isRecord(overrides)) throw definitionError('css.createTheme takes an object of overrides as its second argument.')
@@ -204,6 +211,7 @@ export function compileTheme(vars: unknown, overrides: unknown, options: Definit
   return Object.freeze({
     k: ValueKind.Theme,
     id: hash32(`${options.fileKey}:${options.exportName}`),
+    group: Object.freeze(Object.values(vars).filter(isVarDefinition)),
     overrides: Object.freeze(out),
     ...(debugName === undefined ? {} : { debugName: debugName }),
   })

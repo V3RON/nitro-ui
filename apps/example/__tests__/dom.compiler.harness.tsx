@@ -41,6 +41,8 @@ describe('compiled styles on the device', () => {
     expect(reference?.id).toBe(colors.accent.id)
     expect(colors.bg.conditions?.length).toBe(1)
     expect(isTheme(brand)).toBe(true)
+    // The whole variable group, as the definitions of the token module.
+    expect(brand.group).toContain(colors.accent as unknown as (typeof brand.group)[number])
     expect(brand.overrides[0]?.id).toBe(colors.accent.id)
     expect(brand.overrides[0]?.default.value).toBe(0xdc143cff)
   })

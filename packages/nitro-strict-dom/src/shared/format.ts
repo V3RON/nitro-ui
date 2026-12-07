@@ -173,23 +173,31 @@
  * are a build error in v1. A rule that contains a `VarRef` has `FLAG_HAS_VARS`, and also
  * `FLAG_HAS_MEDIA` when the variable has `conditions`.
  *
- * **A theme.** `CompiledTheme`: `{ k: Theme, id, overrides }`, each override a variable id with a
- * `default` and `conditions` of the same shape. It is recognised in `style` by `k === ValueKind.Theme`
+ * **A theme.** `CompiledTheme`: `{ k: Theme, id, group, overrides }`. `group` is every variable of the
+ * `css.defineVars` group the theme was made from (the `VarDefinition`s themselves, taken from the first
+ * argument of `css.createTheme`), `overrides` what the theme sets: each a variable id with a `default`
+ * and `conditions` of the same shape. It is recognised in `style` by `k === ValueKind.Theme`
  * (`isTheme`); a rule has no `k`. The compiler checks each override against the variable's kind
- * (`createTheme`'s own types only check the primitive type). A theme whose overrides have `conditions`
- * makes its scope depend on those queries: the runtime registers them when the theme is attached,
- * and a flip bumps the scope's version.
+ * (`createTheme`'s own types only check the primitive type).
+ *
+ * (`group` was added after milestone 03, by milestone 04: a contract change. Output compiled without
+ * it is not readable by a runtime that expects it.)
  *
  * **Resolution.** The root scope has no table: a `VarRef` with no entry in its element's scope
- * reads `def`. A theme in `style` gives its element a scope (the element and its subtree). Per
- * variable, the nearest scope with an override wins, and an override replaces the variable's
- * *whole* value list: with an override, the variable's own `conditions` no longer apply, the
- * override's do (CSS: a custom property declared on the element beats the inherited one, whatever
- * media the root declaration had). Several themes in one `style` array merge by variable id, the
- * later one wins (on the web the order of two themes that override the same variable follows the
- * stylesheet, not the array: avoid it). Within a value list, the matching media conditions are
- * applied in order and the last match wins. A `Variant`'s own conditions are separate: they pick
- * which of the rule's values is used, the variable picks what the value is.
+ * reads `def`. A theme in `style` gives its element a scope (the element and its subtree), and a
+ * theme applies to its **whole variable group**, as on the web, where StyleX declares every variable
+ * of the group at its default on the element that has the theme: first every variable of the group
+ * takes its definition (its media conditions apply again), then the theme's overrides are laid on
+ * top. So a theme nested in another theme of the same group does not inherit the outer one's
+ * overrides, and of two themes of one group in one `style` array the later one replaces the earlier
+ * as a whole. Variables of other groups are untouched: themes of different groups compose, nested or
+ * in one array. An override replaces the variable's *whole* value list: with an override the
+ * variable's own `conditions` no longer apply, the override's do (CSS: a custom property declared on
+ * the element beats the inherited one, whatever media the root declaration had). A theme or a
+ * definition with `conditions` makes what reads the variable depend on those queries: the runtime
+ * resolves such elements again when the environment changes. Within a value list, the matching media
+ * conditions are applied in order and the last match wins. A `Variant`'s own conditions are separate:
+ * they pick which of the rule's values is used, the variable picks what the value is.
  *
  * ## Conditions and precedence
  *
@@ -525,6 +533,8 @@ export interface CompiledTheme {
   readonly k: typeof ValueKind.Theme
   /** A hash of file path and export name. */
   readonly id: number
+  /** Every variable of the group the theme was made from: applying the theme resets them all to their definitions first. */
+  readonly group: readonly VarDefinition[]
   readonly overrides: readonly ThemeOverride[]
   readonly debugName?: string
 }

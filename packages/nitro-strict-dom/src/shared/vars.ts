@@ -113,16 +113,20 @@ export function encodeVarValue(slotId: number, kind: VarKindValue, variable: Var
 
 //#region scopes (the reference semantics)
 
-/** The overrides in force at an element: variable id to the value list of the nearest theme that sets it. */
+/** The value lists in force at an element: variable id to what the nearest theme of its group says. */
 export type VarScope = ReadonlyMap<number, VarValues>
 
 /**
- * The scope an element gets from the themes in its `style` (in array order, the later theme wins
- * per variable) on top of its parent's scope. Scopes are flattened: a lookup is one read.
+ * The scope an element gets from the themes in its `style` on top of its parent's scope. The themes
+ * are applied in array order, each to its whole variable group: every variable of the group takes
+ * its definition, then the theme's overrides (format.ts, "Variables and themes"). A later theme of
+ * the same group therefore replaces an earlier or an outer one as a whole, and themes of other
+ * groups are left alone. Scopes are flattened: a lookup is one read.
  */
 export function themeScope(parent: VarScope | undefined, themes: readonly CompiledTheme[]): VarScope {
   const scope = new Map<number, VarValues>(parent)
   for (const theme of themes) {
+    for (const definition of theme.group) scope.set(definition.id, definition)
     for (const override of theme.overrides) scope.set(override.id, override)
   }
   return scope

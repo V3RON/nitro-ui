@@ -147,11 +147,13 @@ export const paintSurface: CompiledRule = createRule(34, [
 export const red: CompiledTheme = Object.freeze({
   k: ValueKind.Theme,
   id: 35,
+  group: [background],
   overrides: [{ id: background.id, default: { value: 0xff0000ff, unit: UnitTag.Points } }],
 } as CompiledTheme)
 export const green: CompiledTheme = Object.freeze({
   k: ValueKind.Theme,
   id: 36,
+  group: [background],
   overrides: [{ id: background.id, default: { value: 0x00ff00ff, unit: UnitTag.Points } }],
 } as CompiledTheme)
 export const colored: CompiledRule = createRule(37, [{ slot: 'color', value: 0x336699ff }])

@@ -89,10 +89,12 @@ export function ref(def: VarDefinition): VarRef {
   return Object.freeze({ k: ValueKind.Var, id: def.id, def: def })
 }
 /** A theme as `css.createTheme` compiles it. */
-export function theme(themeId: number, overrides: { variable: VarDefinition; value: unknown; unit?: number; conditions?: { media: MediaQuery; value: unknown }[] }[]): CompiledTheme {
+export function theme(themeId: number, overrides: { variable: VarDefinition; value: unknown; unit?: number; conditions?: { media: MediaQuery; value: unknown }[] }[], group?: VarDefinition[]): CompiledTheme {
   return Object.freeze({
     k: ValueKind.Theme,
     id: themeId,
+    // Without a group given, the group is what the theme overrides.
+    group: group ?? overrides.map((entry) => entry.variable),
     overrides: overrides.map((entry) => ({
       id: entry.variable.id,
       default: { value: entry.value, unit: entry.unit ?? UnitTag.Points } as VarValue,

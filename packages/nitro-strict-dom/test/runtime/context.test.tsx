@@ -286,3 +286,48 @@ test('a variable whose value is currentcolor follows the inherited colour', () =
   app.render(<Div style={blue}>{child}</Div>)
   expect(viewAt(app, 0, 0).backgroundColor).toBe(0x0000ffff)
 })
+
+// A theme applies to its whole variable group, as on the web (format.ts, "Variables and themes").
+const groupBg = rules.colorVar(60, 0xffffffff)
+const groupAccent = rules.colorVar(61, 0x4169e1ff)
+const otherGroup = rules.colorVar(62, 0x000000ff)
+const group = [groupBg, groupAccent]
+const brand = rules.theme(60, [{ variable: groupBg, value: 0xe6e6faff }, { variable: groupAccent, value: 0xdc143cff }], group)
+const gold = rules.theme(61, [{ variable: groupAccent, value: 0xffd700ff }], group)
+const other = rules.theme(62, [{ variable: otherGroup, value: 0x00ff00ff }])
+const bgPaint = rules.rule([{ slot: 'backgroundColor', value: rules.ref(groupBg) }])
+const accentPaint = rules.rule([{ slot: 'backgroundColor', value: rules.ref(groupAccent) }])
+const otherPaint = rules.rule([{ slot: 'backgroundColor', value: rules.ref(otherGroup) }])
+const swatches = (
+  <>
+    <Div style={bgPaint} />
+    <Div style={accentPaint} />
+    <Div style={otherPaint} />
+  </>
+)
+function swatchColors(app: ReturnType<typeof mount>, ...path: number[]) {
+  return [0, 1, 2].map((index) => viewAt(app, ...path, index).backgroundColor)
+}
+
+test('themes nested in one group reset the group; a theme of another group leaves it alone', () => {
+  const app = mount()
+  app.render(
+    <Div style={brand}>
+      <Div style={gold}>{swatches}</Div>
+      <Div style={other}>{swatches}</Div>
+    </Div>,
+  )
+  expect(swatchColors(app, 0, 0)).toEqual([0xffffffff, 0xffd700ff, 0x000000ff])
+  expect(swatchColors(app, 0, 1)).toEqual([0xe6e6faff, 0xdc143cff, 0x00ff00ff])
+})
+
+test('of two themes of one group in a style array the later one replaces the earlier, and switching the order updates', () => {
+  const app = mount()
+  const children = <Div>{swatches}</Div>
+  app.render(<Div style={[brand, gold]}>{children}</Div>)
+  expect(swatchColors(app, 0, 0)).toEqual([0xffffffff, 0xffd700ff, 0x000000ff])
+  app.render(<Div style={[gold, brand]}>{children}</Div>)
+  expect(swatchColors(app, 0, 0)).toEqual([0xe6e6faff, 0xdc143cff, 0x000000ff])
+  app.render(<Div style={[brand, other]}>{children}</Div>)
+  expect(swatchColors(app, 0, 0)).toEqual([0xe6e6faff, 0xdc143cff, 0x00ff00ff])
+})

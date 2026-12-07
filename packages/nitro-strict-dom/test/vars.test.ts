@@ -44,6 +44,7 @@ const refOf = (def: VarDefinition): VarRef => ({ k: ValueKind.Var, id: def.id, d
 const brand: CompiledTheme = {
   k: ValueKind.Theme,
   id: 200,
+  group: [bg, accent],
   overrides: [
     { id: 101, default: { value: 0xdc143cff, unit: UnitTag.Points } },
     { id: 100, default: { value: 0xfff7edff, unit: UnitTag.Points }, conditions: [{ media: dark, value: { value: 0x222222ff, unit: UnitTag.Points } }] },
@@ -152,25 +153,39 @@ describe('themes', () => {
     expect(resolveVariable(refOf(bg), scope, never).value).toBe(0xfff7edff)
     expect(resolveVariable(refOf(bg), scope, isDark).value).toBe(0x222222ff)
     // an override without conditions ignores the root's dark value (a custom property set on the element beats the inherited one)
-    const plain: CompiledTheme = { k: ValueKind.Theme, id: 201, overrides: [{ id: 100, default: { value: 0xff0000ff, unit: UnitTag.Points } }] }
+    const plain: CompiledTheme = { k: ValueKind.Theme, id: 201, group: [bg, accent], overrides: [{ id: 100, default: { value: 0xff0000ff, unit: UnitTag.Points } }] }
     expect(resolveVariable(refOf(bg), themeScope(undefined, [plain]), isDark).value).toBe(0xff0000ff)
   })
 
-  test('a nested theme overrides only what it sets; removing it restores the outer values', () => {
+  /** `css.createTheme(colors, { accent: 'gold' })`: the same group as `brand`. */
+  const gold: CompiledTheme = { k: ValueKind.Theme, id: 202, group: [bg, accent], overrides: [{ id: 101, default: { value: 0xffd700ff, unit: UnitTag.Points } }] }
+
+  test('a theme nested in a theme of the same group resets the group: what it does not set is the default, not the outer value', () => {
     const outer = themeScope(undefined, [brand])
-    const inner: CompiledTheme = { k: ValueKind.Theme, id: 202, overrides: [{ id: 101, default: { value: 0x00ff00ff, unit: UnitTag.Points } }] }
-    const nested = themeScope(outer, [inner])
-    expect(resolveVariable(refOf(accent), nested, never).value).toBe(0x00ff00ff)
-    expect(resolveVariable(refOf(bg), nested, never).value).toBe(0xfff7edff)
-    expect(resolveVariable(refOf(accent), outer, never).value).toBe(0xdc143cff)
-    expect(resolveVariable(refOf(accent), undefined, never).value).toBe(0x4169e1ff)
+    const nested = themeScope(outer, [gold])
+    expect(resolveVariable(refOf(accent), nested, never).value).toBe(0xffd700ff)
+    expect(resolveVariable(refOf(bg), nested, never).value).toBe(0xffffffff)
+    // the default's own media conditions apply again
+    expect(resolveVariable(refOf(bg), nested, isDark).value).toBe(0x111111ff)
+    expect(resolveVariable(refOf(bg), outer, never).value).toBe(0xfff7edff)
   })
 
-  test('two themes in one style array merge by variable, the later wins', () => {
-    const second: CompiledTheme = { k: ValueKind.Theme, id: 203, overrides: [{ id: 101, default: { value: 0x000000ff, unit: UnitTag.Points } }] }
-    const scope = themeScope(undefined, [brand, second])
-    expect(resolveVariable(refOf(accent), scope, never).value).toBe(0x000000ff)
-    expect(resolveVariable(refOf(bg), scope, never).value).toBe(0xfff7edff)
+  test('of two themes of one group in one style array the later replaces the earlier as a whole', () => {
+    const goldLast = themeScope(undefined, [brand, gold])
+    expect(resolveVariable(refOf(accent), goldLast, never).value).toBe(0xffd700ff)
+    expect(resolveVariable(refOf(bg), goldLast, never).value).toBe(0xffffffff)
+    const brandLast = themeScope(undefined, [gold, brand])
+    expect(resolveVariable(refOf(accent), brandLast, never).value).toBe(0xdc143cff)
+    expect(resolveVariable(refOf(bg), brandLast, never).value).toBe(0xfff7edff)
+  })
+
+  test('themes of two groups compose, nested or in one array', () => {
+    const space: VarDefinition = { k: ValueKind.VarDefinition, id: 110, kind: VarKind.Number, default: { value: 8, unit: UnitTag.Points } }
+    const roomy: CompiledTheme = { k: ValueKind.Theme, id: 203, group: [space], overrides: [{ id: 110, default: { value: 16, unit: UnitTag.Points } }] }
+    for (const scope of [themeScope(themeScope(undefined, [brand]), [roomy]), themeScope(undefined, [brand, roomy]), themeScope(undefined, [roomy, brand])]) {
+      expect(resolveVariable(refOf(accent), scope, never).value).toBe(0xdc143cff)
+      expect(resolveVariable(refOf(space), scope, never).value).toBe(16)
+    }
   })
 
   test('a variable that holds a length keeps the unit of the value in force', () => {

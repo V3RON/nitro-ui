@@ -307,6 +307,8 @@ describe('themes', () => {
     expect(theme.overrides[0]).toMatchObject({ id: vars.accent!.id, default: { value: 0xdc143cff } })
     expect(theme.overrides[1]?.conditions?.[0]?.value.value).toBe(16)
     expect(theme.overrides.length).toBe(2)
+    // every variable of the group, set or not: applying the theme resets them all
+    expect(theme.group).toEqual(Object.values(vars))
     expect(Object.isFrozen(theme)).toBe(true)
   })
 
