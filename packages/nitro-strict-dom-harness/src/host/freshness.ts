@@ -4,7 +4,10 @@ import { repoRoot } from './paths'
 export type TreeState = {
   /** `HEAD`, the full hash. */
   commit: string
-  /** `git status --porcelain` lines: changed, staged and untracked files, without the two files `support` itself writes. */
+  /**
+   * `git status --porcelain` lines: changed, staged and untracked files, without the two files `support` itself writes, and without
+   * edits inside a submodule (the engine patches are applied to the `lynx` submodule on install). A submodule at another commit counts.
+   */
   uncommitted: string[]
 }
 
@@ -18,7 +21,7 @@ function git(root: string, args: string[]): string {
 }
 
 export function treeState(root: string = repoRoot): TreeState {
-  const status = git(root, ['status', '--porcelain', '--untracked-files=all', '--', '.', ...supportOutputs.map((path) => `:(exclude)${path}`)])
+  const status = git(root, ['status', '--porcelain', '--untracked-files=all', '--ignore-submodules=dirty', '--', '.', ...supportOutputs.map((path) => `:(exclude)${path}`)])
   return { commit: git(root, ['rev-parse', 'HEAD']).trim(), uncommitted: status.split('\n').filter(Boolean) }
 }
 

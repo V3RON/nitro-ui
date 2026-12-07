@@ -47,6 +47,24 @@ describe('the tree state', () => {
   })
 })
 
+describe('the tree state and submodules', () => {
+  test('an edit inside a submodule does not count (patches applied on install); a submodule at another commit does', () => {
+    const engine = temporary()
+    git(engine, 'init', '-q')
+    put(engine, 'layout.cc', '1')
+    git(engine, 'add', '-A')
+    git(engine, 'commit', '-qm', 'engine')
+    const root = temporary()
+    git(root, 'init', '-q')
+    git(root, '-c', 'protocol.file.allow=always', 'submodule', '--quiet', 'add', engine, 'engine')
+    git(root, 'commit', '-qm', 'one')
+    put(root, 'engine/layout.cc', 'patched')
+    expect(treeState(root).uncommitted).toEqual([])
+    git(resolve(root, 'engine'), 'commit', '-qam', 'moved')
+    expect(treeState(root).uncommitted).toEqual([' M engine'])
+  })
+})
+
 describe('a stale web run', () => {
   const head = 'a'.repeat(40)
   const clean: TreeState = { commit: head, uncommitted: [] }
