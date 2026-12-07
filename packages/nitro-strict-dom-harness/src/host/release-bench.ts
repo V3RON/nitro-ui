@@ -66,8 +66,8 @@ export type ReleaseBenchOptions = {
   weakVariant?: 'simple' | 'harness'
   /** `runtime` suite: only the pairs whose label contains one of these words (`warm` adds the diagnostic pair). */
   only?: string[]
-  /** Android: what the host does when the app asks for a collection: `trim` (the default, `am send-trim-memory`) or `none` (the pause alone). */
-  forceGc?: 'trim' | 'none'
+  /** Android: what the host does when the app asks for a collection: `trim` (the default, `am send-trim-memory`) or `none` (the default: the host only notes the request, because an adb call during a timed round perturbs it). `trim` is refused by Android for a foreground app after the first time, so it is an experiment, not a method. */
+  forceGc?: 'trim' | 'none' | 'observe'
 }
 
 /** Builds the Release app with the benchmark entry staged, installs it on the device. The entry is restored afterwards, also on failure. */
@@ -138,7 +138,8 @@ async function forceCollection(options: ReleaseBenchOptions, logPath: string): P
     // down and the first that is accepted stands. What each did is in the note.
     const attempts: Record<string, number> = {}
     let accepted = ''
-    for (const level of ['COMPLETE', 'MODERATE', 'BACKGROUND', 'UI_HIDDEN', 'RUNNING_CRITICAL', 'RUNNING_LOW']) {
+    // `observe` only reads the number of live `View`s and the Java heap before and 4 s into the pause (for runs with no timed window).
+    for (const level of options.forceGc === 'observe' ? [] : ['COMPLETE', 'MODERATE', 'BACKGROUND', 'UI_HIDDEN', 'RUNNING_CRITICAL', 'RUNNING_LOW']) {
       const sent = await sh([adb, '-s', options.device, 'shell', 'am', 'send-trim-memory', pkg, level], { cwd: repoRoot })
       attempts[level] = sent.code
       if (sent.code === 0) {
@@ -146,7 +147,7 @@ async function forceCollection(options: ReleaseBenchOptions, logPath: string): P
         break
       }
     }
-    await new Promise((done) => setTimeout(done, 3000))
+    await new Promise((done) => setTimeout(done, options.forceGc === 'observe' ? 4000 : 3000))
     const after = await views()
     note({ before: before, after: after, accepted: accepted, attempts: attempts })
   } catch (error) {
@@ -176,7 +177,7 @@ async function runOnDevice(options: ReleaseBenchOptions, logPath: string): Promi
         if (text.includes('weak global reference table overflow')) crashed = 'JNI weak global reference table overflow'
         else if (text.includes('Fatal signal') && text.includes('nitroui.example')) crashed ??= 'fatal signal in the app'
         const requests = text.split(`${perfTags.settle} {`).length - 1 - counted
-        for (let request = 0; request < requests; request++) settling = settling.then(() => (options.forceGc === 'none' ? noteOnly(logPath) : forceCollection(options, logPath)))
+        for (let request = 0; request < requests; request++) settling = settling.then(() => (options.forceGc === 'trim' || options.forceGc === 'observe' ? forceCollection(options, logPath) : noteOnly(logPath)))
       }
     }
   }
