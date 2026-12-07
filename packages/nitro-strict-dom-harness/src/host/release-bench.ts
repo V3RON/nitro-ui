@@ -49,8 +49,7 @@ export type ReleaseBenchOptions = {
   timeoutSeconds: number
   /** Leaf counts to run, one comparison each (default 1000). More than one is the scaling check: time should grow with the count. */
   counts?: number[]
-  /** `mount` (View against the candidate renderer, the default), `runtime` (the pairs of spec 04: mount variants, re-render, state bits), `stages` (JavaScript stage costs of a cold mount) or `weakrefs` (the Android limit, plain views). */
-  /** `layout` runs the layout scenario (NLSetWebSizing off against on, spec 07 finding 20; CLI `--scenario layout`). */
+  /** `mount` (View against the candidate renderer, the default), `runtime` (the pairs of spec 04: mount variants, re-render, state bits), `stages` (JavaScript stage costs of a cold mount), `weakrefs` (the Android limit, plain views) or `layout` (NLSetWebSizing off against on, spec 07 finding 20; CLI `--scenario layout`). */
   suite?: 'mount' | 'layout' | 'runtime' | 'weakrefs' | 'stages'
   /** Rounds and warm-up rounds per comparison (default 30 and 3). */
   rounds?: number
