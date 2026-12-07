@@ -79,12 +79,12 @@ describe('dom() returns the plugins in the order that matters (spec 06)', () => 
   })
 
   test('ssr.noExternal names this package', () => {
-    const ssr = createDomPlugins().find((plugin) => (plugin as { name: string }).name === 'nitro-strict-dom:ssr') as { config(): { ssr: { noExternal: string[] } } }
+    const ssr = createDomPlugins().find((plugin) => (plugin as { name: string }).name === 'nitro-strict-dom:ssr') as unknown as { config(): { ssr: { noExternal: string[] } } }
     expect(ssr.config().ssr.noExternal).toEqual(['nitro-strict-dom'])
   })
 
   test('the layer statement is injected first in <head>', () => {
-    const layer = createDomPlugins().find((plugin) => (plugin as { name: string }).name === 'nitro-strict-dom:layer-order') as { transformIndexHtml(): unknown }
+    const layer = createDomPlugins().find((plugin) => (plugin as { name: string }).name === 'nitro-strict-dom:layer-order') as unknown as { transformIndexHtml(): unknown }
     expect(layer.transformIndexHtml()).toEqual([{ tag: 'style', children: '@layer nitro-strict-dom.reset;', injectTo: 'head-prepend' }])
   })
 

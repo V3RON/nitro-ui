@@ -76,8 +76,8 @@ afterAll(async () => {
   await sample.dispose()
 })
 
-const BROWSERS = ['chromium', 'webkit'] as const
-const MODES = ['build', 'dev'] as const
+const BROWSERS: ('chromium' | 'webkit')[] = ['chromium', 'webkit']
+const MODES: ('build' | 'dev')[] = ['build', 'dev']
 
 const box = (testid: string) => `[data-testid="${testid}"]`
 

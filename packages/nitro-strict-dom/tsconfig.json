@@ -3,7 +3,7 @@
   "compilerOptions": {
     "composite": false,
     "noEmit": true,
-    "rootDir": ".",
+    "rootDir": "../..",
     "jsx": "react-jsx",
     "customConditions": ["nitro-ui"],
     "types": ["bun"]

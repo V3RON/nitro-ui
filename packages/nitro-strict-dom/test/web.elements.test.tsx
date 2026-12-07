@@ -4,6 +4,7 @@
  * of props. Behaviour that needs a browser (events, refs, computed styles) is in `web.browser.test.ts`.
  */
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import type * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ELEMENT_TABLE, RESET_CLASSES } from '../src/shared'
 import { html } from '../src/web/elements'
@@ -34,7 +35,7 @@ describe('html: one DOM element per tier 1 tag (spec 05)', () => {
 
   test('each tag renders the element of its name, with the reset class of its kind', () => {
     for (const entry of ELEMENT_TABLE) {
-      const Element = html[entry.tag] as (props: Record<string, unknown>) => unknown
+      const Element = html[entry.tag] as unknown as (props: Record<string, unknown>) => React.ReactNode
       const markup = renderToStaticMarkup(<Element />)
       const { tag, attributes } = parse(markup)
       expect(tag, entry.tag).toBe(entry.tag)

@@ -12,6 +12,20 @@
         "zod": "4.6.7",
       },
     },
+    "apps/dom-web": {
+      "name": "nitro-strict-dom-web-example",
+      "dependencies": {
+        "nitro-strict-dom": "workspace:*",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "6.3.1",
+        "vite": "8.4.0",
+      },
+    },
     "apps/example": {
       "name": "nitro-ui-example",
       "dependencies": {
@@ -716,6 +730,8 @@
     "nitro-strict-dom": ["nitro-strict-dom@workspace:packages/nitro-strict-dom"],
 
     "nitro-strict-dom-harness": ["nitro-strict-dom-harness@workspace:packages/nitro-strict-dom-harness"],
+
+    "nitro-strict-dom-web-example": ["nitro-strict-dom-web-example@workspace:apps/dom-web"],
 
     "nitro-ui-bundler": ["nitro-ui-bundler@workspace:packages/bundler"],
 
