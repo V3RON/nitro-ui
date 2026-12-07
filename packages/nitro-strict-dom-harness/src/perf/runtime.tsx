@@ -6,6 +6,7 @@ import { STATE_HOVER, createDynamicRule, createRule, type CompiledRule } from 'n
 import { DomElement, flushNow, resetMergeCache, setElementState } from 'nitro-strict-dom/runtime'
 import { runPairedSuite, type Comparison, type Pair, type PreparedRound, type Workload } from '../timing'
 import { perfHeader } from './suite'
+import { benchConfig } from './benchConfig'
 import { settleBetweenComparisons, settleEveryRounds, settleHeader } from './settle'
 
 // The pairs of spec 04, "Performance": the runtime's mount, re-render and state bit scenarios against `View` given its best case
@@ -16,8 +17,14 @@ import { settleBetweenComparisons, settleEveryRounds, settleHeader } from './set
 type ElementProps = { style?: unknown; children?: ReactNode; ref?: unknown }
 const Div = html.div as unknown as (props: ElementProps) => ReactNode
 
-export type Variant = 'one-rule' | 'distinct-rules' | 'three-rule-arrays' | 'dynamic-rules' | 'hover-variant'
+export type Variant = 'one-rule' | 'distinct-rules' | 'three-rule-arrays' | 'dynamic-rules' | 'hover-variant' | 'three-rule-warm'
 const variants: Variant[] = ['one-rule', 'distinct-rules', 'three-rule-arrays', 'dynamic-rules', 'hover-variant']
+/**
+ * A diagnostic pair, not one of the spec's scenarios: the same three-rule arrays with the merge cache kept between rounds (warm),
+ * so the difference to `three-rule-arrays` is what the cold merge and resolution cost in place, inside a mount, with its allocations
+ * and collections. Run with `--only warm`.
+ */
+const diagnosticVariants: Variant[] = ['three-rule-warm']
 
 const LEAF_BACKGROUND = 0x104060ff
 const margin = { shorthand: 'margin' } as const
@@ -73,8 +80,8 @@ const viewStyle = { background: LEAF_BACKGROUND } as const
 
 /** The `View` side with its best case: one constant `layout` object per distinct leaf and one constant `style`. */
 function viewLayouts(variant: Variant, count: number): (typeof rowLayout | { width: number; height: number; margin: number })[] {
-  if (variant === 'distinct-rules' || variant === 'three-rule-arrays' || variant === 'dynamic-rules') {
-    return Array.from({ length: count }, (_, index) => ({ width: variant === 'distinct-rules' || variant === 'three-rule-arrays' ? widthOf(index) : widthOf(index), height: variant === 'distinct-rules' ? heightOf(index) : 16, margin: 2 }))
+  if (variant === 'distinct-rules' || variant === 'three-rule-arrays' || variant === 'three-rule-warm' || variant === 'dynamic-rules') {
+    return Array.from({ length: count }, (_, index) => ({ width: widthOf(index), height: variant === 'distinct-rules' ? heightOf(index) : 16, margin: 2 }))
   }
   const one = { width: 40, height: 16, margin: 2 }
   return Array.from({ length: count }, () => one)
@@ -103,6 +110,7 @@ function htmlLeaves(variant: Variant, count: number): Leaf {
       )
       return (index, ref) => <Div key={index} ref={ref} style={rules[index]} />
     }
+    case 'three-rule-warm':
     case 'three-rule-arrays': {
       const widths = Array.from({ length: count }, (_, index) => createRule(2000 + index, [{ slot: 'width', value: widthOf(index) }]))
       return (index, ref) => <Div key={index} ref={ref} style={[baseRule, widths[index], heightRule]} />
@@ -146,7 +154,7 @@ function mountWorkload(side: 'view' | 'html', variant: Variant, count: number): 
         if (instance === null) return
         last = (instance instanceof DomElement ? instance.view : instance) as Frameable
       }
-      if (side === 'html') resetMergeCache()
+      if (side === 'html' && variant !== 'three-rule-warm') resetMergeCache()
       return {
         async run() {
           await tree!.rerender(mountTree(leaf, count, side, capture))
@@ -249,16 +257,21 @@ const updatedRule: CompiledRule = createRule(7, [
   { slot: 'backgroundColor', value: 0x306080ff },
 ])
 
-export function runtimePairs(count: number): Pair[] {
+export function runtimePairs(count: number, only: string[] = []): Pair[] {
   const pairs: Pair[] = []
   for (const variant of variants) {
     pairs.push({ label: `Mount ${count}, ${variant}: View against html.div`, a: mountWorkload('view', variant, count), b: mountWorkload('html', variant, count) })
+  }
+  for (const variant of diagnosticVariants) {
+    pairs.push({ label: `Mount ${count}, ${variant} (diagnostic, merge cache kept): View against html.div`, a: mountWorkload('view', variant, count), b: mountWorkload('html', variant, count) })
   }
   pairs.push({ label: 'Re-render a parent x100, 100 children, constant rule', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'constant', 100, 100) })
   pairs.push({ label: 'Re-render a parent x100, 100 children, inline three-rule array of static rules', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'inline-array', 100, 100) })
   pairs.push({ label: 'Re-render a parent x100, 100 children, dynamic rule with an unchanged value', a: rerenderWorkload('view', 'constant', 100, 100), b: rerenderWorkload('html', 'dynamic', 100, 100) })
   pairs.push({ label: '200 background changes: React commits (View side) against state bits (html.div)', a: backgroundWorkload('react-commit', 100), b: backgroundWorkload('state-bit', 100) })
-  return pairs
+  // `only`: keep the pairs whose label contains one of the words, for a quick look at one scenario. The default is every pair of the spec.
+  if (only.length > 0) return pairs.filter((pair) => only.some((word) => pair.label.includes(word)))
+  return pairs.filter((pair) => !pair.label.includes('diagnostic'))
 }
 
 /**
@@ -269,7 +282,7 @@ export function runRuntimeSuite(options: { count?: number; rounds?: number; warm
   const count = options.count ?? 1000
   return runPairedSuite({
     header: perfHeader({ scenario: 'runtime', count: count, baseline: 'nitro-view', candidate: 'html-div', ...settleHeader() }),
-    pairs: runtimePairs(count),
+    pairs: runtimePairs(count, benchConfig.only),
     controlWorkload: mountWorkload('view', 'one-rule', count),
     rounds: options.rounds,
     warmup: options.warmup,
