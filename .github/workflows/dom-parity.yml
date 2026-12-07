@@ -82,6 +82,15 @@ jobs:
         # files always fails), and checks that every exclusion is pinned and within the 2% cap. A new browser version moves frames:
         # regenerate them with `bun run parity browser` and commit them with the bump.
         run: bun run parity browser --check
+      - name: Render the fixtures through the web target
+        working-directory: ${{ env.HARNESS }}
+        # The web column. `report` needs this file, made at the same commit.
+        run: bun run parity web --out "$RUNNER_TEMP/parity"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: parity-web-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/parity/web.json
+          retention-days: 7
 
   ios:
     name: Device frames, iOS simulator
@@ -264,5 +273,6 @@ jobs:
           path: |
             ${{ runner.temp }}/parity/report.md
             ${{ runner.temp }}/parity/support.generated.json
+            ${{ runner.temp }}/parity/web.json
             ${{ runner.temp }}/parity/*.log
           retention-days: 30

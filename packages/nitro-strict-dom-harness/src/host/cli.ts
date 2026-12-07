@@ -12,6 +12,7 @@ import { emptyWritten, mergeSupport, type SupportFile, type WrittenFile } from '
 import { runBrowsers } from './browser-run'
 import { devicePixelRatio } from './device-info'
 import { parseSets, runDevice } from './device-run'
+import { staleReasons, treeState, webRunReasons, type RunSource } from './freshness'
 import { packageRoot, repoRoot } from './paths'
 import { runPerf } from './perf-run'
 import { runReleaseBench } from './release-bench'
@@ -80,10 +81,17 @@ function logPathFor(platform: Platform, renderer: string, many: boolean): string
   return resolve(outDir, `${platform}.${renderer}.log`)
 }
 
+const webRunPath = resolve(outDir, 'web.json')
+
 /** The web column of this run: `parity web` writes `web.json` next to the device logs. */
 function readWeb(): WebRunFile | undefined {
-  const path = resolve(outDir, 'web.json')
-  return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as WebRunFile) : undefined
+  return existsSync(webRunPath) ? (JSON.parse(readFileSync(webRunPath, 'utf8')) as WebRunFile) : undefined
+}
+
+/** The code a run starting now is made from, as it is recorded in the run's file. */
+function runSource(): Required<RunSource> {
+  const tree = treeState()
+  return { commit: tree.commit, uncommitted: tree.uncommitted.length }
 }
 
 function readSupport(path: string): SupportFile | undefined {
@@ -107,6 +115,7 @@ function report(): boolean {
   const expectations = loadExpectations()
   const loaded = loadRuns(renderers, platforms)
   const web = flag('no-web') ? undefined : readWeb()
+  const tree = treeState()
   const supportRenderer = renderers.includes(supportRendererName) ? supportRendererName : renderers[0]!
   const result = buildReport({
     runs: loaded.runs,
@@ -115,7 +124,7 @@ function report(): boolean {
     values: flag('values'),
     strict: strict,
     supportRenderer: supportRenderer,
-    problems: loaded.problems,
+    problems: [...loaded.problems, ...(flag('no-web') ? [] : webRunReasons(web, tree, webRunPath))],
     fixtureCount: allFixtures.length,
     ...(web === undefined ? {} : { web: web }),
   })
@@ -129,7 +138,7 @@ function report(): boolean {
   )
   writeFileSync(resolve(outDir, 'results.json'), `${JSON.stringify(records)}\n`)
   // The record the `support` step checks before it merges anything.
-  writeJson(resolve(outDir, 'run.json'), { failed: result.failed, strict: strict, renderers: renderers, platforms: platforms, supportRenderer: supportRenderer, commit: git('rev-parse', 'HEAD'), date: new Date().toISOString(), reasons: result.reasons })
+  writeJson(resolve(outDir, 'run.json'), { failed: result.failed, strict: strict, renderers: renderers, platforms: platforms, supportRenderer: supportRenderer, commit: tree.commit, uncommitted: tree.uncommitted.length, date: new Date().toISOString(), reasons: result.reasons })
   if (result.support !== undefined) writeJson(resolve(outDir, 'support.generated.json'), result.support)
   console.log(result.text)
   console.log(`Wrote ${resolve(outDir, 'report.md')}, results.json, run.json and support.generated.json. Nothing tracked was changed; run \`support\` to merge into support.json after a passing run.`)
@@ -141,8 +150,10 @@ function support(): void {
   const runPath = resolve(outDir, 'run.json')
   const generatedPath = resolve(outDir, 'support.generated.json')
   if (!existsSync(runPath) || !existsSync(generatedPath)) throw new Error(`No report in ${outDir}. Run \`report\` first (same --out).`)
-  const run = JSON.parse(readFileSync(runPath, 'utf8')) as { failed: boolean; strict: boolean; platforms: Platform[]; reasons: string[] }
+  const run = JSON.parse(readFileSync(runPath, 'utf8')) as RunSource & { failed: boolean; strict: boolean; platforms: Platform[]; reasons: string[] }
   if (run.failed) throw new Error(`The run in ${outDir} failed, so nothing is merged into support.json:\n- ${run.reasons.join('\n- ')}`)
+  const stale = staleReasons(`The report in ${outDir}`, run, treeState(), '`report`')
+  if (stale.length > 0) throw new Error(`Nothing is merged into support.json:\n- ${stale.join('\n- ')}`)
   const generated = JSON.parse(readFileSync(generatedPath, 'utf8')) as SupportFile
   const target = resolve(option('merge', resolve(repoRoot, 'packages/nitro-strict-dom/support.json'))!)
   const existing = readSupport(target)
@@ -229,7 +240,7 @@ switch (command) {
   }
   case 'web': {
     // The web column: the fixtures through nitro-strict-dom's web target (react-dom, StyleX), compared with the plain-DOM frames.
-    const file = await runWeb({ shots: option('shots'), commit: git('rev-parse', 'HEAD') })
+    const file = await runWeb({ shots: option('shots'), source: runSource() })
     const different = Object.entries(file.fixtures).filter(([, result]) => !result.ok)
     writeWebRun(resolve(outDir, 'web.json'), file)
     console.log(`web target: ${file.meta.fixtureCount} fixtures in Chromium ${file.meta.chromium} and WebKit ${file.meta.webkit} at ${file.meta.dprs.join('x, ')}x: ${file.meta.fixtureCount - different.length} equal to plain DOM, ${different.length} differ (largest difference ${Math.max(...Object.values(file.fixtures).map((result) => result.maxDelta))} px). Wrote ${resolve(outDir, 'web.json')}`)
@@ -309,7 +320,7 @@ switch (command) {
         console.log(`WEB CHECK FAILED: ${problems.length} problems: ${problems.slice(0, 20).join('; ')}`)
       }
       // The web column: the fixtures through the web target of nitro-strict-dom, compared with the plain DOM frames just checked.
-      const file = await runWeb({ commit: git('rev-parse', 'HEAD') })
+      const file = await runWeb({ source: runSource() })
       writeWebRun(resolve(outDir, 'web.json'), file)
       const different = Object.values(file.fixtures).filter((result) => !result.ok).length
       const line = `web target: ${file.meta.fixtureCount} fixtures through nitro-strict-dom in Chromium ${file.meta.chromium} and WebKit ${file.meta.webkit}: ${file.meta.fixtureCount - different} equal to plain DOM, ${different} differ`
@@ -410,9 +421,11 @@ switch (command) {
   report [--platforms ios,android] [--expect-renderer nitro-view[,html-div]] [--strict] [--values] [--out dir]
                                Judges the logs. Fails on a regression, a fixture without usable frames, a missing log for a requested platform,
                                a log of another or of mixed renderers, a wrong pixel ratio, an exclusion that is not pinned, and with --strict a fixed difference.
+                               Also fails when <out>/web.json (from \`web\`) is missing, was made at another commit or with uncommitted files, or
+                               the tree has uncommitted files now; --no-web judges the devices alone.
                                Writes report.md, results.json, run.json and support.generated.json into --out. Nothing tracked.
   support [--out dir] [--merge path/to/support.json] [--raise key[,key]]
-                               After a passing report: merges the generated statuses into support.json and records which ones the harness wrote
+                               After a passing report of the code at hand (same commit, nothing uncommitted): merges the generated statuses into support.json and records which ones the harness wrote
   expectations seed|update|pin [--renderers a,b] [--platforms ios,android]   Rewrites expectations.json (tracked) from the logs in --out
   all [--platforms web,ios,android] [--renderers a,b] [--ios-device UDID] [--android-device serial] [--skip-build] [--skip-browser] [--strict] [--android-lock dir]
   sabotage [--renderers r] [--out dir]   Mutates the real logs of a run and requires the report to fail on each mutation

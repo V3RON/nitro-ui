@@ -9,6 +9,7 @@ import { compareFrames, formatDiffs, type Comparison } from '../compare'
 import { allFixtures } from '../fixtures'
 import { browserDprs, type Frames } from '../fixture'
 import { runBrowser } from './browser-run'
+import type { RunSource } from './freshness'
 import { loadExpected } from './results'
 import { packageRoot } from './paths'
 import { writeStyleModules } from './styles'
@@ -29,7 +30,8 @@ export type WebFixtureResult = {
 }
 
 export type WebRunFile = {
-  meta: { generatedAt: string; dprs: number[]; chromium: string; webkit: string; fixtureCount: number; commit?: string }
+  /** `commit` and `uncommitted` say which code was rendered (`freshness.ts`): `report` fails when it is not the code at hand. */
+  meta: { generatedAt: string; dprs: number[]; chromium: string; webkit: string; fixtureCount: number; commit?: string; uncommitted?: number }
   /** The renderer these frames come from. The `support` step writes the `web` column from this file only. */
   renderer: 'nitro-strict-dom-web'
   fixtures: Record<string, WebFixtureResult>
@@ -64,7 +66,7 @@ function compareBrowser(reference: Record<string, Frames>, frames: Record<string
   return { maxDelta: maxDelta, differences: [], byName: byName }
 }
 
-export async function runWeb(options: { dprs?: readonly number[]; shots?: string; commit?: string; plugins?: PluginOption[] } = {}): Promise<WebRunFile> {
+export async function runWeb(options: { dprs?: readonly number[]; shots?: string; source?: RunSource; plugins?: PluginOption[] } = {}): Promise<WebRunFile> {
   const dprs = options.dprs ?? browserDprs
   const names = allFixtures.map((fixture) => fixture.name)
   await buildWebPage(options.plugins)
@@ -99,7 +101,7 @@ export async function runWeb(options: { dprs?: readonly number[]; shots?: string
     await new Promise<void>((done) => server.httpServer.close(() => done()))
   }
   return {
-    meta: { generatedAt: new Date().toISOString(), dprs: [...dprs], chromium: chromiumVersion, webkit: webkitVersion, fixtureCount: names.length, ...(options.commit === undefined ? {} : { commit: options.commit }) },
+    meta: { generatedAt: new Date().toISOString(), dprs: [...dprs], chromium: chromiumVersion, webkit: webkitVersion, fixtureCount: names.length, ...options.source },
     renderer: 'nitro-strict-dom-web',
     fixtures: fixtures,
   }
