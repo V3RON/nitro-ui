@@ -7,13 +7,15 @@ import { viewRenderer } from '../device/renderers/view'
 import { mountWorkload } from './mount'
 
 /**
- * The minimal reproduction of the Android limit, with plain NitroUI `View`s and nothing of `nitro-strict-dom`: mount `count` views,
- * unmount them, and repeat. Each native view keeps a JNI weak global reference (`ViewState`, through the layout node) that is
- * released only after the Java object is collected, and `detachDeletedInstance` does not dispose views. The process aborts with
- * `JNI ERROR (app bug): weak global reference table overflow (max=51200)` after about 43,000 to 51,000 views, whatever `count` is.
+ * Probes of NitroUI's JNI reference limits on Android (51,200 entries per table) with plain `View`s and nothing of
+ * `nitro-strict-dom`: mount `count` views, unmount them, and repeat.
  *
- * `settleEvery` (0 for none) pauses and asks the host for a collection every that many mounts: the same run then survives.
- * One progress line per mount, so the last line in the log says how far it got.
+ * - One mount of more than about 51,000 views aborts with `global reference table overflow`: every live view holds one.
+ * - The abort the paired benchmark hit, `weak global reference table overflow` with about 43,000 `ViewState` entries, is NOT
+ *   reproduced by this loop: 90 mounts of 1,000 views without a pause finished, in both variants.
+ *
+ * `settleEvery` (0 for none) collects and pauses every that many mounts. One progress line per mount, so the last line in the
+ * log says how far it got. Details and the issue draft: `delivery/04-runtime.md`.
  */
 export async function runWeakRefRepro(options: { count: number; mounts: number; settleEvery: number; variant: 'simple' | 'harness' }): Promise<void> {
   console.log(`${perfTags.header} ${JSON.stringify({ ...perfHeader({ scenario: 'weakrefs', count: options.count, mounts: options.mounts, settleEvery: options.settleEvery, variant: options.variant }), rounds: options.mounts, warmup: 0 })}`)

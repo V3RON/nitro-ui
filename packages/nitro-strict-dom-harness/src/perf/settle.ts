@@ -9,8 +9,9 @@ import { benchConfig } from './benchConfig'
  *
  * The run therefore does fewer rounds per comparison and pauses between rounds and between comparisons. Before each pause the app
  * collects Hermes garbage (`churnHermes`), which drops the wrappers of the unmounted views, and the Java collector and the
- * native destructors then free the references while the app is idle. It logs a `NSD_PERF_SETTLE` line, which the host only notes. Both sides of every pair get the same treatment: it runs
- * between comparisons, never inside one, and the same number of times before the pair and after it.
+ * native destructors then free the references while the app is idle. It logs a `NSD_PERF_SETTLE` line, which the host only notes.
+ * Both sides of every pair get the same treatment: it runs
+ * between comparisons and, with `settleRounds`, between rounds, never inside a timed window.
  */
 export function settleBetweenComparisons(): ((afterLabel: string) => Promise<void>) | undefined {
   if (benchConfig.settleMs <= 0 || Platform.OS !== 'android') return undefined
