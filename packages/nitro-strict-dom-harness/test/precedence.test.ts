@@ -26,7 +26,7 @@ describe('the cases', () => {
   test('every style entry names a rule of its case, and every theme a source', () => {
     for (const item of precedenceCases) {
       for (const entry of item.style) expect(Object.keys(item.rules), `${item.name}: ${entry}`).toContain(/^\w+/.exec(entry)![0]!)
-      for (const theme of item.themes ?? []) expect(Object.keys(themeSources), item.name).toContain(theme)
+      for (const theme of (item.themes ?? []).flat()) expect(Object.keys(themeSources), item.name).toContain(theme)
     }
   })
 

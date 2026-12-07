@@ -15,9 +15,10 @@ function Probe({ item }: { item: PrecedenceCase }) {
       {Child === undefined ? 'x' : <Child data-field={item.name} />}
     </Tag>
   )
-  for (const name of [...(item.themes ?? [])].reverse()) {
+  const theme = (name: string) => (themes as Record<string, never>)[name]
+  for (const entry of [...(item.themes ?? [])].reverse()) {
     const Wrapper = html.div
-    node = <Wrapper style={(themes as Record<string, never>)[name]}>{node}</Wrapper>
+    node = <Wrapper style={Array.isArray(entry) ? entry.map(theme) : theme(entry)}>{node}</Wrapper>
   }
   return <html.div data-case={item.name}>{node}</html.div>
 }

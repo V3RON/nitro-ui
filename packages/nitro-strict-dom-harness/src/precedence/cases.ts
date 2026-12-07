@@ -49,8 +49,8 @@ export type PrecedenceCase = {
   rules: Record<string, string>
   /** The `style` of the element: rule keys in order, a call for a dynamic rule (`dyn(37)`). */
   style: string[]
-  /** Themes applied on ancestors, outermost first, by name from `themeSources`. */
-  themes?: string[]
+  /** Themes applied on ancestors, outermost first, by name from `themeSources`. A list is one ancestor with them in one `style` array, in that order. */
+  themes?: (string | string[])[]
   checks: PrecedenceCheck[]
   needs: Needs[]
 }
@@ -362,6 +362,27 @@ export const precedenceCases: PrecedenceCase[] = [
       color({}, rgb('#ffd700'), 'the inner theme sets accent'),
       background({}, 'rgb(255, 255, 255)', 'NOT the outer theme\'s lavender: StyleX\'s theme object also carries the class of its variable group, which declares every variable of the group at its default on the same element. A nested theme starts from the defaults of the variables of its own group (spec 11 says parent values are copied: it must be changed, see delivery/06-web.md)'),
     ],
+  },
+  {
+    name: 'later-theme-of-a-group-replaces-the-earlier-in-one-style-array',
+    group: 'themes',
+    rules: { a: '{ color: colors.accent, backgroundColor: colors.bg }' },
+    style: ['a'],
+    themes: [['brand', 'gold']],
+    needs: ['theme', 'computed-read'],
+    checks: [
+      color({}, rgb('#ffd700'), 'gold is the later theme'),
+      background({}, 'rgb(255, 255, 255)', 'gold does not set bg and brand is gone entirely: bg is the default of the variable, not brand\'s lavender'),
+    ],
+  },
+  {
+    name: 'the-order-of-two-themes-of-a-group-in-one-style-array-decides',
+    group: 'themes',
+    rules: { a: '{ color: colors.accent, backgroundColor: colors.bg }' },
+    style: ['a'],
+    themes: [['gold', 'brand']],
+    needs: ['theme', 'computed-read'],
+    checks: [color({}, rgb('#dc143c'), 'brand is the later theme here'), background({}, rgb('#e6e6fa'))],
   },
   {
     name: 'nested-themes-of-two-groups-compose',
