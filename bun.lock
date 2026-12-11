@@ -194,6 +194,7 @@
       "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
+        "nitro-ui-core": "workspace:*",
       },
       "devDependencies": {
         "nitro-ui-runtime": "workspace:*",

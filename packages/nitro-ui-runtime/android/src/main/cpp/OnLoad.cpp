@@ -5,6 +5,7 @@
 #include <NitroOnLoad.hpp>
 #include <NitroUICore/private/NitroUICoreOnLoad.hpp>
 #ifdef NITRO_UI_DEV_TOOLS
+#include <NitroUIDebugger/Debugger.hpp>
 #include <NitroUIDev/private/NitroUIDevOnLoad.hpp>
 #endif
 #include <NitroUINetworking/private/NitroUINetworkingOnLoad.hpp>
@@ -18,6 +19,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     margelo::nitro::core::registerAllNatives();
 #ifdef NITRO_UI_DEV_TOOLS
     margelo::nitro::dev::registerAllNatives();
+    margelo::nitro::dev::debugger::start();
 #endif
     margelo::nitro::networking::registerAllNatives();
     margelo::nitro::renderer::registerAllNatives();

@@ -1,0 +1,32 @@
+#pragma once
+
+#define YYJSON_DISABLE_WRITER 1
+#define YYJSON_DISABLE_FAST_FP_CONV 1
+#define YYJSON_DISABLE_FILE 1
+#define YYJSON_DISABLE_UTILS 1
+#define YYJSON_DISABLE_INCR_READER 1
+#define YYJSON_DISABLE_NON_STANDARD 1
+
+#define unsafe_yyjson_equals nitro_ui_unsafe_yyjson_equals
+#define unsafe_yyjson_mut_equals nitro_ui_unsafe_yyjson_mut_equals
+#define unsafe_yyjson_str_pool_grow nitro_ui_unsafe_yyjson_str_pool_grow
+#define unsafe_yyjson_val_pool_grow nitro_ui_unsafe_yyjson_val_pool_grow
+#define yyjson_alc_dyn_free nitro_ui_yyjson_alc_dyn_free
+#define yyjson_alc_dyn_new nitro_ui_yyjson_alc_dyn_new
+#define yyjson_alc_pool_init nitro_ui_yyjson_alc_pool_init
+#define yyjson_doc_mut_copy nitro_ui_yyjson_doc_mut_copy
+#define yyjson_locate_pos nitro_ui_yyjson_locate_pos
+#define yyjson_mut_doc_free nitro_ui_yyjson_mut_doc_free
+#define yyjson_mut_doc_imut_copy nitro_ui_yyjson_mut_doc_imut_copy
+#define yyjson_mut_doc_mut_copy nitro_ui_yyjson_mut_doc_mut_copy
+#define yyjson_mut_doc_new nitro_ui_yyjson_mut_doc_new
+#define yyjson_mut_doc_set_str_pool_size nitro_ui_yyjson_mut_doc_set_str_pool_size
+#define yyjson_mut_doc_set_val_pool_size nitro_ui_yyjson_mut_doc_set_val_pool_size
+#define yyjson_mut_val_imut_copy nitro_ui_yyjson_mut_val_imut_copy
+#define yyjson_mut_val_mut_copy nitro_ui_yyjson_mut_val_mut_copy
+#define yyjson_read_number nitro_ui_yyjson_read_number
+#define yyjson_read_opts nitro_ui_yyjson_read_opts
+#define yyjson_val_mut_copy nitro_ui_yyjson_val_mut_copy
+#define yyjson_version nitro_ui_yyjson_version
+
+#include "../../../../third-party/yyjson/yyjson.h"

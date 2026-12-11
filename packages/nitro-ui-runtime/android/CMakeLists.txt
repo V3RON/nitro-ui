@@ -62,6 +62,17 @@ foreach(MODULE IN LISTS NITRO_UI_MODULES)
   target_include_directories(NitroUI${MODULE} PUBLIC "${GENERATED}/shared/c++/include" "${GENERATED}/android/c++/include" "${GENERATED}/android/include")
 endforeach()
 include("${NITRO_UI_NETWORKING}/android/CMakeLists.txt")
+if(NITRO_UI_DEV_TOOLS)
+  set(NITRO_UI_DEBUGGER_SUPPORT "${NITRO_UI_CORE}/Sources/NitroUIDebuggerSupport")
+  add_library(NitroUIDebuggerSupport STATIC
+    "${NITRO_UI_DEBUGGER_SUPPORT}/YYJSON.cpp"
+    "${NITRO_UI_DEBUGGER_SUPPORT}/JsonValues.cpp"
+  )
+  target_include_directories(NitroUIDebuggerSupport PUBLIC "${NITRO_UI_DEBUGGER_SUPPORT}/include")
+  target_compile_definitions(NitroUIDebuggerSupport PRIVATE NITRO_UI_DEV_TOOLS)
+  target_compile_options(NitroUIDebuggerSupport PRIVATE -O2)
+  include("${NITRO_UI_DEV}/android/CMakeLists.txt")
+endif()
 target_link_libraries(NitroUINavigation NitroUIRenderer)
 
 set(SIMDUTF_SWIFT "${NITRO_UI_CORE}/third-party/simdutf-swift")

@@ -1,0 +1,4 @@
+module NitroUIDebuggerSupport {
+  header "NitroUIDebugger/nitro_debug.h"
+  export *
+}

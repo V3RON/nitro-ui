@@ -1,0 +1,56 @@
+#pragma once
+
+#include <chrono>
+#include <condition_variable>
+#include <deque>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <thread>
+
+namespace margelo::nitro::dev::debugger {
+
+class RoutingThread {
+public:
+  using TimePoint = std::chrono::steady_clock::time_point;
+  using Clock = std::function<TimePoint()>;
+  using Task = std::function<void()>;
+  using Wrapper = std::function<void(const Task&)>;
+
+  explicit RoutingThread(Clock clock = {});
+  ~RoutingThread();
+
+  RoutingThread(const RoutingThread&) = delete;
+  RoutingThread& operator=(const RoutingThread&) = delete;
+
+  void setTaskWrapper(Wrapper wrapper);
+  void post(Task task);
+  void postAfter(std::chrono::milliseconds delay, Task task);
+  TimePoint now() const {
+    return _clock();
+  }
+  bool isCurrent() const {
+    return std::this_thread::get_id() == _threadId;
+  }
+  void wake();
+  void waitIdle();
+  void stop();
+
+private:
+  void run();
+
+  Clock _clock;
+  std::shared_ptr<const Wrapper> _wrapper;
+  std::mutex _mutex;
+  std::condition_variable _work;
+  std::condition_variable _idle;
+  std::deque<Task> _tasks;
+  std::multimap<TimePoint, Task> _timers;
+  bool _busy = false;
+  bool _stopped = false;
+  std::thread _thread;
+  std::thread::id _threadId;
+};
+
+} // namespace margelo::nitro::dev::debugger

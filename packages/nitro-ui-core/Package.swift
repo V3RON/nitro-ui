@@ -21,13 +21,21 @@ let package = Package(
   name: name,
   platforms: [.iOS(.v16), .macOS(.v13)],
   products: [
-    .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"])
+    .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"]),
+    .library(name: "NitroUIDebuggerSupport", targets: ["NitroUIDebuggerSupport"])
   ],
   dependencies: [
     .package(path: "../nitro-core"),
     .package(url: "https://github.com/margelo/simdutf-swift.git", from: "1.1.0", traits: ["UTF8", "UTF16"])
   ],
   targets: [
+    .target(
+      name: "NitroUIDebuggerSupport",
+      cxxSettings: [
+        .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug)),
+        .unsafeFlags(["-O2"], .when(configuration: .debug)),
+      ]
+    ),
     .target(
       name: "AdaURL",
       path: "third-party/ada",

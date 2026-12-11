@@ -2,7 +2,8 @@
   "name": "nitro-ui-dev",
   "version": "0.6.0",
   "dependencies": {
-    "nitro-core": "catalog:"
+    "nitro-core": "catalog:",
+    "nitro-ui-core": "workspace:*"
   },
   "devDependencies": {
     "nitrogen": "catalog:",

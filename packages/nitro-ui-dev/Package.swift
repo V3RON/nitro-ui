@@ -13,6 +13,9 @@ let cxxSettings: [CXXSetting] = [
   .define("NDEBUG", .when(configuration: .release)),
   .disableWarning("nullability-extension"),
 ]
+let debuggerSettings: [CXXSetting] = cxxSettings + [
+  .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))
+]
 let swiftSources = ["Sources/NitroUIDev", "\(generated)/apple/swift"]
 // The generated Objective-C++ file registers DevBundles when the app loads.
 let bridgeSources = [
@@ -29,8 +32,17 @@ let package = Package(
   dependencies: [
     .package(path: "../nitro-core"),
     .package(path: "../nitro-ui-runtime"),
+    .package(path: "../nitro-ui-core"),
   ],
   targets: [
+    .target(
+      name: "NitroUIDebugger",
+      dependencies: [
+        .product(name: "NitroUIDebuggerSupport", package: "nitro-ui-core"),
+        .product(name: "NitroUIRuntime", package: "nitro-ui-runtime"),
+      ] + nitroDependencies,
+      cxxSettings: debuggerSettings
+    ),
     .target(
       name: "\(name)Cxx",
       dependencies: nitroDependencies,
@@ -49,6 +61,7 @@ let package = Package(
       name: name,
       dependencies: [
         .target(name: "\(name)AppleCxx"),
+        "NitroUIDebugger",
         .product(name: "NitroUIRuntime", package: "nitro-ui-runtime"),
       ] + nitroDependencies,
       path: ".",
