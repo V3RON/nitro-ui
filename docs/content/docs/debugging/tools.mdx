@@ -1,0 +1,155 @@
+---
+title: Write a debugger tool
+description: Connect to your dev server from TypeScript to query apps and receive their events.
+---
+
+[`nitro-ui debug`](/docs/debugging/command-line) covers one-off questions. Write a tool when you want to keep a connection open and react to what the app does, such as a custom inspector or a test script.
+
+Your tool connects to the **hub**, which runs inside the dev server and passes messages between tools and apps. Add `nitro-ui-bundler` as a development dependency, at the same version as your renderer, and run your tool with Bun.
+
+## Print an app's locale and logs
+
+This tool finds the first connected app, asks for its locale, then prints everything it logs.
+
+```ts title="scripts/appLogs.ts"
+import { connectDebuggerTool, parseMessage, TOOL_PATH, type DeviceInfo } from 'nitro-ui-bundler/debugger'
+
+const link = await connectDebuggerTool(`ws://localhost:8081${TOOL_PATH}`)
+const pending = new Map<number, PromiseWithResolvers<unknown>>()
+let nextId = 1
+
+function request(method: string, params?: unknown, device?: string) {
+  const id = nextId++
+  const reply = Promise.withResolvers<unknown>()
+  pending.set(id, reply)
+  void link.write(JSON.stringify({ id: id, method: method, params: params, device: device }))
+  return reply.promise
+}
+
+link.onData((text) => {
+  const parsed = parseMessage(text)
+  if (!parsed.ok) return
+  const { kind, message } = parsed.value
+  if (kind === 'event') {
+    if (message.method === 'Log.entry') console.log(message.params)
+  } else if (kind === 'response') {
+    const reply = pending.get(message.id)
+    pending.delete(message.id)
+    if (message.error) reply?.reject(new Error(`${message.error.code}: ${message.error.message}`))
+    else reply?.resolve(message.result)
+  }
+})
+
+link.onClose(() => {
+  console.error('The dev server closed the connection.')
+  process.exit(1)
+})
+
+await request('Hub.hello', { name: 'app-logs' })
+const [app] = (await request('Hub.listDevices')) as DeviceInfo[]
+if (app === undefined) throw new Error('No app is connected.')
+
+console.log(await request('Platform.getLocale', undefined, app.deviceKey))
+await request('Log.enable', undefined, app.deviceKey)
+```
+
+```sh
+bun scripts/appLogs.ts
+```
+
+## Messages
+
+Every message is a JSON object sent as text.
+
+A **request** has an `id` that you choose, a `method` and optional `params`. Set `device` to the app's device key. Requests to `Hub` need no device.
+
+```json
+{ "id": 1, "method": "MMKV.listKeys", "params": { "id": "mmkv.default" }, "device": "9b0e6c1f4a7d2e85c3b1f0a96d4e7c2b8a5f1d30" }
+```
+
+A **response** has the same `id`, with either a `result` or an `error`.
+
+```json
+{ "id": 1, "error": { "code": "TargetUnavailable", "message": "no domain MMKV" } }
+```
+
+An **event** has a `method` and no `id`. `device` says which app sent it.
+
+```json
+{ "method": "Log.entry", "params": { "level": "warn", "message": "Cart is empty", "timestamp": 1797000000000 }, "device": "9b0e6c1f4a7d2e85c3b1f0a96d4e7c2b8a5f1d30" }
+```
+
+| Error code | Meaning |
+| --- | --- |
+| `TargetUnavailable` | The app or the domain isn't there, or went away before it replied. |
+| `MethodNotFound` | The domain has no such method. |
+| `InvalidParams` | The request or its params are wrong. |
+| `Timeout` | No reply in time. |
+| `Internal` | Anything else. |
+
+## Receive events
+
+Call `<Domain>.enable` with a device to start receiving a domain's events, and `<Domain>.disable` to stop. When your tool disconnects, what it enabled is disabled for you. A domain stays enabled when the app reloads or reconnects.
+
+You can enable a domain before the app serves it. Events from `Hub`, `Device` and `Target` reach every tool without enabling anything.
+
+## Built-in domains
+
+The hub answers `Hub` requests itself.
+
+| `Hub` method or event | Params or result |
+| --- | --- |
+| `Hub.hello` | Params `{ name }`. Names your tool in the dev server's output. |
+| `Hub.listDevices` | Result: an array of connected apps, typed as `DeviceInfo`. |
+| `Hub.time` | Result `{ now }`, the hub's clock in milliseconds. |
+| `Hub.deviceAdded` event | An app connected. Params are its `DeviceInfo`. |
+| `Hub.deviceRemoved` event | An app disconnected. Params `{ deviceKey }`. |
+
+A `DeviceInfo` has the app's `deviceKey`, `name`, `platform`, `appId`, `model`, `osVersion`, `domains` and `targets`, plus `simulatorUdid` or `avdName` on a simulator or emulator.
+
+`Device` and `Target` describe one app.
+
+| Method or event | Params or result |
+| --- | --- |
+| `Device.state` | Result `{ connected, connectionId, processId, generation, domains, enabled, pendingCalls }`. |
+| `Device.domainAdded` event | `{ name, version }`, plus `target` and `generation` for a JavaScript domain. |
+| `Device.domainRemoved` event | `{ name }` |
+| `Target.created` event | A JavaScript runtime started. `{ target: "js", generation }` |
+| `Target.destroyed` event | A JavaScript runtime ended. `{ target: "js", generation }` |
+
+## Follow reloads
+
+Each time the app loads its JavaScript, the new runtime gets a higher `generation`. Domains served from JavaScript are removed with the old runtime and added by the new one. A request that the old runtime hadn't answered fails with `TargetUnavailable`.
+
+The two platforms report a reload in a different order. iOS sends `Target.created` for the new runtime before `Target.destroyed` for the old one. Android sends `Target.destroyed` first. Compare `generation` values instead of relying on the order.
+
+## Receive binary data
+
+A reply with binary data has a `channels` array, and its result points into it: `{ "channel": 0 }` means the first one. Accept each channel as soon as the message arrives, then read it as a stream. A channel you don't accept within 30 seconds is closed.
+
+This handler saves every channel to a file. Add it next to the one in the example above.
+
+```ts
+link.onData((text) => {
+  const parsed = parseMessage(text)
+  if (!parsed.ok) return
+  for (const id of parsed.value.message.channels ?? []) {
+    const channel = link.acceptChannel(id)
+    void Bun.write(`blob-${id}.bin`, new Response(channel.readable))
+  }
+})
+```
+
+If you don't want the data, call `channel.abort()`.
+
+## Answer requests from an app
+
+Native code can also call your tool, using `call` from the [C API](/docs/debugging/domains#c-and-c). Claim a domain name with `Hub.registerDomain` and params `{ "name": "AcmeBackend" }`. Requests for that domain then arrive on your connection. Reply to each with its `id` and a `result` or `error` within 10 seconds.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| One message | 1 MiB of JSON. Larger data goes in a channel. |
+| Time for an app to reply | 10 seconds, or 5 seconds for a domain served from JavaScript. |
+| A tool that reads slowly | The hub drops messages once more than 8 MiB are waiting for it. |

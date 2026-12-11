@@ -1,0 +1,127 @@
+---
+title: Inspect apps from the command line
+description: List connected apps, call their methods and watch their events with nitro-ui debug.
+---
+
+`nitro-ui debug` talks to the apps connected to your dev server. Before you use it, start the dev server with `bun run start` and open a Debug build of your app. Run the commands from the app folder.
+
+| Command | What it does |
+| --- | --- |
+| `devices` | Lists the connected apps. |
+| `domains` | Lists each app's domains and their versions. |
+| `call <Domain.method> [json]` | Calls one method and prints the result. |
+| `watch [Domain...]` | Prints events until you stop it. |
+
+## List connected apps
+
+```sh
+bun run nitro-ui debug devices
+```
+
+```text
+9b0e6c1f4a7d2e85c3b1f0a96d4e7c2b8a5f1d30  iPhone 17 Pro
+  ios 27.0, iPhone18,1, com.acme.shop
+  simulator 6F1D2C9A-4B7E-4E0A-9C3D-8A2B5E7F1C04
+  domains: Log, MMKV, Platform
+```
+
+The first value is the **device key**, which identifies this app on this device.
+
+## Call a method
+
+Pass the method name, followed by its params as one JSON value if it takes any.
+
+```sh
+bun run nitro-ui debug call Device.state
+bun run nitro-ui debug call MMKV.listKeys '{"id":"mmkv.default"}'
+```
+
+The result goes to stdout. If the call fails, the error goes to stderr as `code: message`, such as `TargetUnavailable: no domain MMKV` when the app doesn't serve that domain.
+
+The app has 10 seconds to reply, or 5 seconds if the domain is served from JavaScript. The whole command, including any file downloads, can take 30 seconds. Change that with `--timeout <seconds>`.
+
+When a reply includes binary data, the command saves each piece to a file and adds the path to the result:
+
+```json
+{
+  "receipt": {
+    "channel": 0,
+    "file": "/Users/sam/MyApp/exports/AcmeReceipts.export-1.bin",
+    "byteLength": 18432
+  }
+}
+```
+
+Files go to a new temporary folder unless you pass `--out <folder>`.
+
+## Watch events
+
+Name the domains you want events from.
+
+```sh
+bun run nitro-ui debug watch Log MMKV
+```
+
+Each event is one line of JSON:
+
+```json
+{"method":"Log.entry","params":{"level":"info","message":"Cart loaded","timestamp":1797000000000},"device":"9b0e6c1f4a7d2e85c3b1f0a96d4e7c2b8a5f1d30"}
+```
+
+The command keeps running if the app restarts, and picks up its events again when it reconnects. Press Ctrl-C to stop.
+
+Without a domain, `watch` prints apps connecting and disconnecting, domains appearing and disappearing, and JavaScript reloads.
+
+Some domains collect data only while a tool is watching them. For those, keep `watch` running in one terminal while you use `call` in another.
+
+## Choose a device
+
+When one app is connected, commands use it. When several are, pass `--device` with one of these:
+
+- A simulator UDID.
+- An Android virtual device (AVD) name, such as `Pixel_8`.
+- A device key, or enough of its start to match only one app.
+
+```sh
+bun run nitro-ui debug call Platform.getLocale --device Pixel_8
+```
+
+`domains` lists every connected app unless you pass `--device`. `watch` does the same when you don't name a domain.
+
+## Options
+
+| Option | Commands | What it does |
+| --- | --- | --- |
+| `--device <device>` | `domains`, `call`, `watch` | Picks the app. |
+| `--timeout <seconds>` | `call` | Limits how long the command can take. Default 30. |
+| `--out <folder>` | `call`, `watch` | Saves binary data to this folder. |
+| `--json` | All | Prints JSON, even in a terminal. |
+| `--url <url>` | All | Connects to another dev server. |
+| `--help` | All | Shows help for the command. |
+
+## Use another dev server address
+
+Commands connect to `ws://localhost:8081/debugger/tool`. If your dev server runs somewhere else, pass its address with `--url`:
+
+```sh
+bun run nitro-ui debug devices --url ws://192.168.1.20:8081/debugger/tool
+```
+
+If you set `NITRO_DEV_SERVER_URL` to move the dev server, set it for these commands too and they follow it.
+
+## Use it from scripts and agents
+
+When stdout isn't a terminal, every command prints JSON, so you can pipe it into another program. Errors and status messages go to stderr.
+
+`watch` writes `watching ...` to stderr once it's ready. Wait for that line before you trigger the thing you want to observe.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Success. |
+| 1 | The command line is wrong, or a file couldn't be written. |
+| 2 | No app is connected, or you need to pick one with `--device`. |
+| 3 | The dev server can't be reached, or it closed the connection. |
+| 4 | The request failed. |
+| 5 | The command or the request timed out. |
+
+New apps include a `nitro-ui-debug` agent skill that teaches coding agents these commands.

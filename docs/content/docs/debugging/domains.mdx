@@ -1,0 +1,263 @@
+---
+title: Serve a debugger domain
+description: Let the debugger query your library or app from JavaScript, Swift, Kotlin or C++.
+---
+
+A domain is a named group of methods and events. Serve one to let `nitro-ui debug` and other tools look inside your library or app: list what's in a cache, change a feature flag, or watch requests as they happen. NitroUI's `MMKV` and `Platform` domains are built with the APIs on this page.
+
+## How a domain works
+
+- **Name it** with letters and digits, starting with a capital. Prefix it with your library or company name, such as `AcmeCart`, so it doesn't collide with another domain. `Device`, `Target`, `Hub`, `Log`, `Platform`, `Network`, `ViewTree` and `Screenshot` are reserved. `MMKV` isn't, but [`nitro-mmkv`](/docs/storage) serves it, and a name goes to whoever registers it first.
+- **Handle requests.** Your handler gets the full method name, such as `AcmeCart.list`, and the params as JSON text. Params are `null` when the caller sends none. You answer with JSON text.
+- **Answer every request**, including methods you don't know. A request you never answer fails only when it times out.
+- **Report errors** by starting the message with `InvalidParams: ` or `MethodNotFound: `. `TargetUnavailable: ` and `Timeout: ` work too. Any other message is reported as `Internal`.
+- **Send events** whenever something changes. They reach only the tools that enabled your domain, and are dropped when none have. `enable` and `disable` are handled for you and never reach your handler.
+
+## JavaScript
+
+Add `nitro-ui-core` as a direct app dependency, at the same version as your renderer.
+
+```ts title="src/cartDebugger.ts"
+import { emit, registerDomain } from 'nitro-ui-core/debug'
+
+const cart = new Map<string, number>()
+
+export function setQuantity(sku: string, quantity: number) {
+  cart.set(sku, quantity)
+  emit('AcmeCart', 'changed', JSON.stringify({ sku: sku, quantity: quantity }))
+}
+
+registerDomain('AcmeCart', (method, params) => {
+  if (method === 'AcmeCart.list') {
+    return JSON.stringify({ items: Object.fromEntries(cart) })
+  }
+  if (method === 'AcmeCart.setQuantity') {
+    const input: { sku?: unknown; quantity?: unknown } = JSON.parse(params) ?? {}
+    if (typeof input.sku !== 'string' || typeof input.quantity !== 'number') {
+      throw new Error('InvalidParams: sku must be a string and quantity a number')
+    }
+    setQuantity(input.sku, input.quantity)
+    return 'null'
+  }
+  throw new Error(`MethodNotFound: ${method}`)
+})
+```
+
+Import the file once, for example with `import './cartDebugger'` in `src/index.tsx`. Then try it:
+
+```sh
+bun run nitro-ui debug call AcmeCart.setQuantity '{"sku":"MUG-01","quantity":2}'
+bun run nitro-ui debug call AcmeCart.list
+```
+
+The handler is synchronous and runs on the JavaScript thread. A request fails after 5 seconds if that thread is busy.
+
+Registering a name again replaces its handler, so your edits apply with Fast Refresh. `registerDomain` throws if the name is reserved or invalid, or native code already uses it.
+
+If an event costs something to produce, such as polling or an extra listener, start that work only while a tool is listening:
+
+```ts
+import { emit, setEnabledListener } from 'nitro-ui-core/debug'
+
+let timer: ReturnType<typeof setInterval> | undefined
+
+setEnabledListener('AcmeStats', (enabled) => {
+  clearInterval(timer)
+  if (enabled) {
+    timer = setInterval(() => emit('AcmeStats', 'tick', JSON.stringify({ time: Date.now() })), 1000)
+  }
+})
+```
+
+## Swift
+
+In your module's `Package.swift`, add `.package(path: "../nitro-ui-core")` to the package dependencies and `.product(name: "NitroUIDebug", package: "nitro-ui-core")` to the dependencies of your Swift target.
+
+This domain returns the current locale and sends an event when it changes:
+
+```swift title="ios/LocaleDebugDomain.swift"
+internal import Foundation
+internal import NitroUIDebug
+
+enum LocaleDebugDomain {
+  private static let domain = "AcmeLocale"
+
+  static let start: Void = {
+    let registered = NitroDebug.registerDomain(domain) { method, _, reply in
+      guard method == "AcmeLocale.get" else {
+        reply.failure("MethodNotFound: \(method)")
+        return
+      }
+      reply.success(try localeJSON())
+    }
+    guard registered else { return }
+
+    _ = NotificationCenter.default.addObserver(
+      forName: NSLocale.currentLocaleDidChangeNotification, object: nil, queue: nil
+    ) { _ in
+      if NitroDebug.isEnabled(domain), let json = try? localeJSON() {
+        NitroDebug.emit(domain, "changed", json)
+      }
+    }
+  }()
+
+  private static func localeJSON() throws -> String {
+    let data = try JSONSerialization.data(withJSONObject: ["locale": Locale.current.identifier])
+    return String(decoding: data, as: UTF8.self)
+  }
+}
+```
+
+Run `_ = LocaleDebugDomain.start` from the initializer of your HybridObject.
+
+A domain lasts as long as the app process, across JavaScript reloads. `registerDomain` returns `false` if the name is taken, reserved or invalid, and in Release builds.
+
+Handlers run one at a time on the debugger's thread. Move slow work and UI work to another queue, and call `reply.success` or `reply.failure` from there when you're done. A handler that throws fails the request.
+
+To react when tools start or stop listening, use `NitroDebug.setEnabledListener`.
+
+## Kotlin
+
+Your module's Kotlin sources can use `NitroDebug` without adding a dependency.
+
+```kotlin title="android/src/main/java/com/margelo/nitro/app/locale/LocaleDebugDomain.kt"
+package com.margelo.nitro.app.locale
+
+import com.margelo.nitro.core.NitroDebug
+import java.util.Locale
+import org.json.JSONObject
+
+object LocaleDebugDomain {
+  private const val DOMAIN = "AcmeLocale"
+
+  private val registered by lazy {
+    NitroDebug.registerDomain(DOMAIN) { method, _, reply ->
+      when (method) {
+        "AcmeLocale.get" -> reply.success(localeJSON())
+        else -> reply.failure("MethodNotFound: $method")
+      }
+    }
+  }
+
+  fun start() {
+    registered
+  }
+
+  fun localeChanged() {
+    if (NitroDebug.isEnabled(DOMAIN)) NitroDebug.emit(DOMAIN, "changed", localeJSON())
+  }
+
+  private fun localeJSON(): String =
+    JSONObject().put("locale", Locale.getDefault().toLanguageTag()).toString()
+}
+```
+
+Call `LocaleDebugDomain.start()` when your HybridObject is created, and `localeChanged()` from whatever notices the change.
+
+A domain lasts as long as the app process, across JavaScript reloads. `registerDomain` returns `false` if the name is taken, reserved or invalid, and in Release builds.
+
+Handlers run one at a time on the debugger's thread, which has no `Looper`. Move slow work and UI work to another thread, and call `reply.success` or `reply.failure` from there when you're done. A handler that throws fails the request.
+
+To react when tools start or stop listening, use `NitroDebug.setEnabledListener`.
+
+## C and C++
+
+Copy `nitro_debug.h` into your module's `cpp/` folder. You find it in `node_modules/nitro-ui-core/Sources/NitroUIDebuggerSupport/include/NitroUIDebugger/`. Your code needs only that header: it looks the debugger up with `dlsym` while the app runs, so there's no package or link dependency to add. The [`MMKV` domain](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-mmkv/cpp/MMKVDebugDomain.cpp) finds the debugger the same way, and also links `NitroUIDebuggerSupport` from `nitro-ui-core` to read and write JSON.
+
+```cpp title="cpp/CounterDebugDomain.cpp"
+#include "nitro_debug.h"
+
+#include <atomic>
+#include <cstring>
+#include <dlfcn.h>
+#include <string>
+
+namespace {
+
+std::atomic<int> count{0};
+
+const nd_api_v1* debuggerApi() {
+  static const nd_api_v1* const api = [] {
+    auto getter = reinterpret_cast<nd_api_v1_getter>(dlsym(RTLD_DEFAULT, "nitro_debug_api_v1"));
+    return getter != nullptr ? getter() : nullptr;
+  }();
+  return api;
+}
+
+std::string countJSON() {
+  return "{\"count\":" + std::to_string(count.load()) + "}";
+}
+
+void handle(void*, const char* method, const char*, nd_reply_fn reply, void* context) {
+  if (std::strcmp(method, "AcmeCounter.get") == 0) {
+    reply(context, countJSON().c_str(), nullptr);
+    return;
+  }
+  const std::string error = std::string("MethodNotFound: ") + method;
+  reply(context, nullptr, error.c_str());
+}
+
+} // namespace
+
+void startCounterDebugDomain() {
+  if (const nd_api_v1* api = debuggerApi()) {
+    api->register_domain("AcmeCounter", handle, nullptr);
+  }
+}
+
+void incrementCounter() {
+  count++;
+  const nd_api_v1* api = debuggerApi();
+  if (api != nullptr && api->is_enabled("AcmeCounter")) {
+    api->emit("AcmeCounter", "changed", countJSON().c_str());
+  }
+}
+```
+
+Call `startCounterDebugDomain()` when your module is first used, such as from your HybridObject's constructor. `debuggerApi()` returns null in Release builds. `register_domain` returns `-1` if the name is taken, reserved or invalid.
+
+Call `reply` exactly once for each request, from any thread. The strings passed to your handler are valid only until it returns, so copy what you need before you reply later. Handlers run on the debugger's thread, so don't block it.
+
+The header's comments cover the rest of the API, including calls from your app to a tool.
+
+## Send binary data
+
+Send images, database files and other bytes alongside a reply instead of encoding them into JSON. Add each piece while you handle the request, and put `{ "channel": index }` in the result where it belongs. One reply can carry 64 pieces. `sendBlob` returns `-1` for any more, or when there's no request to add the piece to. `nitro-ui debug` saves each piece to a file.
+
+In JavaScript, call `sendBlob` inside the handler:
+
+```ts
+import { registerDomain, sendBlob } from 'nitro-ui-core/debug'
+
+registerDomain('AcmeReceipts', (method) => {
+  if (method !== 'AcmeReceipts.export') throw new Error(`MethodNotFound: ${method}`)
+  const bytes = new TextEncoder().encode('MUG-01 x 2')
+  return JSON.stringify({ receipt: { channel: sendBlob(bytes.buffer) } })
+})
+```
+
+In Swift and Kotlin, call `sendBlob` on the reply before you answer:
+
+```swift
+let index = reply.sendBlob(data)
+reply.success("{\"receipt\":{\"channel\":\(index)}}")
+```
+
+```kotlin
+val index = reply.sendBlob(bytes)
+reply.success("""{"receipt":{"channel":$index}}""")
+```
+
+Events can't carry binary data, and neither can domains served from C or C++.
+
+## Release builds
+
+You can leave your debugger code in place. In Release builds the JavaScript, Swift and Kotlin functions do nothing: `registerDomain` registers nothing and `sendBlob` returns `-1`. In C and C++ the lookup finds no debugger.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Request, reply or event | 1 MiB of JSON. A larger reply fails the request, and a larger event is dropped. |
+| Binary pieces in one reply | 64 |
+| Time to reply | 10 seconds, or 5 seconds for a domain served from JavaScript. |

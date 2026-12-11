@@ -24,6 +24,8 @@
     "networking",
     "storage",
     "builds",
-    "bundler-plugins"
+    "bundler-plugins",
+    "---Debugging---",
+    "...debugging"
   ]
 }

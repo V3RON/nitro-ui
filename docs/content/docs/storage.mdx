@@ -28,3 +28,5 @@ export function readDraft() {
 ```
 
 Open the same store ID on the next launch and pass `readDraft()` as a text input's `defaultValue`. A missing key returns `undefined`. Use the getter matching the stored type. The module supports strings, numbers, booleans, and `ArrayBuffer` values. Call `drafts.remove('current')` when the user discards the draft.
+
+To see what your app has stored while it runs, [inspect MMKV storage with the debugger](/docs/debugging#inspect-and-change-mmkv-storage).

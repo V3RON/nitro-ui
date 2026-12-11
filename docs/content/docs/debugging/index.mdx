@@ -1,0 +1,105 @@
+---
+title: Debugging
+description: Read logs, query a running app, and change its stored data from your terminal.
+---
+
+Every Debug build connects to the dev server it loads JavaScript from. While it's connected, you can read its console output, ask for its locale, or change a value in storage with `nitro-ui debug`. There's nothing to set up.
+
+## Query your app
+
+Start the dev server with `bun run start` and open a Debug build of your app. Then run these from the app folder in a second terminal.
+
+```sh
+bun run nitro-ui debug devices
+bun run nitro-ui debug call Platform.getLocale
+bun run nitro-ui debug watch Log
+```
+
+`devices` lists the connected apps. Each app serves **domains**, which are named groups of methods you can call and events you can watch. `call` runs one method and prints its result:
+
+```json
+{
+  "locale": "en-US",
+  "preferredLanguages": ["en-US", "de-DE"],
+  "timeZone": "Europe/Berlin"
+}
+```
+
+`watch` prints events until you press Ctrl-C. [All commands and options](/docs/debugging/command-line)
+
+## Read the app's logs
+
+Watch the `Log` domain to stream the app's `console` output. Each line is one `Log.entry` event with the `level`, `message` and `timestamp`. The level is `log`, `debug`, `info`, `warn` or `error`.
+
+```sh
+bun run nitro-ui debug watch Log
+```
+
+You get the messages logged while the command runs. Earlier ones aren't replayed.
+
+## Inspect and change MMKV storage
+
+Apps that use [`nitro-mmkv`](/docs/storage) serve an `MMKV` domain once they open their first store. List the stores, then pass a store's `id` to the other methods.
+
+```sh
+bun run nitro-ui debug call MMKV.listInstances
+bun run nitro-ui debug call MMKV.listKeys '{"id":"mmkv.default"}'
+bun run nitro-ui debug call MMKV.get '{"id":"mmkv.default","key":"theme","type":"string"}'
+bun run nitro-ui debug call MMKV.set '{"id":"mmkv.default","key":"theme","type":"string","value":"dark"}'
+```
+
+`MMKV.set` and `MMKV.delete` change the app's real data.
+
+| Method | Params | Result |
+| --- | --- | --- |
+| `MMKV.listInstances` | None | `{ instances: [{ id, length, byteSize }] }` |
+| `MMKV.listKeys` | `{ id }` | `{ keys: [{ key, type, byteSize }] }` |
+| `MMKV.get` | `{ id, key, type? }` | `{ found, type?, byteSize?, value? }` |
+| `MMKV.set` | `{ id, key, type, value }` | `{}` |
+| `MMKV.delete` | `{ id, key }` | `{ deleted }` |
+
+The types are `string`, `number`, `boolean` and `buffer`. Write a buffer as a hexadecimal string such as `"00ff"`, and non-finite numbers as `"NaN"`, `"Infinity"` or `"-Infinity"`.
+
+MMKV doesn't store types, so a value written before the app's current launch is listed as `unknown`. Pass `type` to `MMKV.get` to read it.
+
+To see writes as they happen, run `bun run nitro-ui debug watch MMKV`. Each `MMKV.changed` event has the store's `id` and an `operation`: `set`, `delete` or `clear`.
+
+## Built-in domains
+
+| Domain | What it does |
+| --- | --- |
+| `Device` | `Device.state` reports the app's connection and the domains it serves. |
+| `Log` | Sends the app's `console` output as `Log.entry` events. |
+| `Platform` | `Platform.getLocale` returns the locale, preferred languages and time zone. Sends `Platform.localeChanged` when the locale or time zone changes. |
+| `MMKV` | Reads and writes `nitro-mmkv` stores. |
+
+Libraries and your own app can [serve more domains](/docs/debugging/domains). To build on top of them, [write a debugger tool](/docs/debugging/tools).
+
+## When your app isn't listed
+
+If `devices` prints `no devices connected`, check these:
+
+- The app is a Debug build and loads from this dev server. An app that was already open can take about 10 seconds to connect after you start the server.
+- The app is in the foreground.
+- On Android, the dev server's address starts with `http://`. The debugger doesn't connect over HTTPS on Android.
+- `app.json` doesn't turn the debugger off.
+
+If the command says it `cannot reach the debugger hub`, start the dev server with `bun run start`. For a server on another port or machine, [pass its address](/docs/debugging/command-line#use-another-dev-server-address).
+
+## Who can connect
+
+The debugger uses the dev server's port. Anyone on your network who can reach the dev server can connect to it and call your app's domains, including the ones that change data. Web pages can't connect unless they're served from `localhost`.
+
+## Turn the debugger off
+
+Add this to `app.json` and restart the dev server.
+
+```json title="app.json"
+{
+  "debugger": { "enabled": false }
+}
+```
+
+## Release builds
+
+Release builds don't include the debugger. A Release app never connects, and the [debugger functions](/docs/debugging/domains) that your code or libraries call do nothing.
