@@ -145,3 +145,16 @@ bun run nitro-ui test --platform android -t 'Storage'
 ```
 
 `nitro-ui test` builds and installs the Debug app, then runs `*.harness.ts(x)` files inside it on a simulator or emulator. See [nitro-ui-harness](../nitro-ui-harness/README.md).
+
+## Debugger
+
+`nitro-ui debug` queries the apps connected to the dev server's debugger hub:
+
+```sh
+bun run nitro-ui debug devices
+bun run nitro-ui debug domains
+bun run nitro-ui debug call Device.state
+bun run nitro-ui debug watch
+```
+
+`call` sends one request to an app and prints the result. `watch` prints events as JSON lines until you press Ctrl-C. With several apps connected, pick one with `--device <simulator-UDID | AVD name | start of a device key>`. Output is JSON when stdout isn't a terminal, and `bun run nitro-ui debug --help` lists the options and exit codes. Agents can follow the [nitro-ui-debug skill](skills/nitro-ui-debug/SKILL.md).
