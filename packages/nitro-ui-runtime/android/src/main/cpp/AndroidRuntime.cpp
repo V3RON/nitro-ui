@@ -1,9 +1,9 @@
 #include "AndroidRuntime.hpp"
 #include "AssetBuffer.hpp"
 #include "MappedFileBuffer.hpp"
+#include "RuntimeObserverRegistry.hpp"
 #include <NitroModules/InstallNitro.hpp>
 #include <NitroUILayout/InstallHermesBindings.hpp>
-#include <NitroUINetworking/WebSocketRuntime.hpp>
 #include <jsi/instrumentation.h>
 
 #ifdef NITRO_UI_STATIC_FRAMEWORK
@@ -27,19 +27,28 @@ AndroidRuntime::AndroidRuntime() {
     _dispatcher->withJSEntry(*_runtime, [&] {
       layout::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
-      networking::WebSocketRuntime::install(_dispatcher);
+      _observers = registeredRuntimeObservers();
+      for (const auto& observer : _observers) {
+        observer->runtimeCreated(*_runtime, _dispatcher);
+      }
 #ifdef NITRO_UI_STATIC_FRAMEWORK
       _runtime->evaluateSHUnit(sh_export_nitro_framework);
 #endif
     });
   } catch (...) {
+    notifyWillDestroy();
     _dispatcher->invalidate();
     throw;
   }
 }
 AndroidRuntime::~AndroidRuntime() {
-  networking::WebSocketRuntime::close();
+  notifyWillDestroy();
   _dispatcher->invalidate();
+}
+void AndroidRuntime::notifyWillDestroy() noexcept {
+  for (const auto& observer : _observers) {
+    observer->runtimeWillDestroy(*_runtime);
+  }
 }
 local_ref<AndroidRuntime::jhybriddata> AndroidRuntime::initHybrid(alias_ref<jhybridobject>) {
   return makeCxxInstance();

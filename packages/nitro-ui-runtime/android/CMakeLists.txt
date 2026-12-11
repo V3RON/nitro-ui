@@ -90,6 +90,7 @@ add_library(NitroUIRuntime SHARED
   src/main/cpp/AndroidDispatcher.cpp
   src/main/cpp/LayoutNode.cpp
   "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/MappedFileBuffer.cpp"
+  "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/RuntimeObserver.cpp"
 )
 target_include_directories(NitroUIRuntime PRIVATE "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx" "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/include")
 target_link_libraries(NitroUIRuntime PRIVATE NitroUILayout NitroLayoutProvider NitroUICore NitroUINetworking NitroUIRenderer NitroUINavigation NitroModules)

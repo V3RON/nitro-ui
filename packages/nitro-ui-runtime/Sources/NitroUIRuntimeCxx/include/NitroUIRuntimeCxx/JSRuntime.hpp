@@ -17,6 +17,7 @@
 #include <memory>
 #include <string>
 #include <swift/bridging>
+#include <vector>
 
 namespace margelo::nitro::runtime {
 
@@ -24,6 +25,7 @@ using namespace margelo;
 using namespace facebook;
 
 class NitroUIDispatcher;
+class RuntimeObserver;
 
 /**
  Holds prepared JS
@@ -51,6 +53,7 @@ public:
 
 private:
   void installStaticFramework();
+  void notifyWillDestroy() noexcept;
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
 
 private:
@@ -58,6 +61,7 @@ private:
   std::shared_ptr<NitroUIDispatcher> _dispatcher;
   SHUnitCreator _pendingStaticFramework;
   std::exception_ptr _staticFrameworkError;
+  std::vector<std::shared_ptr<RuntimeObserver>> _observers;
 } SWIFT_NONCOPYABLE;
 
 } // namespace margelo::nitro::runtime

@@ -57,5 +57,6 @@ target_include_directories(NitroUINetworking PUBLIC "${CMAKE_CURRENT_LIST_DIR}/s
   "${TRANSPORT}/libwebsockets/include"
   "${CMAKE_CURRENT_BINARY_DIR}/libwebsockets"
   "${TRANSPORT}/mbedtls/include"
+  "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/include"
 )
 target_link_libraries(NitroUINetworking websockets mbedtls mbedx509 mbedcrypto)

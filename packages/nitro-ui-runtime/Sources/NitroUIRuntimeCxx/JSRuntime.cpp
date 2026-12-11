@@ -7,6 +7,7 @@
 
 #include "MappedFileBuffer.hpp"
 #include "NitroUIDispatcher.hpp"
+#include "RuntimeObserverRegistry.hpp"
 #include <NitroModules/InstallNitro.hpp>
 #include <NitroUILayout/InstallHermesBindings.hpp>
 #include <NitroUIRuntimeCxx/JSRuntime.hpp>
@@ -62,17 +63,34 @@ JSRuntime::JSRuntime()
       nitro::renderer::registerHybridClasses();
       nitro::navigation::registerHybridClasses();
     });
+
+    _observers = registeredRuntimeObservers();
+    if (!_observers.empty()) {
+      _dispatcher->withJSEntry(*_runtime, [&] {
+        for (const auto& observer : _observers) {
+          observer->runtimeCreated(*_runtime, _dispatcher);
+        }
+      });
+    }
   } catch (...) {
+    notifyWillDestroy();
     _dispatcher->invalidate();
     throw;
   }
 }
 
 JSRuntime::~JSRuntime() {
+  notifyWillDestroy();
   // Destroy the Dispatcher now, before the jsi::Runtime is destroyed.
   // This prevents in-flight weak_ptr<Dispatcher>.lock() from accessing an about-to-be-destroyed Runtime
   if (_dispatcher != nullptr) {
     _dispatcher->invalidate();
+  }
+}
+
+void JSRuntime::notifyWillDestroy() noexcept {
+  for (const auto& observer : _observers) {
+    observer->runtimeWillDestroy(*_runtime);
   }
 }
 
