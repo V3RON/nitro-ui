@@ -10,6 +10,7 @@ target_include_directories(NitroUIDev PUBLIC
   "${CMAKE_CURRENT_LIST_DIR}/src/main/cpp/include"
   PRIVATE
   "${NITRO_UI_DEBUGGER}"
+  "${NITRO_UI_DEBUGGER}/bindings/nitrogen/generated/shared/c++/include"
   "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/include"
 )
 target_compile_definitions(NitroUIDev PRIVATE NITRO_UI_DEV_TOOLS)

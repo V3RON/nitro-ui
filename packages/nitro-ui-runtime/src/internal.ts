@@ -1,2 +1,2 @@
-// Internal entry for nitro-ui's dev client, not a public API.
-export { addConsoleWarningAndErrorListener } from './installGlobals'
+// Internal entry for the dev client.
+export { addConsoleListener } from './installGlobals'

@@ -6,6 +6,9 @@
 #include "DeviceLink.hpp"
 #include "RuntimeTargets.hpp"
 
+#include <NitroModules/HybridClassRegistry.hpp>
+#include <NitroUIDebugger/HybridDebugSessionSpec.hpp>
+
 #include <memory>
 #include <mutex>
 
@@ -16,7 +19,8 @@ void start() {
   std::call_once(started, [] {
     Core& core = Core::shared();
     installDeviceLink(core);
-    runtime::addRuntimeObserver(std::make_shared<RuntimeTargets>(core));
+    runtime::addRuntimeObserver(RuntimeTargets::shared());
+    HybridClassRegistry::registerHybridClass("dev.debugger.DebugSession", HybridDebugSessionSpec::Class::get());
   });
 }
 

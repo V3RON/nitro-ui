@@ -64,14 +64,10 @@ namespace {
     SlotPtr<EventListener> listener;
   };
 
-  struct JsEnabledListener {
-    int generation = 0;
-    SlotPtr<EnabledListener> listener;
-  };
-
   struct Runtime {
     std::vector<SlotPtr<Handler>> handlers;
-    std::vector<SlotPtr<EnabledListener>> listeners;
+    std::map<std::string, SlotPtr<EnabledListener>> listeners;
+    std::map<std::string, Domain> pendingDomains;
   };
 
   struct Incoming {
@@ -147,6 +143,10 @@ bool isValidDomainName(const std::string& name) {
   return !name.empty() && upper(name[0]) && std::all_of(name.begin(), name.end(), alphanumeric);
 }
 
+bool isValidEvent(const std::string& domain, const std::string& event) {
+  return isValidDomainName(domain) && !isCoreDomain(domain) && !event.empty();
+}
+
 bool isReservedDomainName(const std::string& name) {
   return isCoreDomain(name) || name == "Log" || name == "Network" || name == "ViewTree" || name == "Screenshot";
 }
@@ -173,7 +173,6 @@ struct Core::Impl : std::enable_shared_from_this<Core::Impl> {
   int64_t nextSubscription = 1;
   std::set<std::string> enabled;
   std::map<std::string, SlotPtr<EnabledListener>> enabledListeners;
-  std::map<std::string, JsEnabledListener> jsEnabledListeners;
 
   std::map<int, Runtime> runtimes;
   int lastGeneration = 0;
@@ -219,8 +218,9 @@ struct Core::Impl : std::enable_shared_from_this<Core::Impl> {
   void notifyEnabledLocked(const std::string& domain, bool value) {
     if (auto found = enabledListeners.find(domain); found != enabledListeners.end())
       postEnabled(found->second, value);
-    if (auto found = jsEnabledListeners.find(domain); found != jsEnabledListeners.end()) {
-      postEnabled(found->second.listener, value);
+    for (const auto& [_, runtime] : runtimes) {
+      if (auto found = runtime.listeners.find(domain); found != runtime.listeners.end())
+        postEnabled(found->second, value);
     }
   }
 
@@ -509,36 +509,38 @@ struct Core::Impl : std::enable_shared_from_this<Core::Impl> {
   }
 
   bool registerDomain(const std::string& name, int version, int generation, Handler handler) {
-    if (!handler || version < 0 || !isValidDomainName(name))
+    if (!handler || version < 0 || !isValidDomainName(name) || isCoreDomain(name))
       return false;
-    if (generation == 0 ? isCoreDomain(name) : isReservedDomainName(name))
+    std::lock_guard lock(mutex);
+    const auto active = domains.find(name);
+    if (active != domains.end() && (active->second.generation == 0 || generation <= active->second.generation))
       return false;
-    SlotPtr<Handler> replaced;
-    {
-      std::lock_guard lock(mutex);
-      if (generation != 0 && !runtimes.contains(generation))
+    const bool pending = std::any_of(runtimes.begin(), runtimes.end(), [&](const auto& entry) {
+      return entry.second.pendingDomains.contains(name);
+    });
+    if (generation == 0 && pending)
+      return false;
+    auto slot = makeSlot(std::move(handler));
+    Domain domain{version, generation, slot};
+    if (generation != 0) {
+      auto runtime = runtimes.find(generation);
+      if (runtime == runtimes.end() || runtime->second.pendingDomains.contains(name))
         return false;
-      auto found = domains.find(name);
-      if (found != domains.end()) {
-        const int owner = found->second.generation;
-        if (owner == 0 || generation == 0 || owner >= generation)
-          return false;
-        replaced = found->second.handler;
+      runtime->second.handlers.push_back(slot);
+      if (active != domains.end() || pending) {
+        // iOS can run the incoming runtime's dev client before committing the reload.
+        runtime->second.pendingDomains.emplace(name, std::move(domain));
+        return true;
       }
-      const auto slot = makeSlot(std::move(handler));
-      const Domain& added = domains[name] = Domain{version, generation, slot};
-      if (generation != 0)
-        runtimes[generation].handlers.push_back(slot);
-      sendLocked(domainAdded(name, added));
     }
-    if (replaced)
-      replaced->kill();
+    const auto added = domains.emplace(name, std::move(domain));
+    sendLocked(domainAdded(name, added.first->second));
     return true;
   }
 
   bool emit(int generation, const std::string& domain, const std::string& event, const std::optional<std::string>& params,
             const std::vector<std::string>& channels) {
-    if (!isValidDomainName(domain) || isCoreDomain(domain) || event.empty())
+    if (!isValidEvent(domain, event))
       return false;
     {
       std::lock_guard lock(mutex);
@@ -557,8 +559,11 @@ struct Core::Impl : std::enable_shared_from_this<Core::Impl> {
     std::lock_guard lock(mutex);
     if (connection == 0 || !enabled.contains(domain))
       return false;
-    if (generation != 0 && !runtimes.contains(generation))
-      return false;
+    if (generation != 0) {
+      const auto source = runtimes.find(generation);
+      if (source == runtimes.end() || source->second.pendingDomains.contains(domain))
+        return false;
+    }
     sendLocked(std::move(text));
     return true;
   }
@@ -868,6 +873,7 @@ int Core::runtimeCreated() {
 void Core::runtimeDestroyed(int generation) {
   Impl& impl = *_impl;
   Runtime dying;
+  std::vector<std::string> removed;
   uint64_t toldOn = 0;
   {
     std::lock_guard lock(impl.mutex);
@@ -880,16 +886,16 @@ void Core::runtimeDestroyed(int generation) {
     for (auto it = impl.domains.begin(); it != impl.domains.end();) {
       if (it->second.generation == generation) {
         impl.sendLocked(domainRemoved(it->first));
+        removed.push_back(it->first);
         it = impl.domains.erase(it);
       } else {
         ++it;
       }
     }
-    std::erase_if(impl.jsEnabledListeners, [generation](const auto& entry) { return entry.second.generation == generation; });
   }
   for (const auto& handler : dying.handlers)
     handler->kill();
-  for (const auto& listener : dying.listeners)
+  for (const auto& [_, listener] : dying.listeners)
     listener->kill();
 
   const Result gone = Result::failure(ErrorCode::TargetUnavailable, "the JS runtime was destroyed");
@@ -906,14 +912,32 @@ void Core::runtimeDestroyed(int generation) {
     }
     if (impl.connection == toldOn)
       impl.sendLocked(targetEvent("Target.destroyed", generation));
+    for (const auto& name : removed) {
+      for (auto& [_, runtime] : impl.runtimes) {
+        auto pending = runtime.pendingDomains.extract(name);
+        if (!pending.empty()) {
+          const auto active = impl.domains.insert(std::move(pending));
+          impl.sendLocked(domainAdded(name, active.position->second));
+          break;
+        }
+      }
+    }
   }
   impl.failCalls([generation](const Call& call) { return call.generation == generation; }, gone);
 }
 
 bool Core::registerJsDomain(int generation, const std::string& name, int version, Handler handler) {
-  if (generation <= 0)
+  if (generation <= 0 || isReservedDomainName(name))
     return false;
   return _impl->registerDomain(name, version, generation, std::move(handler));
+}
+
+void Core::registerJsLogDomain(int generation) {
+  if (generation <= 0)
+    return;
+  _impl->registerDomain("Log", 1, generation, [](const Request& request, Responder respond) {
+    respond(Result::failure(ErrorCode::MethodNotFound, "no method " + request.method));
+  });
 }
 
 bool Core::emitFromRuntime(int generation, const std::string& domain, const std::string& event, const std::optional<std::string>& params) {
@@ -926,18 +950,17 @@ void Core::setJsEnabledListener(int generation, const std::string& domain, Enabl
   SlotPtr<EnabledListener> replaced;
   {
     std::lock_guard lock(_impl->mutex);
-    if (!_impl->runtimes.contains(generation))
+    auto runtime = _impl->runtimes.find(generation);
+    if (runtime == _impl->runtimes.end())
       return;
-    if (auto found = _impl->jsEnabledListeners.find(domain); found != _impl->jsEnabledListeners.end()) {
-      if (found->second.generation > generation)
-        return;
-      replaced = found->second.listener;
-      _impl->jsEnabledListeners.erase(found);
+    auto& listeners = runtime->second.listeners;
+    if (auto found = listeners.find(domain); found != listeners.end()) {
+      replaced = found->second;
+      listeners.erase(found);
     }
     if (listener) {
       auto slot = makeSlot(std::move(listener));
-      _impl->jsEnabledListeners.emplace(domain, JsEnabledListener{generation, slot});
-      _impl->runtimes[generation].listeners.push_back(slot);
+      listeners.emplace(domain, slot);
       if (_impl->enabled.contains(domain))
         _impl->postEnabled(slot, true);
     }

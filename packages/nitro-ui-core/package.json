@@ -32,6 +32,7 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./debug": "./src/debug.ts",
     "./url": "./src/url.ts",
     "./package.json": "./package.json"
   }

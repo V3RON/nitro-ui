@@ -5,6 +5,7 @@ const modules: Record<string, string> = {
   'nitro-ui-runtime': '',
   'nitro-ui-core': "export const Platform = { OS: 'ios' }",
   'nitro-ui-dev': 'export const { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } = globalThis.clientTest.hybrids',
+  'nitro-ui-dev/log': 'export function installLog() {}',
   'nitro-networking': 'export const WebSocket = globalThis.clientTest.WebSocket',
   'nitro-ui-renderer/hybrids': 'export const Application = globalThis.clientTest.Application',
   './errors': 'export const installErrors = globalThis.clientTest.installErrors',

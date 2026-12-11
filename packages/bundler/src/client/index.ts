@@ -1,6 +1,7 @@
 import 'nitro-ui-runtime'
 import { Platform } from 'nitro-ui-core'
 import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'nitro-ui-dev'
+import { installLog } from 'nitro-ui-dev/log'
 import { WebSocket } from 'nitro-networking'
 import { Application } from 'nitro-ui-renderer/hybrids'
 import type { Connected, DevMenuCommand, Update } from '../protocol'
@@ -25,6 +26,7 @@ let switchingServer = false
 let resumeServer: () => void
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+installLog()
 const disposeErrors = installErrors(serverURL)
 
 function cleanup() {

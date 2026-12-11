@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "classes": {
+    "DebugSession": {
+      "android": {
+        "implementation": {
+          "className": "HybridDebugSession",
+          "include": "\"HybridDebugSession.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridDebugSession",
+          "include": "\"HybridDebugSession.hpp\""
+        },
+        "language": "c++"
+      }
+    }
+  }
+}

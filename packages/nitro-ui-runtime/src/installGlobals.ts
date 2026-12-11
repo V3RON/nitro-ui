@@ -4,20 +4,33 @@ import { installNetworkingGlobals } from 'nitro-networking/installNetworkingGlob
 import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
-type ConsoleLevel = 'warn' | 'error'
-const consoleListeners = new Set<(level: ConsoleLevel, message: string, stack: string) => void>()
+type ConsoleLevel = 'log' | 'debug' | 'info' | 'warn' | 'error'
+type ConsoleListener = (level: ConsoleLevel, message: string, stack: string) => void
+type ConsoleListenerOptions = {
+  levels?: readonly ConsoleLevel[]
+  includeStack?: boolean
+}
+const consoleListeners = new Set<{ listener: ConsoleListener; options: ConsoleListenerOptions }>()
 
-export function addConsoleWarningAndErrorListener(listener: (level: ConsoleLevel, message: string, stack: string) => void) {
-  consoleListeners.add(listener)
-  return () => { consoleListeners.delete(listener) }
+export function addConsoleListener(listener: ConsoleListener, options: ConsoleListenerOptions = {}) {
+  const subscription = { listener: listener, options: options }
+  consoleListeners.add(subscription)
+  return () => { consoleListeners.delete(subscription) }
 }
 
 function reportConsole(level: ConsoleLevel, data: unknown[]) {
   const message = formatConsoleArguments(data)
-  Logger[level](message)
-  if (consoleListeners.size === 0) return
-  const stack = new Error().stack?.split('\n').slice(3).join('\n') ?? ''
-  for (const listener of consoleListeners) listener(level, message, stack)
+  Logger[level === 'log' ? 'info' : level](message)
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
+    let stack: string | undefined
+    for (const { listener, options } of consoleListeners) {
+      if (options.levels !== undefined && !options.levels.includes(level)) continue
+      if (options.includeStack && stack === undefined) {
+        stack = new Error().stack?.split('\n').slice(3).join('\n') ?? ''
+      }
+      listener(level, message, options.includeStack ? stack ?? '' : '')
+    }
+  }
 }
 
 globalThis.process = {
@@ -64,9 +77,9 @@ globalThis.console = {
     else data.push('Assertion failed')
     reportConsole('error', data)
   },
-  log: (...data) => Logger.info(formatConsoleArguments(data)),
-  debug: (...data) => Logger.debug(formatConsoleArguments(data)),
-  info: (...data) => Logger.info(formatConsoleArguments(data)),
+  log: (...data) => reportConsole('log', data),
+  debug: (...data) => reportConsole('debug', data),
+  info: (...data) => reportConsole('info', data),
   warn: (...data) => reportConsole('warn', data),
   error: (...data) => reportConsole('error', data),
 }

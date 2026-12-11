@@ -63,6 +63,7 @@ public:
   int runtimeCreated();
   void runtimeDestroyed(int generation);
   bool registerJsDomain(int generation, const std::string& name, int version, Handler handler);
+  void registerJsLogDomain(int generation);
   bool emitFromRuntime(int generation, const std::string& domain, const std::string& event, const std::optional<std::string>& params);
   void setJsEnabledListener(int generation, const std::string& domain, EnabledListener listener);
 
@@ -72,6 +73,7 @@ private:
 };
 
 bool isValidDomainName(const std::string& name);
+bool isValidEvent(const std::string& domain, const std::string& event);
 bool isReservedDomainName(const std::string& name);
 
 } // namespace margelo::nitro::dev::debugger
