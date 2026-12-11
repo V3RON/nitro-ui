@@ -106,6 +106,9 @@ android {
       externalNativeBuild { cmake { arguments += "-DNITRO_UI_DEV_TOOLS=ON" } }
     }
   }
+  for (variant in listOf("debug", "release")) {
+    sourceSets[variant].java.srcDir(packageDirectory("nitro-ui-core").resolve("android/src/$variant/java"))
+  }
   sourceSets["debug"].java.apply {
     val directory = packageDirectory("nitro-ui-dev")
     srcDir(directory.resolve("android/src/main/java"))

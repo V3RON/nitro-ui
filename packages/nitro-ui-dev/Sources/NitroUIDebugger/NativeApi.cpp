@@ -49,16 +49,20 @@ NativeApi& NativeApi::shared() {
 }
 
 bool NativeApi::registerDomain(const std::string& name, Handler handler) {
-  if (!handler || isReservedDomainName(name))
+  return !isReservedDomainName(name) && addDomain(name, std::move(handler));
+}
+
+bool NativeApi::registerPlatformDomain(Handler handler) {
+  return addDomain("Platform", std::move(handler));
+}
+
+bool NativeApi::addDomain(const std::string& name, Handler handler) {
+  if (!handler)
     return false;
   return _core.registerDomain(name, 1, [state = _state, handler = std::move(handler)](const Request& request, Responder respond) {
     const uint64_t ticket = state->add({request, std::move(respond), {}});
     handler(request.method, request.params, ticket);
   });
-}
-
-bool NativeApi::unregisterDomain(const std::string& name) {
-  return !isReservedDomainName(name) && _core.unregisterDomain(name);
 }
 
 void NativeApi::emit(const std::string& domain, const std::string& event, const std::optional<std::string>& params) {

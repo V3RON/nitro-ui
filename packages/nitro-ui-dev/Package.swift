@@ -67,6 +67,7 @@ let package = Package(
       dependencies: [
         .target(name: "\(name)AppleCxx"),
         "NitroUIDebugger",
+        .product(name: "NitroUIDebug", package: "nitro-ui-core"),
         .product(name: "NitroUIRuntime", package: "nitro-ui-runtime"),
       ] + nitroDependencies,
       path: ".",

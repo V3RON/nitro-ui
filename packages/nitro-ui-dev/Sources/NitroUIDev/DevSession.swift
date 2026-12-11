@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+@_spi(Debugger) import NitroUIDebug
 import NitroUIDebugger.Startup
 import NitroUIRuntime
 
@@ -9,6 +10,8 @@ public final class DevSession {
   public static let shared: DevSession = {
     // The debugger hears only about runtimes created after it starts, and a session creates one right away.
     NitroUIDebuggerStartup.start()
+    NitroDebug.install(DebuggerBackend())
+    PlatformDebugDomain.start()
     return DevSession()
   }()
 

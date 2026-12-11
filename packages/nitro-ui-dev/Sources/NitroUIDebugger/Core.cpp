@@ -148,7 +148,7 @@ bool isValidEvent(const std::string& domain, const std::string& event) {
 }
 
 bool isReservedDomainName(const std::string& name) {
-  return isCoreDomain(name) || name == "Log" || name == "Network" || name == "ViewTree" || name == "Screenshot";
+  return isCoreDomain(name) || name == "Log" || name == "Platform" || name == "Network" || name == "ViewTree" || name == "Screenshot";
 }
 
 struct Core::Impl : std::enable_shared_from_this<Core::Impl> {

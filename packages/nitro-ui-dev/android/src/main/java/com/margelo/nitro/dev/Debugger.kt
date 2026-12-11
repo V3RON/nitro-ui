@@ -26,6 +26,7 @@ object Debugger {
     val context = activity.applicationContext
     DebuggerSocket.post {
       loadLibrary()
+      PlatformDebugDomain.start(context)
       setIdentity(context)
     }
   }

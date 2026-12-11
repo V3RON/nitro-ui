@@ -1,6 +1,7 @@
 #include <NitroUIDebugger/DebuggerNatives.hpp>
 
 #include "Core.hpp"
+#include "NativeApi.hpp"
 
 #include <android/log.h>
 #include <fbjni/fbjni.h>
@@ -23,13 +24,15 @@ namespace {
 
   std::string toString(alias_ref<jbyteArray> bytes) {
     std::string out(bytes->size(), '\0');
-    bytes->getRegion(0, static_cast<jsize>(out.size()), reinterpret_cast<jbyte*>(out.data()));
+    if (!out.empty())
+      bytes->getRegion(0, static_cast<jsize>(out.size()), reinterpret_cast<jbyte*>(out.data()));
     return out;
   }
 
   local_ref<jbyteArray> toByteArray(const void* data, size_t size) {
     auto array = JArrayByte::newArray(size);
-    array->setRegion(0, static_cast<jsize>(size), static_cast<const jbyte*>(data));
+    if (size != 0)
+      array->setRegion(0, static_cast<jsize>(size), static_cast<const jbyte*>(data));
     return array;
   }
 
@@ -135,6 +138,74 @@ namespace {
     Core::shared().transportClosed(static_cast<uint64_t>(connection));
   }
 
+  struct JDebuggerApi : JavaClass<JDebuggerApi> {
+    static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/dev/DebuggerApi;";
+  };
+
+  struct JRequestCallback : JavaClass<JRequestCallback> {
+    static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/dev/DebuggerApi$RequestCallback;";
+  };
+
+  struct JEnabledCallback : JavaClass<JEnabledCallback> {
+    static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/dev/DebuggerApi$EnabledCallback;";
+  };
+
+  NativeApi::Handler requestHandler(alias_ref<JRequestCallback> handler) {
+    static const auto onRequest =
+        JRequestCallback::javaClassStatic()->getMethod<void(alias_ref<jbyteArray>, alias_ref<jbyteArray>, jlong)>("onRequest");
+    auto callback = std::make_shared<global_ref<JRequestCallback>>(make_global(handler));
+    return [callback](const std::string& method, const std::string& params, uint64_t ticket) {
+      try {
+        auto methodBytes = toByteArray(method.data(), method.size());
+        auto paramsBytes = toByteArray(params.data(), params.size());
+        onRequest(*callback, methodBytes, paramsBytes, static_cast<jlong>(ticket));
+      } catch (const std::exception& error) {
+        NativeApi::shared().fail(ticket, error.what());
+      }
+    };
+  }
+
+  jboolean nativeRegister(alias_ref<jclass>, alias_ref<jbyteArray> domain, alias_ref<JRequestCallback> handler) {
+    return NativeApi::shared().registerDomain(toString(domain), requestHandler(handler));
+  }
+
+  jboolean nativeRegisterPlatform(alias_ref<jclass>, alias_ref<JRequestCallback> handler) {
+    return NativeApi::shared().registerPlatformDomain(requestHandler(handler));
+  }
+
+  void nativeEmit(alias_ref<jclass>, alias_ref<jbyteArray> domain, alias_ref<jbyteArray> event, alias_ref<jbyteArray> params) {
+    NativeApi::shared().emit(toString(domain), toString(event), params ? std::optional(toString(params)) : std::nullopt);
+  }
+
+  jboolean nativeIsEnabled(alias_ref<jclass>, alias_ref<jbyteArray> domain) {
+    return NativeApi::shared().isEnabled(toString(domain));
+  }
+
+  void nativeSetEnabledListener(alias_ref<jclass>, alias_ref<jbyteArray> domain, alias_ref<JEnabledCallback> listener) {
+    EnabledListener enabled;
+    if (listener) {
+      static const auto onEnabled = JEnabledCallback::javaClassStatic()->getMethod<void(jboolean)>("onEnabled");
+      auto callback = std::make_shared<global_ref<JEnabledCallback>>(make_global(listener));
+      enabled = [callback](bool value) { onEnabled(*callback, value ? JNI_TRUE : JNI_FALSE); };
+    }
+    NativeApi::shared().setEnabledListener(toString(domain), std::move(enabled));
+  }
+
+  jint nativeAddBlob(alias_ref<jclass>, jlong ticket, alias_ref<jbyteArray> data) {
+    std::vector<uint8_t> bytes(data->size());
+    if (!bytes.empty())
+      data->getRegion(0, static_cast<jsize>(bytes.size()), reinterpret_cast<jbyte*>(bytes.data()));
+    return NativeApi::shared().addBlob(static_cast<uint64_t>(ticket), std::move(bytes));
+  }
+
+  void nativeSuccess(alias_ref<jclass>, jlong ticket, alias_ref<jbyteArray> json) {
+    NativeApi::shared().succeed(static_cast<uint64_t>(ticket), toString(json));
+  }
+
+  void nativeFailure(alias_ref<jclass>, jlong ticket, alias_ref<jbyteArray> message) {
+    NativeApi::shared().fail(static_cast<uint64_t>(ticket), toString(message));
+  }
+
 } // namespace
 
 void registerNatives() {
@@ -147,6 +218,18 @@ void registerNatives() {
       makeNativeMethod("nativeClosed", nativeClosed),
   });
 
+  auto api = JDebuggerApi::javaClassStatic();
+  api->registerNatives({
+      makeNativeMethod("nativeRegister", nativeRegister),
+      makeNativeMethod("nativeRegisterPlatform", nativeRegisterPlatform),
+      makeNativeMethod("nativeEmit", nativeEmit),
+      makeNativeMethod("nativeIsEnabled", nativeIsEnabled),
+      makeNativeMethod("nativeSetEnabledListener", nativeSetEnabledListener),
+      makeNativeMethod("nativeAddBlob", nativeAddBlob),
+      makeNativeMethod("nativeSuccess", nativeSuccess),
+      makeNativeMethod("nativeFailure", nativeFailure),
+  });
+
   Core& core = Core::shared();
   core.setLogger(log);
   core.routingThread().setTaskWrapper([](const RoutingThread::Task& task) {
@@ -154,6 +237,7 @@ void registerNatives() {
     thread_local ThreadScope scope;
     task();
   });
+  api->getStaticMethod<void()>("install")(api);
 }
 
 } // namespace margelo::nitro::dev::debugger

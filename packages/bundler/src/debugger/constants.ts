@@ -25,7 +25,7 @@ export const ERROR_CODES = ['TargetUnavailable', 'MethodNotFound', 'InvalidParam
 export const PLATFORMS = ['ios', 'android'] as const
 
 /** Domains a tool cannot serve with `Hub.registerDomain`. */
-export const RESERVED_DOMAINS = ['Device', 'Target', 'Hub', 'Log', 'Network', 'ViewTree', 'Screenshot'] as const
+export const RESERVED_DOMAINS = ['Device', 'Target', 'Hub', 'Log', 'Platform', 'Network', 'ViewTree', 'Screenshot'] as const
 
 export const DOMAIN_NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/
 export const CHANNEL_ID_PATTERN = /^[A-Za-z0-9-]{1,32}$/

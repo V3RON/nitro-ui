@@ -21,7 +21,7 @@ public:
   static NativeApi& shared();
 
   bool registerDomain(const std::string& name, Handler handler);
-  bool unregisterDomain(const std::string& name);
+  bool registerPlatformDomain(Handler handler);
   void emit(const std::string& domain, const std::string& event, const std::optional<std::string>& params);
   bool isEnabled(const std::string& domain);
   void setEnabledListener(const std::string& domain, EnabledListener listener);
@@ -32,6 +32,8 @@ public:
 
 private:
   struct State;
+  bool addDomain(const std::string& name, Handler handler);
+
   Core& _core;
   const std::shared_ptr<BlobSink> _blobs;
   const std::shared_ptr<State> _state;

@@ -1,6 +1,7 @@
 #pragma once
 
 #import <Foundation/Foundation.h>
+#import <NitroUIDebugger/DebuggerAPI.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

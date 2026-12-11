@@ -22,6 +22,7 @@ let package = Package(
   platforms: [.iOS(.v16), .macOS(.v13)],
   products: [
     .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"]),
+    .library(name: "NitroUIDebug", targets: ["NitroUIDebug"]),
     .library(name: "NitroUIDebuggerSupport", targets: ["NitroUIDebuggerSupport"])
   ],
   dependencies: [
@@ -29,6 +30,7 @@ let package = Package(
     .package(url: "https://github.com/margelo/simdutf-swift.git", from: "1.1.0", traits: ["UTF8", "UTF16"])
   ],
   targets: [
+    .target(name: "NitroUIDebug"),
     .target(
       name: "NitroUIDebuggerSupport",
       cxxSettings: [
