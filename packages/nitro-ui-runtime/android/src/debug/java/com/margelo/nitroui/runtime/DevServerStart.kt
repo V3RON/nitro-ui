@@ -3,6 +3,7 @@ package com.margelo.nitroui.runtime
 import android.os.Handler
 import android.os.Looper
 import com.facebook.jni.CppException
+import com.margelo.nitro.dev.Debugger
 import com.margelo.nitro.dev.DevBundleLoad
 import com.margelo.nitro.dev.DevErrors
 import com.margelo.nitro.dev.DevSession
@@ -20,6 +21,8 @@ internal object DevServerStart {
   val isLoading: Boolean get() = waiting != null
 
   fun start(activity: NitroActivity) {
+    RuntimeLibrary.preload()
+    Debugger.start(activity, RuntimeLibrary::load)
     val result = finished
     if (result != null) {
       finished = null

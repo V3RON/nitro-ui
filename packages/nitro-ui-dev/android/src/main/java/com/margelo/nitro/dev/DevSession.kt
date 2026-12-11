@@ -48,6 +48,7 @@ object DevSession {
 
   /** Loads both scripts, from the saved bundle if asked or if the server is unreachable. */
   fun load(serverURL: String, useSavedBundle: Boolean): DevBundleLoad {
+    Debugger.connect(serverURL)
     val saved = if (useSavedBundle) SavedBundles.files(serverURL) else null
     if (saved != null) return DevBundleLoad.Ready(serverURL, saved.client, saved.app, fromCache = true)
     try {

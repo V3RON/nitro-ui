@@ -41,7 +41,8 @@ let package = Package(
         .product(name: "NitroUIDebuggerSupport", package: "nitro-ui-core"),
         .product(name: "NitroUIRuntime", package: "nitro-ui-runtime"),
       ] + nitroDependencies,
-      cxxSettings: debuggerSettings
+      cxxSettings: debuggerSettings,
+      linkerSettings: [.linkedFramework("UIKit")]
     ),
     .target(
       name: "\(name)Cxx",

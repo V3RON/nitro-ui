@@ -1,6 +1,6 @@
 #if DEBUG
 import Foundation
-import NitroUIDebugger
+import NitroUIDebugger.Startup
 import NitroUIRuntime
 
 /// Owns the Debug runtime and the selected server across reloads.
@@ -8,7 +8,7 @@ import NitroUIRuntime
 public final class DevSession {
   public static let shared: DevSession = {
     // The debugger hears only about runtimes created after it starts, and a session creates one right away.
-    margelo.nitro.dev.debugger.start()
+    NitroUIDebuggerStartup.start()
     return DevSession()
   }()
 
@@ -38,6 +38,7 @@ public final class DevSession {
   }
 
   private func load(from serverURL: String, useSavedBundle: Bool) {
+    NitroUIDebuggerStartup.connect(toDevServer: serverURL)
     loadTask?.cancel()
     loadGeneration += 1
     let generation = loadGeneration
