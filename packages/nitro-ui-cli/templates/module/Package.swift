@@ -8,8 +8,12 @@ let generated = "nitrogen/generated"
 let nitroDependencies: [Target.Dependency] = [
   .product(name: "NitroModules", package: "nitro-core")
 ]
+let cSettings: [CSetting] = [
+  .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))
+]
 let cxxSettings: [CXXSetting] = [
   .define("DEBUG", .when(configuration: .debug)),
+  .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug)),
   .define("NDEBUG", .when(configuration: .release)),
   .disableWarning("nullability-extension"),
 ]
@@ -53,12 +57,14 @@ let package = Package(
       exclude: excludes(in: ".", keeping: cxxSources),
       sources: cxxSources,
       publicHeadersPath: "\(generated)/shared/c++/include",
+      cSettings: cSettings,
       cxxSettings: cxxSettings + userHeaderSearchPaths(relativeTo: ".")
     ),
     .target(
       name: "\(name)AppleCxx",
       dependencies: [.target(name: "\(name)Cxx")] + nitroDependencies,
       path: "\(generated)/apple/\(name)AppleCxx",
+      cSettings: cSettings,
       cxxSettings: cxxSettings
     ),
     .target(
@@ -67,6 +73,7 @@ let package = Package(
       path: ".",
       exclude: excludes(in: ".", keeping: swiftSources),
       sources: swiftSources,
+      cSettings: cSettings,
       cxxSettings: cxxSettings,
       swiftSettings: [
         // UIKit implementations run synchronously on the host's main thread.
@@ -75,6 +82,7 @@ let package = Package(
         .enableUpcomingFeature("InternalImportsByDefault"),
         .enableUpcomingFeature("MemberImportVisibility"),
         .interoperabilityMode(.Cxx),
+        .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug)),
         .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
         .unsafeFlags([
           "-Xfrontend", "-clang-header-expose-module",
@@ -89,6 +97,7 @@ let package = Package(
       exclude: excludes(in: "\(generated)/apple", keeping: bridgeSources) + ["c++/include"],
       sources: bridgeSources,
       publicHeadersPath: "c++/include",
+      cSettings: cSettings,
       cxxSettings: cxxSettings + userHeaderSearchPaths(relativeTo: "\(generated)/apple") + [
         .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"])
       ]

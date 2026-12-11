@@ -30,7 +30,7 @@ let package = Package(
     .package(url: "https://github.com/margelo/simdutf-swift.git", from: "1.1.0", traits: ["UTF8", "UTF16"])
   ],
   targets: [
-    .target(name: "NitroUIDebug"),
+    .target(name: "NitroUIDebug", swiftSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))]),
     .target(
       name: "NitroUIDebuggerSupport",
       cxxSettings: [

@@ -66,6 +66,8 @@ To run code when a `NitroActivity` is created, implement `com.margelo.nitroui.ru
 
 On iOS, the scaffolded `Package.swift` compiles `cpp/` with the generated C++ when the folder exists.
 
+To serve a [debugger domain](https://nitro-ui.com/docs/debugging/domains), set `nitroUI.debugger` in the module's `package.json`. `cpp` names an `extern "C" void name(void)` function, `swift` a public type that conforms to `NitroDebugIntegration`, such as `Greeter.GreeterDebugger`, and `kotlin` an `object` in `android/src/debug/java` that implements it. All three are optional. Preparation generates the code that calls them when the debugger starts, and Release builds leave it out. Mark the module's other debugger code with `#if NITRO_UI_DEV_TOOLS`, or `if (NitroDebug.ENABLED)` in Kotlin and Java. The scaffolded `Package.swift` defines `NITRO_UI_DEV_TOOLS` in Debug builds, and preparation warns about a module that declares entry points without it.
+
 Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. If you move a workspace dependency, update the app's workspace pattern and run `bun install`. To include local modules by path, set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
 ```json

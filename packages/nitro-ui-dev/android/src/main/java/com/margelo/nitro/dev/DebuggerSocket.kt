@@ -47,6 +47,7 @@ internal object DebuggerSocket : DebuggerWebSocket.Listener {
   override fun opened(connection: DebuggerWebSocket) = post {
     if (connection.dropped) return@post
     lastFailure = null
+    Debugger.registerIntegrations()
     connection.core = DebuggerNative.nativeOpened(connection.id, connection.url.utf8())
     if (connection.core == 0L) return@post
     retryMillis = RETRY_MILLIS

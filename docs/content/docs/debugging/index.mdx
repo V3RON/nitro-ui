@@ -39,7 +39,7 @@ You get the messages logged while the command runs. Earlier ones aren't replayed
 
 ## Inspect and change MMKV storage
 
-Apps that use [`nitro-mmkv`](/docs/storage) serve an `MMKV` domain once they open their first store. List the stores, then pass a store's `id` to the other methods.
+Apps that use [`nitro-mmkv`](/docs/storage) serve an `MMKV` domain for the stores they've opened. List the stores, then pass a store's `id` to the other methods.
 
 ```sh
 bun run nitro-ui debug call MMKV.listInstances
@@ -102,4 +102,4 @@ Add this to `app.json` and restart the dev server.
 
 ## Release builds
 
-Release builds don't include the debugger. A Release app never connects, and the [debugger functions](/docs/debugging/domains) that your code or libraries call do nothing.
+Release builds don't include the debugger, and libraries [leave their debugger code out](/docs/debugging/domains#add-a-domain-to-a-native-module). A Release app never connects, and any debugger functions your code still calls do nothing.

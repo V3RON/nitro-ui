@@ -1,5 +1,7 @@
 #include <NitroUIDebugger/DebuggerNatives.hpp>
 
+#include <NitroUIDebugger/Debugger.hpp>
+
 #include "Core.hpp"
 #include "NativeApi.hpp"
 
@@ -117,6 +119,7 @@ namespace {
   }
 
   jlong nativeOpened(alias_ref<jclass>, jlong socket, alias_ref<jbyteArray> url) {
+    registerIntegrations();
     return static_cast<jlong>(Core::shared().transportOpened(std::make_shared<SocketTransport>(socket), toString(url)));
   }
 

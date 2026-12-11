@@ -4,6 +4,7 @@ import { readAppConfig } from './appConfig'
 import { writeAppPackage } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
+import { warnAboutMissingDevTools } from './modulePackage'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
@@ -16,6 +17,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
   const provider = packageDirectory(providerName, providerRoot)
   const modules = await discoverModules(root, config.modules)
+  await warnAboutMissingDevTools(modules)
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)
   // Xcode doesn't run on Windows, and the Swift package links include file links that need Developer Mode there.

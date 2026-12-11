@@ -50,8 +50,8 @@ small. Data is unencrypted and scoped to the app.
 
 ## Inspect a Debug app's storage
 
-Use the debugger's `MMKV` domain after the app opens its first store. Pass the
-store ID returned by `MMKV.listInstances` to the other methods.
+Use the debugger's `MMKV` domain to inspect the stores the app has opened. Pass
+the store ID returned by `MMKV.listInstances` to the other methods.
 
 | Method | Params | Result |
 | --- | --- | --- |

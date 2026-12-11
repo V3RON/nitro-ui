@@ -7,19 +7,23 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.edit
+import com.margelo.nitro.core.NitroDebugIntegration
 import java.net.URI
 import java.util.UUID
 
 /** Connects a Debug app to the debugger of its dev server. */
 object Debugger {
   private var started = false
+  private var pendingIntegrations = emptyList<NitroDebugIntegration>()
 
   /**
    * Call it on the main thread while [activity] is visible. [loadLibrary] loads the native library, which holds the
-   * debugger's core, and runs in the background. Further calls do nothing.
+   * debugger's core, and runs in the background. [integrations] register when the debugger first reaches a dev server.
+   * Further calls do nothing.
    */
-  fun start(activity: Activity, loadLibrary: () -> Unit) {
+  fun start(activity: Activity, loadLibrary: () -> Unit, integrations: List<NitroDebugIntegration> = emptyList()) {
     if (started) return
     started = true
     activity.application.registerActivityLifecycleCallbacks(ForegroundCallbacks(activity, DebuggerSocket::setForeground))
@@ -28,6 +32,19 @@ object Debugger {
       loadLibrary()
       PlatformDebugDomain.start(context)
       setIdentity(context)
+      pendingIntegrations = integrations
+    }
+  }
+
+  internal fun registerIntegrations() {
+    val integrations = pendingIntegrations
+    pendingIntegrations = emptyList()
+    for (integration in integrations) {
+      try {
+        integration.register()
+      } catch (error: Throwable) {
+        Log.w(LOG_TAG, "A debugger integration threw.", error)
+      }
     }
   }
 

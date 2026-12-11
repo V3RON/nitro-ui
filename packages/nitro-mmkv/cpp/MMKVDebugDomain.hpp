@@ -14,6 +14,7 @@ class MMKVDebugInstance {
 public:
   enum class Type { Unknown, Boolean, Buffer, String, Number };
 
+  static void registerDomain();
   static MMKVDebugInstance* open(const std::string& id, MMKVStore& store);
 
   std::unique_lock<std::mutex> lock() {

@@ -1,6 +1,11 @@
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeChanged } from './files'
+import { debuggerRegistrar, readDebuggerIntegrations } from './modulePackage'
 import type { NativeModule } from './nativeModules'
+
+const swiftRegistrar = 'nitro_ui_register_swift_debugger_integrations'
+const debuggerDefine = '.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))'
 
 export async function writeAppPackage(root: string, modules: NativeModule[]): Promise<void> {
   const packages = [
@@ -13,6 +18,31 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
   for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })
   const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)
   const products = packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`)
+  const integrations = await readDebuggerIntegrations(modules)
+  const functions = integrations.flatMap(({ cpp }) => cpp === undefined ? [] : [cpp])
+  const swiftIntegrations = integrations.flatMap(({ module, swift }) => swift === undefined ? [] : [{ module: module, type: swift }])
+  let debuggerTarget = ''
+  if (swiftIntegrations.length > 0) {
+    functions.push(swiftRegistrar)
+    dependencies.push('    .package(path: "../native/nitro-ui-core")')
+    products.push('        .target(name: "NitroUIAppDebugger")')
+    const integrationProducts = swiftIntegrations.map(({ module }) => `        .product(name: "${module.name}", package: "${module.wrapper}")`)
+    integrationProducts.unshift('        .product(name: "NitroUIDebug", package: "nitro-ui-core")')
+    debuggerTarget = `,
+    .target(
+      name: "NitroUIAppDebugger",
+      dependencies: [
+${integrationProducts.join(',\n')}
+      ],
+      path: "Debugger",
+      swiftSettings: [
+        ${debuggerDefine},
+        .interoperabilityMode(.Cxx),
+        .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
+      ]
+    )`
+  }
+  const cxxSettings = functions.length > 0 ? `,\n      cxxSettings: [${debuggerDefine}]` : ''
   const manifest = `
 // swift-tools-version: 6.4
 import PackageDescription
@@ -31,15 +61,15 @@ ${dependencies.join(',\n')}
 ${products.join(',\n')}
       ],
       path: "Sources",
-      publicHeadersPath: "include"
-    )
+      publicHeadersPath: "include"${cxxSettings}
+    )${debuggerTarget}
   ],
   cxxLanguageStandard: .cxx20
 )
 `.trim()
   const includes = modules.map((module) => `#include <${module.name}/${module.name}Autolinking.hpp>`)
   const registrations = modules.map((module) => `    margelo::nitro::${module.namespace}::registerHybridClasses();`)
-  const source = `
+  let source = `
 #include "NitroUIApp.h"
 #include <mutex>
 ${includes.join('\n')}
@@ -51,6 +81,7 @@ ${registrations.join('\n')}
   });
 }
 `.trim()
+  if (functions.length > 0) source += `\n\n${debuggerRegistrar(functions)}`
   const header = `
 #pragma once
 #ifdef __cplusplus
@@ -68,4 +99,28 @@ void nitroUIRegisterAppModules(void);
   await writeChanged(manifestPath, `${manifest}\n`)
   await writeChanged(sourcePath, `${source}\n`)
   await writeChanged(headerPath, `${header}\n`)
+  const debuggerDirectory = join(directory, 'Debugger')
+  if (swiftIntegrations.length === 0) {
+    await rm(debuggerDirectory, { recursive: true, force: true })
+    return
+  }
+  const imports = ['NitroUIDebug', ...swiftIntegrations.map(({ module }) => module.name)].toSorted()
+  const types = swiftIntegrations.map(({ type }) => `    ${type}.self,`)
+  const swift = `
+#if NITRO_UI_DEV_TOOLS
+${imports.map((name) => `internal import ${name}`).join('\n')}
+
+@_cdecl("${swiftRegistrar}")
+public func nitroUIRegisterSwiftDebuggerIntegrations() {
+  let integrations: [any NitroDebugIntegration.Type] = [
+${types.join('\n')}
+  ]
+  for integration in integrations {
+    integration.register()
+  }
+}
+#endif
+`.trim()
+  const swiftPath = join(debuggerDirectory, 'NitroUIAppDebugger.swift')
+  await writeChanged(swiftPath, `${swift}\n`)
 }

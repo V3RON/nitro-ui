@@ -146,33 +146,30 @@ namespace {
 
 MMKVDebugInstance::MMKVDebugInstance(const std::string& id, MMKVStore& store) : _handle(id, store, this) {}
 
-MMKVDebugInstance* MMKVDebugInstance::open(const std::string& id, MMKVStore& store) {
+void MMKVDebugInstance::registerDomain() {
   const auto* api = debuggerApi();
   if (api == nullptr)
-    return nullptr;
+    return;
 
-  static const bool registered = [api] {
-    const int result = api->register_domain(domain, [](void*, const char* method, const char* params, nd_reply_fn reply, void* context) {
-      try {
-        const std::string json = request(method, params);
-        reply(context, json.c_str(), nullptr);
-      } catch (const std::invalid_argument& error) {
-        const std::string message = std::string("InvalidParams: ") + error.what();
-        reply(context, nullptr, message.c_str());
-      } catch (const std::exception& error) {
-        reply(context, nullptr, error.what());
-      }
-    }, nullptr);
-    if (result == 0) {
-      api->set_enabled_listener(domain, [](void*, int enabled) {
-        Registry::shared().enabled.store(enabled != 0, std::memory_order_relaxed);
-      }, nullptr);
+  const int result = api->register_domain(domain, [](void*, const char* method, const char* params, nd_reply_fn reply, void* context) {
+    try {
+      const std::string json = request(method, params);
+      reply(context, json.c_str(), nullptr);
+    } catch (const std::invalid_argument& error) {
+      const std::string message = std::string("InvalidParams: ") + error.what();
+      reply(context, nullptr, message.c_str());
+    } catch (const std::exception& error) {
+      reply(context, nullptr, error.what());
     }
-    return result == 0;
-  }();
-  if (!registered)
-    return nullptr;
+  }, nullptr);
+  if (result == 0) {
+    api->set_enabled_listener(domain, [](void*, int enabled) {
+      Registry::shared().enabled.store(enabled != 0, std::memory_order_relaxed);
+    }, nullptr);
+  }
+}
 
+MMKVDebugInstance* MMKVDebugInstance::open(const std::string& id, MMKVStore& store) {
   auto& registry = Registry::shared();
   const std::lock_guard lock(registry.mutex);
   auto& instance = registry.instances[id];
@@ -329,5 +326,9 @@ std::string MMKVDebugInstance::get(const std::string& key, Type requested) {
 }
 
 } // namespace margelo::nitro::storage
+
+extern "C" void nitro_mmkv_debugger_register(void) {
+  margelo::nitro::storage::MMKVDebugInstance::registerDomain();
+}
 
 #endif

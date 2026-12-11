@@ -5,6 +5,7 @@
 
 #include "Transport.hpp"
 #include "Types.hpp"
+#include <NitroUIDebugger/Debugger.hpp>
 
 #include <cerrno>
 #include <cstdint>
@@ -323,6 +324,7 @@ NSURL* webSocketURL(NSString* string) {
   if (connection == nil || connection->_task != task)
     return;
   _lastFailure = nil;
+  margelo::nitro::dev::debugger::registerIntegrations();
   auto transport = std::make_shared<SocketTransport>(self, connection);
   connection->_connection = _core->transportOpened(std::move(transport), connection->_url.UTF8String);
   if (connection->_connection == 0)

@@ -33,6 +33,7 @@ let package = Package(
       exclude: excludes(keeping: sources) + ["\(publicHeaders)/module.modulemap"],
       sources: sources,
       publicHeadersPath: publicHeaders,
+      cSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))],
       cxxSettings: [
         .define("DEBUG", .when(configuration: .debug)),
         .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug)),
@@ -42,7 +43,8 @@ let package = Package(
         .headerSearchPath("\(generated)/shared/c++/include"),
         // MMKVCore compiles its Apple API as Objective-C++, including the key overloads.
         .unsafeFlags(["-x", "objective-c++"]),
-      ]
+      ],
+      swiftSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))]
     ),
   ],
   cxxLanguageStandard: .cxx20

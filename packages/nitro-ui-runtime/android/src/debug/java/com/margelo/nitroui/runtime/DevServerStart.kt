@@ -22,7 +22,7 @@ internal object DevServerStart {
 
   fun start(activity: NitroActivity) {
     RuntimeLibrary.preload()
-    Debugger.start(activity, RuntimeLibrary::load)
+    Debugger.start(activity, RuntimeLibrary::load, debuggerIntegrations)
     val result = finished
     if (result != null) {
       finished = null

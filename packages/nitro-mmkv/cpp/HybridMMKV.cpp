@@ -65,7 +65,7 @@ void HybridMMKV::set(const std::string& key, const std::variant<bool, ArrayBuffe
   std::string encodedKey;
   const auto nativeKey = encodeMMKVString(key, encodedKey);
 #ifdef NITRO_UI_DEV_TOOLS
-  const auto guard = _debug ? _debug->lock() : std::unique_lock<std::mutex>();
+  const auto guard = _debug->lock();
 #endif
   const bool saved = std::visit([&](const auto& payload) {
     using Payload = std::decay_t<decltype(payload)>;
@@ -94,11 +94,9 @@ void HybridMMKV::set(const std::string& key, const std::variant<bool, ArrayBuffe
     throw std::runtime_error("Could not write to MMKV.");
   }
 #ifdef NITRO_UI_DEV_TOOLS
-  if (_debug) {
-    using Type = MMKVDebugInstance::Type;
-    constexpr Type types[] = {Type::Boolean, Type::Buffer, Type::String, Type::Number};
-    _debug->didSet(key, types[value.index()]);
-  }
+  using Type = MMKVDebugInstance::Type;
+  constexpr Type types[] = {Type::Boolean, Type::Buffer, Type::String, Type::Number};
+  _debug->didSet(key, types[value.index()]);
 #endif
 }
 
@@ -151,11 +149,11 @@ bool HybridMMKV::remove(const std::string& key) {
   std::string encodedKey;
   const auto nativeKey = encodeMMKVString(key, encodedKey);
 #ifdef NITRO_UI_DEV_TOOLS
-  const auto guard = _debug ? _debug->lock() : std::unique_lock<std::mutex>();
+  const auto guard = _debug->lock();
 #endif
   const bool removed = _store.removeValueForKey(nativeKey);
 #ifdef NITRO_UI_DEV_TOOLS
-  if (_debug && removed)
+  if (removed)
     _debug->didRemove(key);
 #endif
   return removed;
@@ -175,12 +173,11 @@ std::vector<std::string> HybridMMKV::getAllKeys() {
 
 void HybridMMKV::clearAll() {
 #ifdef NITRO_UI_DEV_TOOLS
-  const auto guard = _debug ? _debug->lock() : std::unique_lock<std::mutex>();
+  const auto guard = _debug->lock();
 #endif
   _store.clearAll();
 #ifdef NITRO_UI_DEV_TOOLS
-  if (_debug)
-    _debug->didClear();
+  _debug->didClear();
 #endif
 }
 

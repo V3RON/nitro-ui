@@ -1,17 +1,18 @@
 import { join } from 'node:path'
 import { z } from 'zod'
 import { writeChanged } from './files'
+import { debuggerRegistrar, readDebuggerIntegrations, readModulePackage } from './modulePackage'
 import { nativePackages } from './nativePackages'
 import type { NativeModule } from './nativeModules'
-import { packageDirectory, readPackageManifest } from './packageDirectory'
+import { packageDirectory } from './packageDirectory'
 
 const versionSchema = z.object({ version: z.string() })
-const initializerName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/, 'Use the fully qualified name of a Kotlin object.')
-const modulePackageSchema = z.object({
-  nitroUI: z.object({
-    android: z.object({ activityInitializer: initializerName.optional() }).optional(),
-  }).optional(),
-})
+
+function kotlinListEntry(qualifiedName: string): string {
+  const segments = qualifiedName.split('.')
+  const escaped = segments.map((segment) => `\`${segment}\``)
+  return `  ${escaped.join('.')},`
+}
 
 function cmakeString(value: string): string {
   const slashes = value.replaceAll('\\', '/')
@@ -40,16 +41,9 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     const exists = await generatedFile.exists()
     if (exists === false) continue
     androidModules.push(module)
-    const packagePath = join(module.directory, 'package.json')
-    const packageContents = await readPackageManifest(packagePath)
-    const modulePackage = modulePackageSchema.parse(packageContents)
-    const initializer = modulePackage.nitroUI?.android?.activityInitializer
-    if (initializer !== undefined) {
-      const segments = initializer.split('.')
-      const escaped = segments.map((segment) => `\`${segment}\``)
-      const qualifiedName = escaped.join('.')
-      initializers.push(`  ${qualifiedName},`)
-    }
+    const modulePackage = await readModulePackage(module)
+    const initializer = modulePackage?.android?.activityInitializer
+    if (initializer !== undefined) initializers.push(kotlinListEntry(initializer))
   }
   const initializerLines = [
     'package com.margelo.nitroui.runtime',
@@ -61,6 +55,20 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const initializerSource = initializerLines.join('\n')
   const initializerPath = join(directory, 'kotlin/NitroUIActivityInitializers.kt')
   await writeChanged(initializerPath, `${initializerSource}\n`)
+  const integrations = await readDebuggerIntegrations(androidModules)
+  const kotlinIntegrations = integrations.flatMap(({ kotlin }) => kotlin === undefined ? [] : [kotlinListEntry(kotlin)])
+  const integrationLines = [
+    'package com.margelo.nitroui.runtime',
+    '',
+    'import com.margelo.nitro.core.NitroDebugIntegration',
+    '',
+    'internal val debuggerIntegrations = listOf<NitroDebugIntegration>(',
+    ...kotlinIntegrations,
+    ')',
+  ]
+  const integrationSource = integrationLines.join('\n')
+  const integrationPath = join(directory, 'kotlin-debug/NitroUIDebuggerIntegrations.kt')
+  await writeChanged(integrationPath, `${integrationSource}\n`)
   const bundlerDirectory = packageDirectory('nitro-ui-bundler', frameworkDirectory)
   const metadata = {
     projectRoot: root,
@@ -108,6 +116,10 @@ add_library(${name} STATIC)
 include("${path}/nitrogen/generated/android/${name}+autolinking.cmake")
 target_include_directories(${name} PUBLIC "${path}/nitrogen/generated/shared/c++/include" "${path}/nitrogen/generated/android/c++/include" "${path}/nitrogen/generated/android/include" "${path}/cpp" "${path}/android/src/main/cpp/include")
 target_link_libraries(${name} NitroUICore NitroUINetworking NitroUIRenderer NitroUINavigation)
+if(NITRO_UI_DEV_TOOLS)
+  target_compile_definitions(${name} PRIVATE NITRO_UI_DEV_TOOLS)
+  target_link_libraries(${name} NitroUIDebuggerSupport \${CMAKE_DL_LIBS})
+endif()
 file(GLOB_RECURSE ${name}_SOURCES CONFIGURE_DEPENDS "${path}/cpp/*.cpp" "${path}/android/src/main/cpp/*.cpp")
 if(${name}_SOURCES)
   target_sources(${name} PRIVATE \${${name}_SOURCES})
@@ -124,7 +136,7 @@ target_link_libraries(NitroUIRuntime PRIVATE ${name})
   const modulesPath = join(directory, 'modules.cmake')
   const moduleContents = sourceLines.join('\n')
   await writeChanged(modulesPath, `${moduleContents}\n`)
-  const registration = `
+  let registration = `
 #include "NitroUIAppOnLoad.hpp"
 ${includes.join('\n')}
 
@@ -132,6 +144,8 @@ void nitroUIRegisterAppNatives() {
 ${registrations.join('\n')}
 }
 `.trim()
+  const cppIntegrations = integrations.flatMap(({ cpp }) => cpp === undefined ? [] : [cpp])
+  if (cppIntegrations.length > 0) registration += `\n\n${debuggerRegistrar(cppIntegrations)}`
   const sourcePath = join(directory, 'NitroUIAppOnLoad.cpp')
   await writeChanged(sourcePath, `${registration}\n`)
   const headerPath = join(directory, 'NitroUIAppOnLoad.hpp')

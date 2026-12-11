@@ -128,6 +128,23 @@ Set `nitroUI.android.activityInitializer` in the **module’s** `package.json` t
 
 Run `bun run nitro-ui prepare` from the app directory and rebuild Android. Preparation adds the object to the initializer list used by `NitroActivity`. If you host Hermes outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` yourself before evaluating JavaScript. [MMKV initializer](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-mmkv/android/src/main/java/com/margelo/nitro/storage/StorageModule.kt) · [Local storage guide](/docs/storage)
 
+## Add debugger support
+
+A module can serve a [debugger domain](/docs/debugging/domains) so that `nitro-ui debug` can look inside it. Name its entry points under `nitroUI.debugger` in the module's `package.json`, next to `nitroUI.android`.
+
+```json title="Modules/Greeter/package.json (excerpt)"
+{
+  "nitroUI": {
+    "debugger": {
+      "swift": "Greeter.GreeterDebugger",
+      "kotlin": "com.margelo.nitro.app.greeter.GreeterDebugger"
+    }
+  }
+}
+```
+
+The entry points run when the debugger starts, and Release builds leave them out. [Write the code for each language](/docs/debugging/domains#add-a-domain-to-a-native-module).
+
 ## Measure a native view
 
 A module can also add a native view that React mounts with `registerView`. NitroUI's navigation views are built this way, outside the renderer package. [SharedElement on iOS](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-navigation/Sources/NitroUINavigation/HybridNavigationSharedElement.swift) · [SharedElement on Android](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-navigation/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationSharedElement.kt)

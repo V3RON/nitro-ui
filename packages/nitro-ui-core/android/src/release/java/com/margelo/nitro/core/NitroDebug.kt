@@ -9,6 +9,12 @@ package com.margelo.nitro.core
  * routing thread, which has no Looper. Dispatch slow work or UI work to the appropriate thread.
  */
 object NitroDebug {
+  /**
+   * True in Debug builds. The compiler leaves `if (NitroDebug.ENABLED) { ... }` out of Release builds, so use it
+   * around debugger code on hot paths.
+   */
+  const val ENABLED: Boolean = false
+
   fun interface Handler {
     /** Handles a full method name and JSON params (`null` if omitted). Thrown errors fail the reply. */
     fun handle(method: String, params: String, reply: Reply)

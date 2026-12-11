@@ -69,20 +69,71 @@ setEnabledListener('AcmeStats', (enabled) => {
 })
 ```
 
+## Add a domain to a native module
+
+Release builds shouldn't carry your debugger code, so a module keeps it apart from the rest: you name its entry points in `package.json` and mark the code that Release builds leave out.
+
+### Name the entry points
+
+```json title="package.json"
+{
+  "nitroUI": {
+    "debugger": {
+      "cpp": "acme_counter_debugger_register",
+      "swift": "AcmeLocale.LocaleDebugger",
+      "kotlin": "com.margelo.nitro.app.acmelocale.LocaleDebugger"
+    }
+  }
+}
+```
+
+Use the keys you need. Each one is where you register your domains:
+
+| Key | Names | Runs on |
+| --- | --- | --- |
+| `cpp` | An `extern "C" void name(void)` function | iOS and Android |
+| `swift` | A public type that conforms to `NitroDebugIntegration`, starting with its module name | iOS |
+| `kotlin` | An `object` that implements `NitroDebugIntegration` | Android |
+
+Run `bun run nitro-ui prepare` and rebuild after changing them.
+
+Entry points run when the debugger starts, which is when the app first connects to a dev server's debugger. Each runs once, on a background thread. They never run in Release builds, or while `app.json` [turns the debugger off](/docs/debugging#turn-the-debugger-off). Your module may have been in use for a while by then, so answer requests from its current state.
+
+### Mark the debugger code
+
+| Language | Debugger code goes |
+| --- | --- |
+| C, C++, Objective-C and Objective-C++ | Inside `#if NITRO_UI_DEV_TOOLS` |
+| Swift | Inside `#if NITRO_UI_DEV_TOOLS` |
+| Kotlin and Java | In `android/src/debug/java`, or inside `if (NitroDebug.ENABLED)` |
+
+Put the whole contents of a debugger file inside the `#if`. In code that ships, wrap each call into the debugger.
+
+On iOS, your module's `Package.swift` defines the flag for Debug builds. `nitro-ui module` writes that for you. In a module that doesn't have it yet, add these settings to its targets:
+
+```swift
+cSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))],
+cxxSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))],
+swiftSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))]
+```
+
+Android needs no setup.
+
 ## Swift
 
 In your module's `Package.swift`, add `.package(path: "../nitro-ui-core")` to the package dependencies and `.product(name: "NitroUIDebug", package: "nitro-ui-core")` to the dependencies of your Swift target.
 
 This domain returns the current locale and sends an event when it changes:
 
-```swift title="ios/LocaleDebugDomain.swift"
+```swift title="ios/LocaleDebugger.swift"
+#if NITRO_UI_DEV_TOOLS
 internal import Foundation
-internal import NitroUIDebug
+public import NitroUIDebug
 
-enum LocaleDebugDomain {
+public enum LocaleDebugger: NitroDebugIntegration {
   private static let domain = "AcmeLocale"
 
-  static let start: Void = {
+  public static func register() {
     let registered = NitroDebug.registerDomain(domain) { method, _, reply in
       guard method == "AcmeLocale.get" else {
         reply.failure("MethodNotFound: \(method)")
@@ -99,18 +150,28 @@ enum LocaleDebugDomain {
         NitroDebug.emit(domain, "changed", json)
       }
     }
-  }()
+  }
 
   private static func localeJSON() throws -> String {
     let data = try JSONSerialization.data(withJSONObject: ["locale": Locale.current.identifier])
     return String(decoding: data, as: UTF8.self)
   }
 }
+#endif
 ```
 
-Run `_ = LocaleDebugDomain.start` from the initializer of your HybridObject.
+To send an event from your module's own code, wrap the call:
 
-A domain lasts as long as the app process, across JavaScript reloads. `registerDomain` returns `false` if the name is taken, reserved or invalid, and in Release builds.
+```swift
+func clear() throws {
+  items.removeAll()
+  #if NITRO_UI_DEV_TOOLS
+  NitroDebug.emit("AcmeCache", "cleared")
+  #endif
+}
+```
+
+A domain lasts as long as the app process, across JavaScript reloads. `registerDomain` returns `false` if the name is taken, reserved or invalid.
 
 Handlers run one at a time on the debugger's thread. Move slow work and UI work to another queue, and call `reply.success` or `reply.failure` from there when you're done. A handler that throws fails the request.
 
@@ -118,43 +179,50 @@ To react when tools start or stop listening, use `NitroDebug.setEnabledListener`
 
 ## Kotlin
 
-Your module's Kotlin sources can use `NitroDebug` without adding a dependency.
+Your module's Kotlin sources can use `NitroDebug` without adding a dependency. Put the entry point in `android/src/debug/java`:
 
-```kotlin title="android/src/main/java/com/margelo/nitro/app/locale/LocaleDebugDomain.kt"
-package com.margelo.nitro.app.locale
+```kotlin title="android/src/debug/java/com/margelo/nitro/app/acmelocale/LocaleDebugger.kt"
+package com.margelo.nitro.app.acmelocale
 
 import com.margelo.nitro.core.NitroDebug
+import com.margelo.nitro.core.NitroDebugIntegration
 import java.util.Locale
 import org.json.JSONObject
 
-object LocaleDebugDomain {
-  private const val DOMAIN = "AcmeLocale"
-
-  private val registered by lazy {
-    NitroDebug.registerDomain(DOMAIN) { method, _, reply ->
+object LocaleDebugger : NitroDebugIntegration {
+  override fun register() {
+    NitroDebug.registerDomain("AcmeLocale") { method, _, reply ->
       when (method) {
-        "AcmeLocale.get" -> reply.success(localeJSON())
+        "AcmeLocale.get" -> reply.success(
+          JSONObject().put("locale", Locale.getDefault().toLanguageTag()).toString()
+        )
         else -> reply.failure("MethodNotFound: $method")
       }
     }
   }
-
-  fun start() {
-    registered
-  }
-
-  fun localeChanged() {
-    if (NitroDebug.isEnabled(DOMAIN)) NitroDebug.emit(DOMAIN, "changed", localeJSON())
-  }
-
-  private fun localeJSON(): String =
-    JSONObject().put("locale", Locale.getDefault().toLanguageTag()).toString()
 }
 ```
 
-Call `LocaleDebugDomain.start()` when your HybridObject is created, and `localeChanged()` from whatever notices the change.
+To send an event from your module's own code, check `NitroDebug.ENABLED`. It's a constant, so the compiler drops the whole block from Release builds:
 
-A domain lasts as long as the app process, across JavaScript reloads. `registerDomain` returns `false` if the name is taken, reserved or invalid, and in Release builds.
+```kotlin
+fun clear() {
+  items.clear()
+  if (NitroDebug.ENABLED) NitroDebug.emit("AcmeCache", "cleared")
+}
+```
+
+Java works the same way:
+
+```java
+if (NitroDebug.ENABLED) {
+  NitroDebug.INSTANCE.emit("AcmeCache", "cleared", null);
+}
+```
+
+The block still has to compile in Release. Inside it, use `NitroDebug` and code from `android/src/main`. Nothing from `android/src/debug` exists there, including your entry point. A helper in `android/src/main` that only the block calls still ships, so write that code inside the block.
+
+A domain lasts as long as the app process, across JavaScript reloads. `registerDomain` returns `false` if the name is taken, reserved or invalid.
 
 Handlers run one at a time on the debugger's thread, which has no `Looper`. Move slow work and UI work to another thread, and call `reply.success` or `reply.failure` from there when you're done. A handler that throws fails the request.
 
@@ -165,6 +233,8 @@ To react when tools start or stop listening, use `NitroDebug.setEnabledListener`
 Copy `nitro_debug.h` into your module's `cpp/` folder. You find it in `node_modules/nitro-ui-core/Sources/NitroUIDebuggerSupport/include/NitroUIDebugger/`. Your code needs only that header: it looks the debugger up with `dlsym` while the app runs, so there's no package or link dependency to add. The [`MMKV` domain](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-mmkv/cpp/MMKVDebugDomain.cpp) finds the debugger the same way, and also links `NitroUIDebuggerSupport` from `nitro-ui-core` to read and write JSON.
 
 ```cpp title="cpp/CounterDebugDomain.cpp"
+#if NITRO_UI_DEV_TOOLS
+
 #include "nitro_debug.h"
 
 #include <atomic>
@@ -199,22 +269,39 @@ void handle(void*, const char* method, const char*, nd_reply_fn reply, void* con
 
 } // namespace
 
-void startCounterDebugDomain() {
+extern "C" void acme_counter_debugger_register(void) {
   if (const nd_api_v1* api = debuggerApi()) {
     api->register_domain("AcmeCounter", handle, nullptr);
   }
 }
 
-void incrementCounter() {
-  count++;
+void counterDidChange(int value) {
+  count = value;
   const nd_api_v1* api = debuggerApi();
   if (api != nullptr && api->is_enabled("AcmeCounter")) {
     api->emit("AcmeCounter", "changed", countJSON().c_str());
   }
 }
+
+#endif
 ```
 
-Call `startCounterDebugDomain()` when your module is first used, such as from your HybridObject's constructor. `debuggerApi()` returns null in Release builds. `register_domain` returns `-1` if the name is taken, reserved or invalid.
+Call into it from your module's own code inside the same `#if`:
+
+```cpp
+#if NITRO_UI_DEV_TOOLS
+void counterDidChange(int value);
+#endif
+
+void HybridCounter::increment() {
+  _count++;
+#if NITRO_UI_DEV_TOOLS
+  counterDidChange(_count);
+#endif
+}
+```
+
+`register_domain` returns `-1` if the name is taken, reserved or invalid.
 
 Call `reply` exactly once for each request, from any thread. The strings passed to your handler are valid only until it returns, so copy what you need before you reply later. Handlers run on the debugger's thread, so don't block it.
 
@@ -252,7 +339,7 @@ Events can't carry binary data, and neither can domains served from C or C++.
 
 ## Release builds
 
-You can leave your debugger code in place. In Release builds the JavaScript, Swift and Kotlin functions do nothing: `registerDomain` registers nothing and `sendBlob` returns `-1`. In C and C++ the lookup finds no debugger.
+Release builds compile none of the native code you [mark](#mark-the-debugger-code), and run none of your entry points. You can leave your JavaScript in place: there `registerDomain` registers nothing and `sendBlob` returns `-1`.
 
 ## Limits
 

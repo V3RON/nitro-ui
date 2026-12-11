@@ -19,6 +19,9 @@
   "nitroUI": {
     "android": {
       "activityInitializer": "com.margelo.nitro.storage.StorageModule"
+    },
+    "debugger": {
+      "cpp": "nitro_mmkv_debugger_register"
     }
   },
   "module": "src/index.ts",

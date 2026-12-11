@@ -110,9 +110,11 @@ android {
     sourceSets[variant].java.srcDir(packageDirectory("nitro-ui-core").resolve("android/src/$variant/java"))
   }
   sourceSets["debug"].java.apply {
+    srcDir(configDirectory.resolve("kotlin-debug"))
     val directory = packageDirectory("nitro-ui-dev")
     srcDir(directory.resolve("android/src/main/java"))
     srcDir(directory.resolve("nitrogen/generated/android/kotlin"))
+    for (moduleDirectory in moduleDirectories) srcDir(moduleDirectory.resolve("android/src/debug/java"))
   }
   sourceSets["main"].java.apply {
     srcDir(configDirectory.resolve("kotlin"))

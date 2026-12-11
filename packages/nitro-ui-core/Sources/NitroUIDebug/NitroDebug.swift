@@ -1,5 +1,5 @@
 public import Foundation
-#if DEBUG
+#if NITRO_UI_DEV_TOOLS
 internal import os
 #endif
 
@@ -14,7 +14,7 @@ public enum NitroDebug {
 
   /// Answers a request from any thread. Only the first answer counts.
   public struct Reply: Sendable {
-    #if DEBUG
+    #if NITRO_UI_DEV_TOOLS
     private let backend: any Backend
     private let ticket: UInt64
 
@@ -27,7 +27,7 @@ public enum NitroDebug {
 
     /// Answers with a result encoded as JSON.
     public func success(_ json: String = "null") {
-      #if DEBUG
+      #if NITRO_UI_DEV_TOOLS
       backend.succeed(ticket, json)
       #endif
     }
@@ -35,7 +35,7 @@ public enum NitroDebug {
     /// Answers with an error. Start the message with `InvalidParams: `, `MethodNotFound: `,
     /// `TargetUnavailable: ` or `Timeout: ` to select the corresponding error code.
     public func failure(_ message: String) {
-      #if DEBUG
+      #if NITRO_UI_DEV_TOOLS
       backend.fail(ticket, message)
       #endif
     }
@@ -43,7 +43,7 @@ public enum NitroDebug {
     /// Copies data into the pending reply. Include `{ "channel": index }` in the result.
     /// Returns -1 if the reply was sent, already has 64 blobs, or the debugger is unavailable.
     public func sendBlob(_ data: Data) -> Int {
-      #if DEBUG
+      #if NITRO_UI_DEV_TOOLS
       backend.addBlob(ticket, data)
       #else
       -1
@@ -55,7 +55,7 @@ public enum NitroDebug {
   /// Returns false if the name is taken, reserved or invalid, and always in Release builds.
   @discardableResult
   public static func registerDomain(_ name: String, handler: @escaping Handler) -> Bool {
-    #if DEBUG
+    #if NITRO_UI_DEV_TOOLS
     let (backend, kept) = state.withLock { state -> ((any Backend)?, Bool) in
       guard state.backend == nil, isAvailableName(name), !state.domains.contains(where: { $0.name == name }) else {
         return (state.backend, false)
@@ -71,14 +71,14 @@ public enum NitroDebug {
 
   /// Sends `<domain>.<event>` with optional JSON params to tools that enabled the domain.
   public static func emit(_ domain: String, _ event: String, _ json: String? = nil) {
-    #if DEBUG
+    #if NITRO_UI_DEV_TOOLS
     installedBackend?.emit(domain, event, json)
     #endif
   }
 
   /// Whether any connected tool enabled the domain.
   public static func isEnabled(_ domain: String) -> Bool {
-    #if DEBUG
+    #if NITRO_UI_DEV_TOOLS
     installedBackend?.isEnabled(domain) ?? false
     #else
     false
@@ -88,7 +88,7 @@ public enum NitroDebug {
   /// Sets the listener for transitions between zero and one or more enabled tools.
   /// If the domain is already enabled, the listener receives true soon after. Pass nil to remove it.
   public static func setEnabledListener(_ domain: String, _ listener: (@Sendable (_ enabled: Bool) -> Void)?) {
-    #if DEBUG
+    #if NITRO_UI_DEV_TOOLS
     // The replaced listener is released outside the lock, because releasing its captures can call back in here.
     let (backend, _) = state.withLock { state -> ((any Backend)?, (@Sendable (Bool) -> Void)?) in
       guard state.backend == nil else { return (state.backend, nil) }
@@ -103,7 +103,7 @@ public enum NitroDebug {
     #endif
   }
 
-  #if DEBUG
+  #if NITRO_UI_DEV_TOOLS
   @_spi(Debugger)
   public protocol Backend: Sendable {
     func registerDomain(_ domain: String, _ handler: @escaping Handler) -> Bool
