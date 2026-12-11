@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
+import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, routeWebSockets, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry, type WebSocketRoute } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -23,6 +23,9 @@ const appMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('file-done'), errors: z.array(errorSchema) }),
 ]) satisfies z.ZodType<AppMessage>
 
+type AppSocket = { route: 'harness'; connection: HarnessConnection | undefined }
+type SocketData = AppSocket
+
 /** What a connection produced next: a message, or why none came. */
 export type NextMessage = AppMessage | { type: 'closed' } | { type: 'timeout' }
 
@@ -32,7 +35,7 @@ export class HarnessConnection {
   private waiter: ((message: NextMessage) => void) | undefined
   private closed = false
 
-  constructor(private readonly socket: ServerWebSocket<{ connection: HarnessConnection | undefined }>) {}
+  constructor(private readonly socket: ServerWebSocket<AppSocket>) {}
 
   send(message: HostMessage): void {
     if (this.closed) return
@@ -159,37 +162,12 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
   let waiter: ((connection: HarnessConnection) => void) | undefined
   const noStore = { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' }
 
-  const server = serve<{ connection: HarnessConnection | undefined }>({
-    port: options.port ?? 0,
-    fetch(request, server) {
-      const url = new URL(request.url)
-      const platform = url.searchParams.get('platform')
-      if (url.pathname === '/client.js') {
-        // The app runs this before app.js. The test bundle installs everything itself.
-        return new Response('// NitroUI Harness loads its runtime in app.js.\n', { headers: noStore })
-      }
-      if (url.pathname === '/app.js') {
-        if (platform !== options.platform) return new Response(`This harness serves ${options.platform} tests.`, { status: 400 })
-        return new Response(code, { headers: noStore })
-      }
-      if (url.pathname === '/harness') {
-        if (server.upgrade(request, { data: { connection: undefined } })) return
-        return new Response('WebSocket upgrade failed', { status: 400 })
-      }
-      if (url.pathname === '/symbolicate' && request.method === 'POST') {
-        return request.text().then(async (body) => Response.json(await sourceMaps.symbolicate(body)))
-      }
-      if (url.pathname.startsWith('/assets/')) {
-        const name = url.pathname.slice('/assets/'.length)
-        const variant = assets.images.get(name)?.variants[0]
-        if (variant === undefined) return new Response(`No image named ${name}`, { status: 404 })
-        const image = assets.images.get(name)
-        return new Response(variant.data, { headers: { 'Content-Type': image?.format === 'png' ? 'image/png' : 'image/jpeg' } })
-      }
-      return new Response('Not found', { status: 404 })
+  const harnessRoute: WebSocketRoute<AppSocket> = {
+    upgrade(request, server) {
+      if (server.upgrade(request, { data: { route: 'harness', connection: undefined } })) return undefined
+      return new Response('WebSocket upgrade failed', { status: 400 })
     },
     websocket: {
-      idleTimeout: 0,
       open(socket) {
         const connection = new HarnessConnection(socket)
         socket.data.connection = connection
@@ -206,6 +184,38 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
       close(socket) {
         socket.data.connection?.receive({ type: 'closed' })
       },
+    },
+  }
+
+  const server = serve<SocketData>({
+    port: options.port ?? 0,
+    fetch(request, server) {
+      const url = new URL(request.url)
+      const platform = url.searchParams.get('platform')
+      if (url.pathname === '/client.js') {
+        // The app runs this before app.js. The test bundle installs everything itself.
+        return new Response('// NitroUI Harness loads its runtime in app.js.\n', { headers: noStore })
+      }
+      if (url.pathname === '/app.js') {
+        if (platform !== options.platform) return new Response(`This harness serves ${options.platform} tests.`, { status: 400 })
+        return new Response(code, { headers: noStore })
+      }
+      if (url.pathname === '/harness') return harnessRoute.upgrade(request, server)
+      if (url.pathname === '/symbolicate' && request.method === 'POST') {
+        return request.text().then(async (body) => Response.json(await sourceMaps.symbolicate(body)))
+      }
+      if (url.pathname.startsWith('/assets/')) {
+        const name = url.pathname.slice('/assets/'.length)
+        const variant = assets.images.get(name)?.variants[0]
+        if (variant === undefined) return new Response(`No image named ${name}`, { status: 404 })
+        const image = assets.images.get(name)
+        return new Response(variant.data, { headers: { 'Content-Type': image?.format === 'png' ? 'image/png' : 'image/jpeg' } })
+      }
+      return new Response('Not found', { status: 404 })
+    },
+    websocket: {
+      idleTimeout: 0,
+      ...routeWebSockets<SocketData>({ harness: harnessRoute }),
     },
   })
   const port = server.port
