@@ -12,6 +12,7 @@ export async function start(root: string): Promise<void> {
     '--react-compiler', String(config.reactCompiler),
     '--root', root,
     '--plugins', JSON.stringify(config.bundler.plugins),
+    '--debugger', String(config.debugger.enabled),
   ], { cwd: root, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' })
   process.exitCode = await server.exited
 }

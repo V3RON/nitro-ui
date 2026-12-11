@@ -10,6 +10,9 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
+import { DEVICE_PATH, TOOL_PATH } from './debugger/constants'
+import { DebuggerHub } from './debugger/hub'
+import type { DebuggerSocket } from './debugger/peer'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
@@ -21,13 +24,13 @@ import { SourceMaps } from './sourceMaps'
 type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
 type Client = { route: 'hmr'; id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
-type SocketData = Client
+type SocketData = Client | DebuggerSocket
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
-    root: { type: 'string' }, plugins: { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' }, debugger: { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -36,7 +39,8 @@ const iosScheme = values['ios-scheme']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
-if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
+const debuggerSetting = values.debugger
+if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined || debuggerSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
 let reactTransform: Plugin
@@ -217,6 +221,9 @@ const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
 
+// Starts with the server, so apps can connect before any bundle is built.
+const debuggerHub = debuggerSetting === 'true' ? new DebuggerHub() : undefined
+
 const server = serve<SocketData>({
   port: devServerPort,
   async fetch(request, server) {
@@ -237,6 +244,10 @@ const server = serve<SocketData>({
     }
 
     if (url.pathname === '/hmr') return hmrRoute.upgrade(request, server)
+
+    if (debuggerHub !== undefined && (url.pathname === DEVICE_PATH || url.pathname === TOOL_PATH)) {
+      return debuggerHub.upgrade(request, server)
+    }
 
     if (url.pathname.startsWith('/assets/')) {
       const name = url.pathname.slice('/assets/'.length)
@@ -275,7 +286,9 @@ const server = serve<SocketData>({
   },
   websocket: {
     idleTimeout: 0,
-    ...routeWebSockets<SocketData>({ hmr: hmrRoute }),
+    // The hub's limits apply without it too, so HMR behaves the same either way.
+    ...DebuggerHub.serverOptions,
+    ...routeWebSockets<SocketData>({ hmr: hmrRoute, debugger: debuggerHub }),
   },
 })
 
@@ -309,6 +322,7 @@ startTerminal(project, { project: iosProject, scheme: iosScheme }, {
   },
   async close() {
     advertisement?.kill()
+    debuggerHub?.stop()
     await server.stop(true)
     for (const bundle of bundles.values()) {
       const engine = await bundle.engine

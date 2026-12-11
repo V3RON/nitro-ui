@@ -1,6 +1,9 @@
 {
   "name": "nitro-ui-bundler",
   "version": "0.6.0",
+  "files": [
+    "src"
+  ],
   "dependencies": {
     "launch-editor": "^2.14.1",
     "oxc-transform-react": "0.156.0",
@@ -14,7 +17,8 @@
     "react-refresh": "^0.19.0",
     "nitro-ui-dev": "workspace:*",
     "shiki": "^4.4.3",
-    "source-map-js": "1.3.0"
+    "source-map-js": "1.3.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",
@@ -43,6 +47,7 @@
     "./package.json": "./package.json",
     ".": "./src/bundle.ts",
     "./release": "./src/release.ts",
+    "./debugger": "./src/debugger/index.ts",
     "./internal": "./src/internal.ts",
     "./client": {
       "types": "./src/client/globals.d.ts"

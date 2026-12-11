@@ -7,6 +7,10 @@ export const appConfigSchema = z.object({
   /** Runs the React Compiler on the app's own code. Set to false to turn it off. */
   reactCompiler: z.boolean().default(true),
   entry: z.string().min(1).default('src/index.tsx'),
+  debugger: z.object({
+    /** Serves the debugger hub on the dev server. Set to false to turn it off. */
+    enabled: z.boolean().default(true),
+  }).prefault({}),
   bundler: z.object({
     plugins: z.array(z.union([z.string().min(1), z.tuple([z.string().min(1), z.unknown()])])).default([]),
   }).prefault({}),

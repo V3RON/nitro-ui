@@ -20,7 +20,7 @@ beforeAll(async () => {
   const entry = join(app, 'src/index.ts')
   dependency = join(app, 'src/dependency.ts')
   await writeFile(entry, [
-    "import { Platform } from 'react-nitro-core'",
+    "import { Platform } from 'nitro-ui-core'",
     "import { value } from './dependency'",
     "globalThis.devServerTest = [value, Platform.select({ ios: 'ios-value', android: 'android-value' })]",
   ].join('\n'))
@@ -36,6 +36,10 @@ beforeAll(async () => {
     process.execPath, devServerPath, entry,
     '--ios-project', join(app, 'ios/App.xcodeproj'),
     '--ios-scheme', 'App',
+    '--react-compiler', 'false',
+    '--root', app,
+    '--plugins', '[]',
+    '--debugger', 'false',
   ], {
     cwd: app,
     env: { ...process.env, NITRO_DEV_SERVER_URL: url },
@@ -43,7 +47,7 @@ beforeAll(async () => {
     stdout: 'pipe',
     stderr: 'inherit',
   })
-  await printed(server.stdout, `React Nitro waiting on ${url}`)
+  await printed(server.stdout, `NitroUI waiting on ${url}`)
 }, 30000)
 
 afterAll(async () => {
