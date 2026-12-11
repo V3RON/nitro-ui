@@ -51,4 +51,15 @@ std::vector<std::string> getMMKVPlatformKeys(MMKVStore& store) {
   return keys;
 }
 
+#ifdef NITRO_UI_DEV_TOOLS
+size_t getMMKVPlatformValueSize(MMKVStore& store, std::string_view key) {
+  NSString* nativeKey = [[NSString alloc] initWithBytes:key.data() length:key.size() encoding:NSUTF8StringEncoding];
+  const size_t size = store.getValueSize(nativeKey, false);
+#if !__has_feature(objc_arc)
+  [nativeKey release];
+#endif
+  return size;
+}
+#endif
+
 } // namespace margelo::nitro::storage

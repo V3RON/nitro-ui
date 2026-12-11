@@ -24,6 +24,9 @@ using MMKVStore = ::MMKV;
 
 #if defined(__APPLE__)
 std::vector<std::string> getMMKVPlatformKeys(MMKVStore& store);
+#ifdef NITRO_UI_DEV_TOOLS
+size_t getMMKVPlatformValueSize(MMKVStore& store, std::string_view key);
+#endif
 #endif
 
 void initializeMMKVPlatform();

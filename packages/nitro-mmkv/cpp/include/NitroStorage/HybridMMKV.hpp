@@ -5,6 +5,10 @@
 
 namespace margelo::nitro::storage {
 
+#ifdef NITRO_UI_DEV_TOOLS
+class MMKVDebugInstance;
+#endif
+
 class HybridMMKV final : public HybridMMKVSpec {
 public:
   explicit HybridMMKV(const std::optional<Configuration>& configuration);
@@ -24,9 +28,17 @@ public:
   void trim() override;
 
 private:
+#ifdef NITRO_UI_DEV_TOOLS
+  friend class MMKVDebugInstance;
+  HybridMMKV(const std::string& id, MMKVStore& store, MMKVDebugInstance* debug);
+#endif
+
   const std::string _id;
   // MMKV owns the process-wide store. Closing it would invalidate other handles for this ID.
   MMKVStore& _store;
+#ifdef NITRO_UI_DEV_TOOLS
+  MMKVDebugInstance* _debug;
+#endif
 };
 
 } // namespace margelo::nitro::storage

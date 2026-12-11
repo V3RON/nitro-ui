@@ -18,6 +18,7 @@ let package = Package(
   products: [.library(name: name, targets: [name])],
   dependencies: [
     .package(path: "../nitro-core"),
+    .package(path: "../nitro-ui-core"),
     .package(url: "https://github.com/Tencent/MMKV.git", exact: "2.4.2")
   ],
   targets: [
@@ -25,6 +26,7 @@ let package = Package(
       name: name,
       dependencies: [
         .product(name: "NitroModules", package: "nitro-core"),
+        .product(name: "NitroUIDebuggerSupport", package: "nitro-ui-core"),
         .product(name: "MMKV", package: "MMKV"),
       ],
       path: ".",
@@ -33,6 +35,7 @@ let package = Package(
       publicHeadersPath: publicHeaders,
       cxxSettings: [
         .define("DEBUG", .when(configuration: .debug)),
+        .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug)),
         .define("NDEBUG", .when(configuration: .release)),
         .disableWarning("nullability-extension"),
         .headerSearchPath("cpp/include"),

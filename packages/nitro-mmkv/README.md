@@ -47,3 +47,29 @@ bytes in use.
 
 The default store ID is `mmkv.default`. Calls are synchronous, so keep values
 small. Data is unencrypted and scoped to the app.
+
+## Inspect a Debug app's storage
+
+Use the debugger's `MMKV` domain after the app opens its first store. Pass the
+store ID returned by `MMKV.listInstances` to the other methods.
+
+| Method | Params | Result |
+| --- | --- | --- |
+| `MMKV.listInstances` | None | `{ instances: [{ id, length, byteSize }] }` |
+| `MMKV.listKeys` | `{ id }` | `{ keys: [{ key, type, byteSize }] }` |
+| `MMKV.get` | `{ id, key, type? }` | `{ found, type?, byteSize?, value? }` |
+| `MMKV.set` | `{ id, key, type, value }` | `{}` |
+| `MMKV.delete` | `{ id, key }` | `{ deleted }` |
+
+Use `boolean`, `buffer`, `string`, or `number` for `type`. A buffer value is a
+hexadecimal string such as `"00ff"`. Use the strings `"NaN"`, `"Infinity"`,
+and `"-Infinity"` for non-finite numbers. For each key, `byteSize` is the
+encoded value size in bytes.
+
+A value written before the current process started may have type `unknown`.
+Pass its type to `MMKV.get` to read it, for example
+`{ "id": "mmkv.default", "key": "theme", "type": "string" }`.
+
+Enable `MMKV` to receive `MMKV.changed` events. Each event includes `id` and
+`operation` (`set`, `delete`, or `clear`). A set or delete includes `key`. A
+set also includes the new `type`.
